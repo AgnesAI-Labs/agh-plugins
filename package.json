@@ -1,0 +1,56 @@
+{
+  "name": "learn-harness-engineering",
+  "version": "0.1.0",
+  "description": "Harness engineering for coding agents: a skill plus audit and scaffold tools that keep AGENTS.md/CLAUDE.md, feature state, verification gates, scope and session handoff usable.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:learn-harness-engineering/main",
+        "inject": [
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Harness engineering",
+          "summary": "Registers the harness-creator skill: five-subsystem harness method with references and scaffold templates.",
+          "description": "Registers the harness-creator skill with read-only audit and local scaffold tools covering instructions, state, verification, scope and lifecycle.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "智能体骨架工程",
+              "summary": "审计并生成包含五个子系统的编码智能体骨架。",
+              "description": "注册 harness-creator 技能，并提供只读审计与本地生成工具，覆盖指令、状态、验证、范围与生命周期。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "Harness engineering",
+      "summary": "Registers the harness-creator skill: five-subsystem harness method with references and scaffold templates.",
+      "description": "Registers the harness-creator skill with read-only audit and local scaffold tools covering instructions, state, verification, scope and lifecycle.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "智能体骨架工程",
+          "summary": "审计并生成包含五个子系统的编码智能体骨架。",
+          "description": "注册 harness-creator 技能，并提供只读审计与本地生成工具。"
+        }
+      }
+    }
+  }
+}
