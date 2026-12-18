@@ -1,0 +1,69 @@
+{
+  "name": "agh-mnemon-provider-byterover",
+  "version": "0.5.12",
+  "description": "ByteRover 本地知识树适配插件（AGH 版）：通过 brv CLI 提供状态检查、知识查询与记忆归档。",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "keywords": [
+    "agh",
+    "plugin",
+    "memory",
+    "knowledge-tree",
+    "byterover",
+    "brv"
+  ],
+  "agnes": {
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "plugins": [
+      {
+        "export": "byteroverPlugin",
+        "apiRange": "^5.0.0",
+        "id": "ext:agh-mnemon-provider-byterover",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "capabilities": {},
+        "metadata": {
+          "displayName": "ByteRover 记忆空间",
+          "summary": "通过本机 brv CLI 做状态检查、知识查询与记忆归档。",
+          "description": "把 ByteRover 的本地分层知识树接入 AGH：byterover_status 检查 brv 与环境，byterover_query 查询相关知识，byterover_curate 把新记忆写入知识树，byterover_knowledge_dir 解析实际使用的工作目录。",
+          "locales": {
+            "zh-CN": {
+              "displayName": "ByteRover 记忆空间",
+              "summary": "通过本机 brv CLI 做状态检查、知识查询与记忆归档。",
+              "description": "把 ByteRover 的本地分层知识树接入 AGH：byterover_status 检查 brv 与环境，byterover_query 查询相关知识，byterover_curate 把新记忆写入知识树，byterover_knowledge_dir 解析实际使用的工作目录。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "ByteRover 记忆空间",
+      "summary": "通过本机 brv CLI 做状态检查、知识查询与记忆归档。",
+      "description": "把 ByteRover 的本地分层知识树接入 AGH：byterover_status 检查 brv 与环境，byterover_query 查询相关知识，byterover_curate 把新记忆写入知识树，byterover_knowledge_dir 解析实际使用的工作目录。",
+      "locales": {
+        "zh-CN": {
+          "displayName": "ByteRover 记忆空间",
+          "summary": "通过本机 brv CLI 做状态检查、知识查询与记忆归档。",
+          "description": "把 ByteRover 的本地分层知识树接入 AGH：byterover_status 检查 brv 与环境，byterover_query 查询相关知识，byterover_curate 把新记忆写入知识树，byterover_knowledge_dir 解析实际使用的工作目录。"
+        }
+      }
+    }
+  }
+}
