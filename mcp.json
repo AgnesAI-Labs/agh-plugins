@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "computer-use-win": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "--package",
+        "https://registry.npmjs.org/dsh-computer-use-win/-/dsh-computer-use-win-0.7.1.tgz",
+        "wcu-mcp"
+      ],
+      "env": {
+        "WCU_HARNESS_ID": "agh"
+      }
+    }
+  }
+}

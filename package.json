@@ -1,0 +1,65 @@
+{
+  "name": "agh-computer-use-win",
+  "version": "0.7.1",
+  "description": "AGH 社区插件：把 Windows 桌面与浏览器 Computer Use 的本地 stdio MCP 服务（上游 npm 包 / wcu-mcp）以可直接启动的 npx 声明接入 AGH，并提供只读的桥接环境自检工具。",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "mcp.json",
+    "SETUP.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agnes-plugin",
+    "mcp",
+    "computer-use",
+    "windows",
+    "uia",
+    "desktop-automation"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools"
+        ],
+        "metadata": {
+          "displayName": "Computer Use Win 接入",
+          "summary": "用 mcp.json 直接声明上游 stdio 服务（npx 按上游 0.7.1 发布 tarball URL 启动 wcu-mcp，无需手改路径），另注册只读工具检查平台、Node 版本、命令可解析性与占位符残留。",
+          "description": "上游包是一个面向 Windows 的桌面与浏览器操控 MCP 服务（UIA 树、截图、OCR、键鼠输入、浏览器扩展通道），以本地 stdio 方式运行并提供 26 个 windows_computer_use_* 工具。本插件用 mcp.json 声明该 stdio 连接（固定到上游 0.7.1 发布 tarball URL），并注册一个只读工具检查平台、Node 版本、声明的命令能否在 PATH 中解析、参数是否仍含占位符、入口文件是否存在，失败时给出可复制的修复步骤。上游的本机 Web 设置页（wcu-settings web）仍是切换浏览器通道等选项的入口。",
+          "locales": {
+            "en": {
+              "displayName": "Computer Use Win bridge",
+              "summary": "Declares the local stdio Windows desktop/browser Computer Use MCP server as an AGH connection with a runnable npx declaration, plus a read-only bridge readiness tool.",
+              "description": "The upstream package is a Windows desktop and browser automation MCP server (UIA tree, screenshots, OCR, mouse and keyboard input, browser extension channel) that runs over local stdio and registers 26 windows_computer_use_* tools. This plugin declares that stdio connection in mcp.json — pinned to the upstream 0.7.1 release tarball URL — and registers one read-only tool that checks platform, Node version, whether the declared command resolves on PATH, placeholder leftovers, and entry-file presence, with copy-paste fix steps. The upstream local Web settings page (wcu-settings web) stays the place to toggle the browser channel."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool"
+    ],
+    "metadata": {
+      "displayName": "Computer Use Win 接入",
+      "summary": "用 mcp.json 直接声明上游 stdio 服务（npx 按上游 0.7.1 发布 tarball URL 启动 wcu-mcp，无需手改路径），另注册只读工具检查平台、Node 版本、命令可解析性与占位符残留。",
+      "description": "上游包是一个面向 Windows 的桌面与浏览器操控 MCP 服务（UIA 树、截图、OCR、键鼠输入、浏览器扩展通道），以本地 stdio 方式运行并提供 26 个 windows_computer_use_* 工具。本插件用 mcp.json 声明该 stdio 连接（固定到上游 0.7.1 发布 tarball URL），并注册一个只读工具检查平台、Node 版本、声明的命令能否在 PATH 中解析、参数是否仍含占位符、入口文件是否存在，失败时给出可复制的修复步骤。上游的本机 Web 设置页（wcu-settings web）仍是切换浏览器通道等选项的入口。",
+      "locales": {
+        "en": {
+          "displayName": "Computer Use Win bridge",
+          "summary": "Declares the local stdio Windows desktop/browser Computer Use MCP server as an AGH connection with a runnable npx declaration, plus a read-only bridge readiness tool.",
+          "description": "The upstream package is a Windows desktop and browser automation MCP server (UIA tree, screenshots, OCR, mouse and keyboard input, browser extension channel) that runs over local stdio and registers 26 windows_computer_use_* tools. This plugin declares that stdio connection in mcp.json — pinned to the upstream 0.7.1 release tarball URL — and registers one read-only tool that checks platform, Node version, whether the declared command resolves on PATH, placeholder leftovers, and entry-file presence, with copy-paste fix steps. The upstream local Web settings page (wcu-settings web) stays the place to toggle the browser channel."
+        }
+      }
+    }
+  }
+}
