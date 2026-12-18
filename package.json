@@ -1,0 +1,40 @@
+{
+  "name": "agh-cost-meter",
+  "version": "1.9.120",
+  "description": "Session cost accounting for AGH: a bundled multi-vendor per-token price catalog with long-context tiers, estimation rules, and local ledger rollups, delivered as the cost-meter skill.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "pricing.json",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "keywords": [
+    "agh-plugin",
+    "cost",
+    "billing",
+    "usage",
+    "pricing"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "skills"
+        ]
+      }
+    ],
+    "provides": [
+      "skills"
+    ]
+  }
+}
