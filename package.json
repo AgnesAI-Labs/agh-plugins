@@ -1,0 +1,65 @@
+{
+  "name": "agh-pentest",
+  "version": "0.1.0-rc.5",
+  "description": "渗透测试模式：目标 → 决策 → 执行闭环。用可持久化的目标/意图/事实/漏洞/资产记录承载探索链路，并提供状态、图谱与报告工具。",
+  "keywords": [
+    "agnes-plugin",
+    "pentest",
+    "security",
+    "exploration-graph",
+    "report"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "渗透测试闭环",
+          "summary": "以目标/意图/事实/漏洞/资产节点与边构成的探索链路驱动渗透测试，并提供状态、图谱与报告工具。",
+          "description": "上游把一次渗透测试拆成「提议 → 决策 → 执行」闭环：决策 agent 记录目标、意图、事实、漏洞与资产，执行子 agent 只提交结构化结果。本插件把这些节点与边落到本进程可持久化的 JSON 存储中（按会话隔离），注册 pentest_add_* 写入工具、pentest_state / pentest_graph / pentest_report 读取工具，以及供子 agent 直接回写父意图的 pentest_submit，并附带 pentest-engagement 技能承载完整协议。",
+          "locales": {
+            "en": {
+              "displayName": "Pentest loop",
+              "summary": "Drives a penetration test through a goal/intent/fact/finding/asset exploration graph with state, graph and report tools.",
+              "description": "The upstream package splits a penetration test into a propose → decide → execute loop: the decision agent records goals, intents, facts, findings and assets, while execution subagents only submit structured results. This plugin persists those nodes and edges into a per-session JSON store, registers pentest_add_* writers, pentest_state / pentest_graph / pentest_report readers and pentest_submit so a subagent can write straight back into its parent intent, and ships the full protocol as the pentest-engagement skill."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "渗透测试闭环",
+      "summary": "以目标/意图/事实/漏洞/资产节点与边构成的探索链路驱动渗透测试，并提供状态、图谱与报告工具。",
+      "description": "上游把一次渗透测试拆成「提议 → 决策 → 执行」闭环：决策 agent 记录目标、意图、事实、漏洞与资产，执行子 agent 只提交结构化结果。本插件把这些节点与边落到本进程可持久化的 JSON 存储中（按会话隔离），注册 pentest_add_* 写入工具、pentest_state / pentest_graph / pentest_report 读取工具，以及供子 agent 直接回写父意图的 pentest_submit，并附带 pentest-engagement 技能承载完整协议。",
+      "locales": {
+        "en": {
+          "displayName": "Pentest loop",
+          "summary": "Drives a penetration test through a goal/intent/fact/finding/asset exploration graph with state, graph and report tools.",
+          "description": "The upstream package splits a penetration test into a propose → decide → execute loop: the decision agent records goals, intents, facts, findings and assets, while execution subagents only submit structured results. This plugin persists those nodes and edges into a per-session JSON store, registers pentest_add_* writers, pentest_state / pentest_graph / pentest_report readers and pentest_submit so a subagent can write straight back into its parent intent, and ships the full protocol as the pentest-engagement skill."
+        }
+      }
+    }
+  }
+}
