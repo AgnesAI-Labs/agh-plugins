@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "de-anthropocentric-research-engine",
+  "version": "4.0.1",
+  "canonicalId": "npm:de-anthropocentric-research-engine@4.0.1",
+  "originRepo": "yogsoth-ai/de-anthropocentric-research-engine",
+  "sourceDigest": "sha256:6dac80d175a4af799579a7602727ea01f4f7a69e3a6c676ccddc757d3ca65cd4",
+  "candidateDigest": "sha256:5bdd4e369c5097f31b5f8c4514d536f150b7964307376ba948656a60973173aa",
+  "updatedAt": "2026-12-19T19:39:34.868Z"
+}
