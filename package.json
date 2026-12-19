@@ -1,0 +1,94 @@
+{
+  "name": "@mnemon-dev/agh-mnemon",
+  "version": "0.1.0",
+  "description": "Mnemon 跨会话持久记忆插件（AGH 版）：把记忆引擎的 remember / link / recall 协议接入 AGH，提供状态检查、记忆写入、意图感知检索与关系建边；未安装 CLI 时自动使用插件内置的本地记忆引擎。",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": "./index.mjs",
+  "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "keywords": [
+    "agh",
+    "plugin",
+    "memory",
+    "mnemon",
+    "persistent-memory"
+  ],
+  "agnes": {
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "plugins": [
+      {
+        "export": "mnemonPlugin",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "configSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "binaryPath": {
+              "type": "string",
+              "default": "mnemon",
+              "description": "mnemon 可执行文件路径；默认从 PATH 查找。"
+            },
+            "dataDir": {
+              "type": "string",
+              "default": "",
+              "description": "可选：覆盖 MNEMON_DATA_DIR 数据目录。"
+            },
+            "store": {
+              "type": "string",
+              "default": "",
+              "description": "可选：覆盖 MNEMON_STORE 活动记忆库。"
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "default": 20000,
+              "description": "单次 mnemon 调用的默认超时毫秒数。"
+            }
+          }
+        },
+        "metadata": {
+          "displayName": "Mnemon 持久记忆",
+          "summary": "把本机 mnemon 记忆引擎的写入、关联与意图感知检索接入 AGH。",
+          "description": "Mnemon 的确定性记忆引擎优先使用本机 mnemon 可执行文件；插件只负责调用 remember / link / recall / search / status。未安装 CLI 时自动降级到内置本地记忆引擎（JSON 存储、去重、关键词检索与一跳图扩展），不抛出异常、不伪造结果。",
+          "locales": {
+            "zh-CN": {
+              "displayName": "Mnemon 持久记忆",
+              "summary": "把本机 mnemon 记忆引擎的写入、关联与意图感知检索接入 AGH。",
+              "description": "Mnemon 的确定性记忆引擎优先使用本机 mnemon 可执行文件；插件只负责调用 remember / link / recall / search / status。未安装 CLI 时自动降级到内置本地记忆引擎（JSON 存储、去重、关键词检索与一跳图扩展），不抛出异常、不伪造结果。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Mnemon 持久记忆",
+      "summary": "把本机 mnemon 记忆引擎的写入、关联与意图感知检索接入 AGH。",
+      "description": "Mnemon 的确定性记忆引擎优先使用本机 mnemon 可执行文件；插件只负责调用 remember / link / recall / search / status。未安装 CLI 时自动降级到内置本地记忆引擎（JSON 存储、去重、关键词检索与一跳图扩展），不抛出异常、不伪造结果。",
+      "locales": {
+        "zh-CN": {
+          "displayName": "Mnemon 持久记忆",
+          "summary": "把本机 mnemon 记忆引擎的写入、关联与意图感知检索接入 AGH。",
+          "description": "Mnemon 的确定性记忆引擎优先使用本机 mnemon 可执行文件；插件只负责调用 remember / link / recall / search / status。未安装 CLI 时自动降级到内置本地记忆引擎（JSON 存储、去重、关键词检索与一跳图扩展），不抛出异常、不伪造结果。"
+        }
+      }
+    }
+  }
+}
