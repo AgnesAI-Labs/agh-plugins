@@ -1,2 +1,48 @@
 # agh-x-context-menu
-Context-menu actions that only the host process can perform: reveal an absolute file or directory in the system file manager, and open an http/https link in the default browser. Mirrors the host half of the upstream context-menu plugin (path/URL validation, platform opener selection, loopback-only origin) as AGH tools, plus a bundled usage skill.
+
+把上游右键菜单插件里**只有主机进程能做的**那部分能力做成 AGH 社区插件：在系统文件管理器里定位路径、用系统默认浏览器打开外链。
+
+## 上游是什么、这里保留了什么
+
+上游包是一个宿主网页界面的右键菜单插件，两半：
+
+| 上游部分 | 实现 | 本插件 |
+| --- | --- | --- |
+| 主机侧两条环回路由 `POST /api/…/reveal`、`POST /api/…/open-url` | 只认环回来源；只收存在的绝对路径；只放行 http/https；按平台选 `explorer.exe` / `open` / `xdg-open` 起进程 | **保留并改写为工具**（本插件不开监听端口，调用边界由插件自身承担） |
+| 浏览器侧：往宿主自带右键菜单插动作、自绘选中文字/链接/输入框菜单 | 依赖宿主客户端运行时（模块加载器、客户端 UI 渲染包、`shell.overlay` 插槽、宿主自带右键菜单服务） | **不移植**：AGH 社区插件没有该客户端运行时 |
+
+上游的校验规则与启动命令选择原样保留（长度上限、必须存在、协议白名单、平台分支、发射后不管）；唯一放宽处是相对路径按当前工作目录解析成绝对路径（上游只收绝对路径，这里方便本机会话直接传相对路径）。
+
+## 工具
+
+| 工具 | 作用 | meta |
+| --- | --- | --- |
+| `context_menu_target` | 解析路径：返回绝对路径、`file` / `directory`、大小、修改时间；不启动任何程序 | 只读、并发安全、非开放世界 |
+| `context_menu_reveal` | 在系统文件管理器里显示路径：目录直接打开，文件在所在文件夹中被选中 | 非只读、非破坏、并发安全、非开放世界 |
+| `context_menu_open_url` | 用默认浏览器打开外链，只放行 http/https（≤2048 字符） | 非只读、非破坏、并发安全、开放世界 |
+
+失败一律返回 `{ content: [{ type: "text", text }], isError: true }` 并带下一步提示；不抛未捕获异常，不返回空内容。
+
+## 技能
+
+`context-menu-actions`：什么时候该调哪个工具、路径与外链的校验规则、无图形会话时的失败语义。
+
+## 环境变量
+
+- `AGH_CONTEXT_MENU_DRY_RUN=1`：只做校验与启动命令选择，不真正起进程（自检与 CI 用）。
+
+## 安装
+
+```sh
+agh plugins add ./agh-x-context-menu-0.1.2.tgz --yes
+```
+
+## 已知边界
+
+- 只做「只读」与「打开」两类动作：不移动、不改写、不删除任何文件。
+- Linux 无 `xdg-open` 或无图形会话时返回可读失败文本（提示安装 xdg-utils），不会假装成功。
+- 上游浏览器端菜单不在本插件范围；需要时用宿主自带的右键菜单。
+
+## 许可
+
+MIT。

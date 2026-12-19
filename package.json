@@ -1,0 +1,41 @@
+{
+  "name": "agh-x-context-menu",
+  "version": "0.1.2",
+  "description": "Context-menu actions that only the host process can perform: reveal an absolute file or directory in the system file manager, and open an http/https link in the default browser. Mirrors the host half of the upstream context-menu plugin (path/URL validation, platform opener selection, loopback-only origin) as AGH tools, plus a bundled usage skill.",
+  "type": "module",
+  "license": "MIT",
+  "author": "yyh",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "README.md",
+    "LICENSE",
+    "skills/**/SKILL.md"
+  ],
+  "keywords": [
+    "context-menu",
+    "right-click",
+    "file-manager",
+    "reveal",
+    "open-url"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ]
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  }
+}
