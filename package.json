@@ -1,0 +1,36 @@
+{
+  "name": "agh-world-core",
+  "version": "0.9.1",
+  "description": "Digital-life core for AGH: durable cross-session memory archive, notes, cognitive wiki, layered persona, world prompt, plan-next daily routine and a seven-tab world console projection.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "skills",
+    "templates",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills",
+          "projections",
+          "slots"
+        ]
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  }
+}
