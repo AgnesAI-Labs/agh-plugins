@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "managed-agents",
+  "version": "0.3.8",
+  "canonicalId": "npm:managed-agents@0.3.8",
+  "originRepo": "sandbaseai/sandbase-harness",
+  "sourceDigest": "sha256:1640022648fd1a47d303830e5b90f626ec98450f66b029c1ea50223b0a9ea273",
+  "candidateDigest": "sha256:91f8916e9888d5e15b664bd21cbf0e101b7cd6c82866855979790bf5db928945",
+  "updatedAt": "2026-12-19T09:56:31.906Z"
+}
