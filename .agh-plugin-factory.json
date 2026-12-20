@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "huashu-excel",
+  "version": "1.1.0",
+  "canonicalId": "npm:huashu-excel@1.1.0",
+  "originRepo": "alchaincyf/huashu-excel",
+  "sourceDigest": "sha256:a7507b34ed33aca18ba30b35000af3bf7f55cfd3ba2d16cf94b4c85e678f4b9d",
+  "candidateDigest": "sha256:0a8fc4d0ff68e99197f7678c9642c7937b1df3fd514b2fcf5cf3758d4cc86ed5",
+  "updatedAt": "2026-12-20T01:42:05.652Z"
+}
