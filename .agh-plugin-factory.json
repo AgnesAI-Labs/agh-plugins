@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-token-monitor",
+  "version": "0.1.0",
+  "canonicalId": "npm:dsh-token-monitor@0.1.0",
+  "originRepo": "wssfk12138/dsh-damage-pulse",
+  "sourceDigest": "sha256:aea2589d2397229a43caeadf9d97f7d5721ce79f42ff829928bebfa2fe03d836",
+  "candidateDigest": "sha256:9bac5881d0ac176e076384a24cd2a698d53e5ee30ba9f62dfb611d7bc76af925",
+  "updatedAt": "2026-12-21T21:51:22.186Z"
+}
