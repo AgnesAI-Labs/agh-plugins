@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "perfect-web-clone",
+  "version": "3.0.0",
+  "canonicalId": "npm:perfect-web-clone@3.0.0",
+  "originRepo": "ericshang98/Perfect-Web-Clone",
+  "sourceDigest": "sha256:63d5d4b3628953638fc5ce324fe858cd5f983599f577083f19e51089a2cfab46",
+  "candidateDigest": "sha256:1ae6c69d0547170092d5328f111df577a7cfafd92962313aa108a698268bee32",
+  "updatedAt": "2026-12-21T19:12:39.569Z"
+}

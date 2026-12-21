@@ -1,0 +1,72 @@
+{
+  "name": "perfect-web-clone",
+  "version": "3.0.0",
+  "description": "Pixel-perfect clones of any webpage. Paste a URL, get a measured Vite + React replica.",
+  "keywords": [
+    "agnes-plugin",
+    "pixel-perfect",
+    "web-clone",
+    "react",
+    "vite"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "templates",
+    "SKILL.md",
+    "references",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ericshang98/Perfect-Web-Clone.git"
+  },
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "像素级网页复刻",
+          "summary": "粘贴一个 URL，得到可测量、可复现的 Vite + React 复刻项目。",
+          "description": "把 deterministic 内核直接内置成插件：抓取（extract）、区块计划（plan）、单区块证据（section）、拼装（assemble）、构建（build）、指纹（fingerprints）、体积（weight）、视觉比对（score）八个工具全部输出 JSON，并附带 perfect-web-clone 技能，指导代理按捕获 → 计划 → 逐区块编写 → 构建 → 度量 → 修复的顺序完成整页复刻。工具不调用模型，也不依赖任何外部 Python 包或浏览器驱动；失败时返回可读文本而不是抛错。部署永不隐式发生，默认只产出本地预览。",
+          "locales": {
+            "en": {
+              "displayName": "Perfect Web Clone",
+              "summary": "Paste a URL and get a measured, reproducible Vite + React replica.",
+              "description": "Ships the deterministic core inside the plugin: extract, plan, section, assemble, build, fingerprints, weight and score all print JSON, and the bundled perfect-web-clone skill drives the agent through capture, section plan, per-section authoring, build, measurement and targeted repair. The tools never call a model and need no external Python package or browser driver; failures return readable text instead of throwing. Deployment is never implicit: the default deliverable is a local preview."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "像素级网页复刻",
+      "summary": "粘贴一个 URL，得到可测量、可复现的 Vite + React 复刻项目。",
+      "description": "内置确定性内核的 AGH 工具集（extract / plan / section / assemble / build / fingerprints / weight / score），并附带 perfect-web-clone 技能规定捕获、计划、编写、构建、度量、修复的完整流程与残差格式。",
+      "locales": {
+        "en": {
+          "displayName": "Perfect Web Clone",
+          "summary": "Paste a URL and get a measured, reproducible Vite + React replica.",
+          "description": "A deterministic AGH toolset (extract / plan / section / assemble / build / fingerprints / weight / score) plus the perfect-web-clone skill that defines the capture, plan, author, build, measure and repair loop."
+        }
+      }
+    }
+  }
+}
