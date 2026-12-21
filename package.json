@@ -1,0 +1,58 @@
+{
+  "name": "agh-skill-mcp-panel",
+  "version": "2.4.3",
+  "description": "Operating procedure pack for inspecting workspace Skills and connecting MCP servers through reviewed host proposals.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=24.10"
+  },
+  "files": [
+    "index.mjs",
+    "skills",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:agh-skill-mcp-panel/main",
+        "inject": [
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Skill and MCP panel",
+          "summary": "Skill workflow for inspecting workspace Skills and connecting MCP servers through approved proposals.",
+          "description": "Packages the Skill and MCP panel procedure as one Skills contribution that drives the host install and connection helpers.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "技能与 MCP 面板",
+              "summary": "查看工作区技能、并通过审核后的提案连接 MCP 服务器的技能流程。",
+              "description": "将「技能与 MCP 面板」的操作流程打包为一个技能贡献，驱动宿主的安装与连接助手。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "Skill and MCP panel",
+      "summary": "Skill workflow for inspecting workspace Skills and connecting MCP servers through approved proposals.",
+      "description": "Packages the Skill and MCP panel procedure as one Skills contribution that drives the host install and connection helpers.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "技能与 MCP 面板",
+          "summary": "查看工作区技能、并通过审核后的提案连接 MCP 服务器的技能流程。",
+          "description": "将「技能与 MCP 面板」的操作流程打包为一个技能贡献，驱动宿主的安装与连接助手。"
+        }
+      }
+    }
+  }
+}
