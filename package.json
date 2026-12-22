@@ -1,0 +1,77 @@
+{
+  "name": "@wenbin_wb/agh-bridge",
+  "version": "2.17.13",
+  "description": "AGH 远程连接插件：一键局域网/公网访问工作区（前置代理 + Cloudflare 隧道）与微信 / QQ / 飞书 / Telegram 机器人网关，自带鉴权、SSE 保活、移动端页面适配与隧道自动重启。",
+  "type": "module",
+  "main": "index.mjs",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "agnes-plugin",
+    "remote",
+    "tunnel",
+    "cloudflare",
+    "mobile",
+    "wechat",
+    "qq",
+    "feishu",
+    "telegram",
+    "二维码",
+    "远程连接"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills",
+          "services",
+          "slots"
+        ],
+        "metadata": {
+          "displayName": "远程连接",
+          "summary": "手机或公网继续用本机工作区：前置代理带鉴权与移动端适配，Cloudflare 隧道自动重启，IM 机器人可收发消息。",
+          "description": "把上游远程连接插件的能力落成可执行的三层：bridge_proxy_start 起带 token/密码鉴权、SSE 空闲保活、移动端页面注入与 WebSocket 直通的前置反代；bridge_tunnel_start 定位 cloudflared，启动临时或固定域名隧道并按退避重启，只在探测过的能力上下发 --protocol/--edge-ip-version/--region；bridge_gateway_start 起 IM 回调网关，Telegram 走长轮询，飞书/微信/QQ 提供 webhook 与签名校验，消息转发到工作区回调地址。其余只读工具负责参数校验、局域网地址排序与路径越界检查，状态经 services 暴露并出现在 status.line 槽位。宿主私有的 loopback 凭据账本不可用，因此 cookie 只透传、不伪造。",
+          "locales": {
+            "en": {
+              "displayName": "Remote access",
+              "summary": "Continue your local workspace from a phone or public URL: authenticated proxy, supervised Cloudflare tunnels and IM bot gateways.",
+              "description": "Three executable layers: bridge_proxy_start runs a reverse proxy with token/password auth, SSE keepalive, mobile page injection and WebSocket passthrough; bridge_tunnel_start locates cloudflared, starts quick or token tunnels and restarts with backoff, only emitting --protocol/--edge-ip-version/--region when those capabilities were probed; bridge_gateway_start serves IM webhooks and Telegram long polling with signature checks and forwards messages to a workspace callback. Read-only tools validate parameters, rank LAN addresses and check path traversal; a service exposes status and the status line shows the active endpoint. Host-private loopback credentials are not forged; cookies are passed through unchanged."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "service",
+      "ui"
+    ],
+    "metadata": {
+      "displayName": "远程连接",
+      "summary": "手机/公网访问工作区：带鉴权的代理、自动重启的 Cloudflare 隧道与 IM 网关。",
+      "description": "bridge_proxy_start 起鉴权反代（SSE 保活、移动端注入、WS 直通），bridge_tunnel_start 监管 cloudflared 临时/固定隧道，bridge_gateway_start 起 Telegram 长轮询与飞书/微信/QQ webhook 网关；状态经 services 与 status.line 暴露。",
+      "locales": {
+        "en": {
+          "displayName": "Remote access",
+          "summary": "Reach the workspace from a phone or public URL with an authenticated proxy, supervised tunnels and IM gateways.",
+          "description": "bridge_proxy_start runs an authenticated reverse proxy with SSE keepalive, mobile injection and WebSocket passthrough; bridge_tunnel_start supervises cloudflared quick or token tunnels; bridge_gateway_start runs Telegram long polling and Feishu/WeChat/QQ webhooks. Status is exposed through a service and the status line."
+        }
+      }
+    }
+  }
+}
