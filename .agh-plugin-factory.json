@@ -1,0 +1,8 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "phase": "initializing",
+  "packageName": "@next-ai-drawio/agh",
+  "canonicalId": "npm:@next-ai-drawio/dsh@0.1.1",
+  "sourceDigest": "sha256:063fe20b837165a7f37d6cf7b46f3e213e42a8f74ab801dc05c9dcfa95d543cd",
+  "candidateDigest": "sha256:b12a71e389053f9ae08228d0f021b4b9d49ea98d31a057656c7f15d5da05e45a"
+}
