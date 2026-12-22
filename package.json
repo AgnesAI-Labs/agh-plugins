@@ -1,0 +1,47 @@
+{
+  "name": "@wxg-prc-cpg/browser-skill-plugin",
+  "version": "0.7.1",
+  "description": "Bundles the BrowserSkill browser-automation skill (bsk CLI) as an AGH plugin, with PATH healing and setup guidance",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "skill",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agh-plugin",
+    "browserskill",
+    "browser-automation",
+    "skill"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tencent/BrowserSkill.git"
+  },
+  "homepage": "https://github.com/Tencent/BrowserSkill",
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "BrowserSkill",
+          "summary": "Drives the user's real browser through the BrowserSkill bsk CLI.",
+          "description": "Registers the BrowserSkill browser-automation skill, heals PATH for ~/.local/bin and prepends setup guidance when bsk is missing or outdated."
+        }
+      }
+    ],
+    "provides": [
+      "skills"
+    ]
+  }
+}
