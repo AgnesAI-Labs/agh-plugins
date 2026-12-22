@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@tencentcloud/tmeet",
+  "version": "1.1.5",
+  "canonicalId": "npm:@tencentcloud/tmeet@v1.1.5",
+  "originRepo": "TencentCloud/tencentmeeting-cli",
+  "sourceDigest": "sha256:cff8bdf0fe5cc65f6be37bf0ab1a5a8249323483b13d27033497aab2f89e4442",
+  "candidateDigest": "sha256:98e07de3449d18924d31c98e185eecbcc30032d05a6f22dbca42da49cc51e443",
+  "updatedAt": "2026-12-22T03:37:24.850Z"
+}

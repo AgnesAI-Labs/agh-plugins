@@ -1,0 +1,71 @@
+{
+  "name": "@tencentcloud/tmeet",
+  "version": "1.1.5",
+  "description": "腾讯会议 CLI 接入：把 tmeet 的会议、录制、报告、会中控制与事件命令按只读/写入两档注册为 AGH 工具，并随包分发上游场景手册与命令参考技能。",
+  "keywords": [
+    "agnes-plugin",
+    "tencent-meeting",
+    "tmeet",
+    "meeting",
+    "cli"
+  ],
+  "homepage": "https://github.com/TencentCloud/tencentmeeting-cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TencentCloud/tencentmeeting-cli.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "SKILL.md",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=24.10"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "腾讯会议 CLI",
+          "summary": "把腾讯会议命令行工具（tmeet）命令面按只读/写入两档接入 AGH，并随包分发上游场景手册与命令参考。",
+          "description": "上游是腾讯会议开放平台 OAuth2 授权的 CLI 与配套 CLI-SKILL。本插件注册 tmeet_query（只读命令）、tmeet_command（变更远端状态的命令）、tmeet_docs（读取随包场景手册与命令参考）、tmeet_doctor（二进制与登录态自检）四个工具，并注册 tmeet 技能保留场景索引、命令总览与写操作确认规则。CLI 二进制不在包内，未安装或未登录时工具返回可读修复步骤；auth login 与 event consume 属于前台等待与长驻流，交由用户在终端执行。",
+          "locales": {
+            "en": {
+              "displayName": "Tencent Meeting CLI",
+              "summary": "Bridges the Tencent Meeting command line tool (tmeet) into AGH as read-only and write tools, shipping the upstream scene guides and command references.",
+              "description": "The upstream project is an OAuth2-authorized CLI for Tencent Meeting plus a matching CLI skill. This plugin registers tmeet_query (read-only commands), tmeet_command (commands that change remote state), tmeet_docs (read the bundled scene guides and command references) and tmeet_doctor (binary and login self-check), and registers the tmeet skill keeping the scene index, command overview and write-confirmation rules. The binary is not bundled: when it is missing or the user is not logged in, tools return readable repair steps, and auth login / event consume stay in the user's terminal."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "腾讯会议 CLI",
+      "summary": "把腾讯会议命令行工具（tmeet）命令面按只读/写入两档接入 AGH，并随包分发上游场景手册与命令参考。",
+      "description": "上游是腾讯会议开放平台 OAuth2 授权的 CLI 与配套 CLI-SKILL。本插件注册 tmeet_query（只读命令）、tmeet_command（变更远端状态的命令）、tmeet_docs（读取随包场景手册与命令参考）、tmeet_doctor（二进制与登录态自检）四个工具，并注册 tmeet 技能保留场景索引、命令总览与写操作确认规则。CLI 二进制不在包内，未安装或未登录时工具返回可读修复步骤；auth login 与 event consume 属于前台等待与长驻流，交由用户在终端执行。",
+      "locales": {
+        "en": {
+          "displayName": "Tencent Meeting CLI",
+          "summary": "Bridges the Tencent Meeting command line tool (tmeet) into AGH as read-only and write tools, shipping the upstream scene guides and command references.",
+          "description": "The upstream project is an OAuth2-authorized CLI for Tencent Meeting plus a matching CLI skill. This plugin registers tmeet_query (read-only commands), tmeet_command (commands that change remote state), tmeet_docs (read the bundled scene guides and command references) and tmeet_doctor (binary and login self-check), and registers the tmeet skill keeping the scene index, command overview and write-confirmation rules. The binary is not bundled: when it is missing or the user is not logged in, tools return readable repair steps, and auth login / event consume stay in the user's terminal."
+        }
+      }
+    }
+  }
+}
