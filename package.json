@@ -1,0 +1,92 @@
+{
+  "name": "@next-ai-drawio/agh",
+  "version": "0.1.1",
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "draw.io diagrams in Agnes: the AI draws on a live canvas you can also edit by hand, with versions and undo.",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "mcp.json",
+    "SETUP.md",
+    "README.md",
+    "LICENSE",
+    "icon.png"
+  ],
+  "keywords": [
+    "agh-plugin",
+    "mcp",
+    "drawio",
+    "draw.io",
+    "diagram",
+    "architecture-diagram",
+    "flowchart"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=24.10"
+  },
+  "icon": "./icon.png",
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:@next-ai-drawio/agh/main",
+        "runtime": "in-process",
+        "inject": [
+          "projections",
+          "tools"
+        ],
+        "capabilities": {
+          "tools": {
+            "prefix": "",
+            "names": [
+              "nextaidrawio_canvas"
+            ]
+          },
+          "projections": [
+            {
+              "name": "nextaidrawio.canvas",
+              "inputEventTypes": [
+                "tool/call",
+                "tool/result",
+                "tool/ptc-dispatch",
+                "turn/end"
+              ],
+              "maxStateBytes": 65536
+            }
+          ]
+        },
+        "metadata": {
+          "displayName": "Next AI Draw.io 实时画布",
+          "summary": "从 Draw.io MCP 工具的会话结果中提取实时画布地址，并在右侧工作台显示可内嵌的 draw.io 画布。",
+          "description": "把 Draw.io 实时画布移植为 AGH 原生会话投影与只读工具：只接受本机回环预览地址，记录地址、事件序号与显示状态，并在回合结束时收起显示标记。绘图工具由同包的 mcp.json 声明的 @next-ai-drawio/mcp-server 提供。",
+          "locales": {
+            "en": {
+              "displayName": "Next AI Draw.io live canvas",
+              "summary": "Tracks the live draw.io canvas URL from Draw.io MCP tool results and shows the embeddable canvas in the right workbench.",
+              "description": "Ports live-canvas session tracking as a native AGH projection plus a read-only tool: accepts only loopback preview URLs and records the URL, event sequence and reveal flag. The drawing tools come from @next-ai-drawio/mcp-server declared in the bundled mcp.json."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "mcp"
+    ],
+    "metadata": {
+      "displayName": "Next AI Draw.io 实时画布",
+      "summary": "跟踪 Draw.io 实时画布地址，提供只读工具查询，并声明 Draw.io MCP 服务。",
+      "description": "跟踪 Draw.io 实时画布地址，提供只读工具查询，并声明 Draw.io MCP 服务。",
+      "locales": {
+        "en": {
+          "displayName": "Next AI Draw.io live canvas",
+          "summary": "Tracks the live draw.io canvas URL, exposes it through a read-only tool, and declares the Draw.io MCP server.",
+          "description": "Tracks the live draw.io canvas URL, exposes it through a read-only tool, and declares the Draw.io MCP server."
+        }
+      }
+    }
+  }
+}
