@@ -1,8 +1,10 @@
 {
   "managedBy": "agh-plugin-factory",
-  "phase": "initializing",
   "packageName": "agh-mcp-apps-host",
+  "version": "0.2.0",
   "canonicalId": "npm:@deepseek-ai/dsh-mcp-apps-host@0.2.0",
+  "originRepo": "oriliz/dsh-mcp-apps-host",
   "sourceDigest": "sha256:1d4c9bede63171d5920c5e1db6d5fb1f045f77c1cea156da68a725efa03e18ec",
-  "candidateDigest": "sha256:dfada91e258a25e8677009dc9b12dff3823d58ee981bd7acfd51fccacdcc6934"
+  "candidateDigest": "sha256:dfada91e258a25e8677009dc9b12dff3823d58ee981bd7acfd51fccacdcc6934",
+  "updatedAt": "2026-12-23T12:05:20.982Z"
 }
