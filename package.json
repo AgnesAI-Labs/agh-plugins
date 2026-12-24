@@ -1,0 +1,68 @@
+{
+  "name": "agh-notify-me",
+  "version": "1.28.17",
+  "description": "离开页面也能收到提醒：一轮结束或需要审批时发系统通知，并通过外部推送网关（Apprise / Bark / Gotify / Telegram 等）转发，支持提交前预览与投递记录。",
+  "type": "module",
+  "main": "index.mjs",
+  "exports": "./index.mjs",
+  "license": "MIT",
+  "author": "chromoany",
+  "homepage": "https://github.com/chromoany/dsh-notify-me",
+  "keywords": [
+    "agnes-plugin",
+    "notification",
+    "desktop-notification",
+    "webhook",
+    "apprise",
+    "bark",
+    "gotify",
+    "telegram",
+    "reminder",
+    "approval"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "hooks",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Notify Me",
+          "summary": "System notifications for finished turns and pending approvals, with an external push gateway.",
+          "description": "Sends a desktop notification when a turn ends or an approval is requested, using the platform's own notifier (macOS Notification Center, Windows toast via PowerShell, Linux notify-send), and can forward the same alert to an authenticated push gateway such as Apprise, Bark, Gotify or Telegram. Configuration lives in a settings file under the AGH home directory; gateway credentials stay in a separate 0600 file. Tools cover status, a manual send, gateway probe, configuration and a delivery log.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "提醒我",
+              "summary": "一轮结束或需要审批时发系统通知，并可转发到外部推送网关。",
+              "description": "在一轮结束或请求审批时发送桌面通知，走系统自带通知通道（macOS 通知中心、Windows 通过 PowerShell 弹 toast、Linux notify-send），也可把同一条提醒转发给 Apprise、Bark、Gotify、Telegram 等带鉴权的推送网关。配置保存在 AGH 主目录下的设置文件，网关凭据单独放在 0600 权限的文件里。工具覆盖状态查询、手动发送、网关连通性探测、配置修改与投递记录。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "Notify Me",
+      "summary": "System notifications for finished turns and pending approvals, with an external push gateway.",
+      "description": "Turn-end and approval notifications through the platform notifier, optionally forwarded to an authenticated push gateway, with a manual send tool, a gateway probe, persisted settings and a delivery log."
+    }
+  }
+}
