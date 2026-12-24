@@ -1,0 +1,65 @@
+{
+  "name": "@taxueseek/argo-dsh",
+  "version": "2.30.0",
+  "description": "Argo 阿尔戈：多引擎检索、抓取、代码与证据核验工具面（14 个 argo 原生工具 + 只读自检 + argo-research 多轨取证技能）。",
+  "license": "Apache-2.0",
+  "type": "module",
+  "icon": "./icon.svg",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "tools.mjs",
+    "skills",
+    "README.md",
+    "LICENSE",
+    "icon.svg"
+  ],
+  "keywords": [
+    "agnes-plugin",
+    "agh-plugin",
+    "argo",
+    "web-search",
+    "research",
+    "evidence"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taxueseek/argo.git"
+  },
+  "homepage": "https://github.com/taxueseek/argo",
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=18"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Argo 阿尔戈",
+          "summary": "用本机 argo 进程做多源检索、正文抓取、代码搜索与证据核验。",
+          "description": "注册 14 个 argo 原生工具（argo_search / argo_fetch / argo_code / argo_evidence / argo_clarify / argo_crawl / argo_local_search / argo_local_read / argo_recompute / argo_screenshot / argo_preflight / argo_answer / argo_watch / argo_cite），工具名、说明、参数 schema 与参数白名单与上游一致；默认启用搜索、抓取、代码、核验、消歧、爬站 6 个规范工具。另注册只读工具 argo_doctor 报告入口解析与配置状态，并附带 argo-research 技能，把上游依赖子代理的多轨研究编排改写成宿主代理可直接执行的取证流程。argo 进程不可用或超时时返回可读错误文本。",
+          "locales": {
+            "zh-CN": {
+              "displayName": "Argo 阿尔戈",
+              "summary": "用本机 argo 进程做多源检索、正文抓取、代码搜索与证据核验。"
+            },
+            "en": {
+              "displayName": "Argo",
+              "summary": "Multi-engine search, page fetch, code search and evidence checks through a local argo process."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  }
+}

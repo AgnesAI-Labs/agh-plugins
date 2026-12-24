@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "drawio": {
+      "command": "npx",
+      "args": ["-y", "@next-ai-drawio/mcp-server@latest"],
+      "toolCallTimeoutMs": 120000,
+      "env": {
+        "DRAWIO_ALLOW_EMBED": "true",
+        "BROWSER": "none"
+      }
+    }
+  }
+}

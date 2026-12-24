@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@wenbin_wb/agh-bridge",
+  "version": "2.17.13",
+  "canonicalId": "npm:@wenbin_wb/dsh-bridge@2.17.13",
+  "originRepo": "wenbin-wb/dsh-bridge",
+  "sourceDigest": "sha256:6849346ee740ea07949a0d8d82c4024c0db00045e51ffc931543f58f9a6b2095",
+  "candidateDigest": "sha256:42c339cacc90ce75762a91724d65b9d683d4bfa311e4152d250f4e48a96a292b",
+  "updatedAt": "2026-12-22T00:15:23.515Z"
+}

@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@michengai/agh-skills-manager",
+  "version": "1.5.19",
+  "canonicalId": "npm:@michengai/dsh-skills-manager@1.5.19",
+  "originRepo": "MichengAI/dsh-skills-manager",
+  "sourceDigest": "sha256:a8c6d4748c1b555bf7f698282dccd08ec286c9d2b03ce8c3e44e4f831d9d40b6",
+  "candidateDigest": "sha256:ed7fcbb7c089a0776bce9fc0a2ed2f190c15ba9df1aefd9635e98c964009f24b",
+  "updatedAt": "2026-12-19T04:39:22.650Z"
+}

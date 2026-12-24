@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-skill-mcp-panel",
+  "version": "2.4.3",
+  "canonicalId": "npm:dsh-skill-mcp-panel@2.4.3",
+  "originRepo": "Fishquito7/dsh-skill-mcp-panel",
+  "sourceDigest": "sha256:c97e9d7fe90d6916a23af13b4ce334a861efeb078b94e34122ea95cace421127",
+  "candidateDigest": "sha256:192d2ccc62d7ba17910808c0259b4f24e0c86dfaa6a0a93687ef7101d69801d5",
+  "updatedAt": "2026-12-21T17:45:22.079Z"
+}

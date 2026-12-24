@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-computer-use-win",
+  "version": "0.7.1",
+  "canonicalId": "npm:dsh-computer-use-win@0.7.1",
+  "originRepo": "Yu-tao-Li/dsh-computer-use-win",
+  "sourceDigest": "sha256:6b2acd823fa8be547640a3a63f4da120da9151e467f13fdf5b980af46e607e82",
+  "candidateDigest": "sha256:7cd2bda35940652ae78cda5714859ced76f86d752547dc7af0fbfdb6c56518fc",
+  "updatedAt": "2026-12-18T11:28:21.646Z"
+}

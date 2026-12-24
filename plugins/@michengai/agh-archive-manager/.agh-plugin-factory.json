@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@michengai/agh-archive-manager",
+  "version": "1.10.3",
+  "canonicalId": "npm:@michengai/dsh-archive-manager@1.10.3",
+  "originRepo": "MichengAI/dsh-archive-manager",
+  "sourceDigest": "sha256:b8774742e1d785fb8d5e23b8f5ed192b2c60f2e44de02e9e7e97f9db8a3fabd9",
+  "candidateDigest": "sha256:5e4b71d08d989515d239fa07cf5efc4fbfc88f366afbbf0383a5365384151165",
+  "updatedAt": "2026-12-20T03:17:58.896Z"
+}

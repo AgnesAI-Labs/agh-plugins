@@ -1,0 +1,50 @@
+{
+  "name": "@michengai/agh-skills-manager",
+  "version": "1.5.19",
+  "description": "Skills manager for AGH — inventory, categorise, discover, install, update, back up and safely remove local agent skills without touching third-party files",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "MichengAI",
+    "url": "https://github.com/MichengAI"
+  },
+  "homepage": "https://github.com/MichengAI/agh-skills-manager#readme",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib/**/*.mjs",
+    "README.md",
+    "LICENSE",
+    "skills/**/SKILL.md"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "keywords": [
+    "skills",
+    "skill-manager",
+    "agent-skills",
+    "workspace"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Skills manager",
+          "summary": "Inventory, categorise, discover and maintain the agent skills of every root, including GitHub skill repositories.",
+          "description": "Replaces the browser panel of the upstream skills manager with AGH-native tools: inventory with token estimates, skill/source/category enable state kept outside the skill files, categories and notes, custom sources and workspaces, ClawHub and skills.sh discovery with install, GitHub repository batch install with update review, backups and rollback, and import/trash/restore/purge."
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  }
+}

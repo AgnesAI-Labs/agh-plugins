@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-world-core",
+  "version": "0.9.1",
+  "canonicalId": "npm:dsh-world-core@0.9.1",
+  "originRepo": "chenkezhen480/dsh-world",
+  "sourceDigest": "sha256:e3eccb390b2a06cf68dc929559bba6f78ab926175003e5404e9c5b2f6e7163b4",
+  "candidateDigest": "sha256:c8889b6128b8c6b944f66372f8c4e3b68202bc9b27a7d59327dad4d51eea1f1a",
+  "updatedAt": "2026-12-19T07:45:24.323Z"
+}

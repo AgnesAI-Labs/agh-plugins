@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@mnemon-dev/agh-mnemon",
+  "version": "0.1.0",
+  "canonicalId": "npm:@mnemon-dev/dsh-mnemon@0.1.0",
+  "originRepo": "mnemon-dev/mnemon",
+  "sourceDigest": "sha256:1d88057b291759c5b2da39f2cb9b26baf0051d22bcb159481b0c125550779073",
+  "candidateDigest": "sha256:04167c767a04f8d07bd5e97cb52dede77fe9c090f05126a6035b97e725c07135",
+  "updatedAt": "2026-12-19T01:58:20.732Z"
+}

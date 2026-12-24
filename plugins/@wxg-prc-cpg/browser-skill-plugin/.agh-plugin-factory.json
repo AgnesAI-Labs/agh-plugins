@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@wxg-prc-cpg/browser-skill-plugin",
+  "version": "0.7.1",
+  "canonicalId": "npm:@wxg-prc-cpg/browser-skill-dsh-plugin@0.7.1",
+  "originRepo": "Tencent/BrowserSkill",
+  "sourceDigest": "sha256:ab6cce7e6d0e585dbbf01b84c9688ec3e8dcae60ab81245f289d3abe7e1fd384",
+  "candidateDigest": "sha256:fd39d26165f9b5fed92c49df04dc2b0f2aefc8c46228dc60ff04b2c8ee3d5435",
+  "updatedAt": "2026-12-22T11:46:55.210Z"
+}

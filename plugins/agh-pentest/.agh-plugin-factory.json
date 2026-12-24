@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-pentest",
+  "version": "0.1.0-rc.5",
+  "canonicalId": "npm:@deepseek-ai/dsh-pentest@0.1.0-rc.5",
+  "originRepo": "howmp/dsh-pentest",
+  "sourceDigest": "sha256:6942c2afad935c3994d94c8fed68098ae9a27c019e8174127a31fd28554c0ece",
+  "candidateDigest": "sha256:5b03220ad3c66998a273c35bf6c34799bd250755884435f3d713395f9d9b5991",
+  "updatedAt": "2026-12-19T13:05:31.538Z"
+}

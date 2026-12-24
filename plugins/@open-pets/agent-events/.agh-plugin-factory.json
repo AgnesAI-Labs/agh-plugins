@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@open-pets/agent-events",
+  "version": "5.0.0",
+  "canonicalId": "npm:@open-pets/agent-events@5.0.0",
+  "originRepo": "OpenPetsHQ/openpets",
+  "sourceDigest": "sha256:c09f71defe8d31f6022fc9c367cc8b4b19106c3fae1b2ac3fde55200a5f29b47",
+  "candidateDigest": "sha256:ffa0760f50ee44a1d23cd060c5ccf6db7f4b6c00233403b076d255b7cf3ac065",
+  "updatedAt": "2026-12-18T09:26:36.579Z"
+}

@@ -1,0 +1,702 @@
+// 由源包的 dsh/native-tools.mjs 生成：工具名、description、JSON Schema 与参数白名单保持一致。
+// JSON Schema 在装载时补上 TypeBox.Kind 标记，AGH 的工具参数校验只接受 TypeBox 对象 schema。
+const Kind = Symbol.for('TypeBox.Kind')
+
+const KIND_BY_TYPE = {
+  object: 'Object',
+  array: 'Array',
+  string: 'String',
+  integer: 'Integer',
+  number: 'Number',
+  boolean: 'Boolean',
+}
+
+function withKinds(node) {
+  if (Array.isArray(node)) return node.map(withKinds)
+  if (node === null || typeof node !== 'object') return node
+  const out = {}
+  for (const [key, value] of Object.entries(node)) {
+    out[key] = withKinds(value)
+  }
+  if (typeof node.type === 'string' && KIND_BY_TYPE[node.type] !== undefined) {
+    out[Kind] = KIND_BY_TYPE[node.type]
+  }
+  return out
+}
+
+export const TOOL_SPECS = {
+  "argo_search": {
+    "description": "统一搜索（网络/社交/招聘/本地）：多引擎融合，支持时间与域名过滤。默认网络；按 domain 切换社交、招聘或本机文件。查资料、找答案、找帖的首选；已有 URL 要正文别用本工具，用 argo_fetch。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "搜索查询词"
+        },
+        "domain": {
+          "type": "string",
+          "enum": [
+            "web",
+            "social",
+            "job",
+            "local"
+          ],
+          "description": "领域：web 网络（默认）、social 社交、job 招聘、local 本机文件"
+        },
+        "path": {
+          "type": "string",
+          "description": "domain=local 必填的目录"
+        },
+        "platforms": {
+          "type": "string",
+          "description": "social 平台名，逗号分隔；job 时为招聘平台（liepin,zhipin 等），只返回所选；twitter=X 自动选路，固定通道用 engine=fxtwitter/twitter_cli/twitter/x_nitter/grok_x。"
+        },
+        "engine": {
+          "type": "string",
+          "description": "指定引擎（默认 auto；如 anysearch/zhihu/arxiv/tavily/github）。deepseek_search 按次计费，新闻时事优先；付费 Grok 仅显式单选 grok_x/grok_web。"
+        },
+        "max_results": {
+          "type": "integer",
+          "description": "返回结果条数（1-20，默认 5）"
+        },
+        "depth": {
+          "type": "string",
+          "enum": [
+            "fast",
+            "balanced",
+            "deep"
+          ],
+          "description": "搜索深度：fast 快、deep 全（慢），默认 fast"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "fast",
+            "auto",
+            "deep",
+            "budget",
+            "sentiment"
+          ],
+          "description": "预算模式：fast 免费优先、deep 质量优先、budget 配额控制，默认 auto；仅 domain=social 可用 sentiment。"
+        },
+        "intent": {
+          "type": "string",
+          "enum": [
+            "news",
+            "academic",
+            "social",
+            "image-reverse",
+            "calc"
+          ],
+          "description": "意图路由：news、academic(depth=deep)、social、image-reverse、calc"
+        },
+        "since": {
+          "type": "string",
+          "description": "发布时间下限，如 7d / 2026-08-01"
+        },
+        "until": {
+          "type": "string",
+          "description": "发布时间上限，如 7d / 2026-08-01"
+        },
+        "as_of": {
+          "type": "string",
+          "description": "时间点检索（Time Portal）：以过去时刻（如 2026-03-01T00:00:00Z）的世界状态检索；仅 engine=epochal_time_portal 可用"
+        },
+        "sort": {
+          "type": "string",
+          "enum": [
+            "relevance",
+            "oldest",
+            "newest"
+          ],
+          "description": "排序：relevance=相关度, oldest=最早在前, newest=最新在前，默认 relevance"
+        },
+        "include_domains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "仅保留这些域名（含子域）"
+        },
+        "exclude_domains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "排除这些域名（含子域）"
+        },
+        "include_local": {
+          "type": "boolean",
+          "description": "并入本机文件命中（默认开）"
+        },
+        "summary": {
+          "type": "boolean",
+          "description": "精简输出：截断摘要、省 token"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "query",
+      "domain",
+      "path",
+      "platforms",
+      "engine",
+      "max_results",
+      "depth",
+      "mode",
+      "intent",
+      "since",
+      "until",
+      "as_of",
+      "sort",
+      "include_domains",
+      "exclude_domains",
+      "include_local",
+      "summary"
+    ]
+  },
+  "argo_local_search": {
+    "description": "本机文件/笔记/代码搜索（非联网）：返回文件路径与行号。搜本地资料时用；要联网结果别用本工具，用 argo_search(domain=web)。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "搜索查询词（中文自动扩展召回）"
+        },
+        "path": {
+          "type": "string",
+          "description": "搜索目录；缩小范围更快更准（默认 \"~\"）"
+        },
+        "max_results": {
+          "type": "integer",
+          "description": "返回结果条数（1-20，默认 5）"
+        },
+        "exact": {
+          "type": "boolean",
+          "description": "精确匹配，关闭中文扩展（默认关）"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "query",
+      "path",
+      "max_results",
+      "exact"
+    ]
+  },
+  "argo_local_read": {
+    "description": "读取白名单内的本地文本文件（预览，非全文）：分析本地数据/笔记时用，目录由 ARGO_LOCAL_READ_DIRS 配置，未配或越权即拒绝；远程 URL 别用本工具，用 argo_fetch。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "文件路径（必须位于白名单目录内）"
+        },
+        "max_chars": {
+          "type": "integer",
+          "description": "预览字符数上限（200-20000，默认 4000）"
+        },
+        "line_start": {
+          "type": "integer",
+          "description": "起始行号（1 基，可选）"
+        },
+        "line_end": {
+          "type": "integer",
+          "description": "结束行号（可选）"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "path",
+      "max_chars",
+      "line_start",
+      "line_end"
+    ]
+  },
+  "argo_recompute": {
+    "description": "可复算执行器（默认拒绝）：受限子进程中运行计算脚本（只读白名单输入、断网、超时硬杀），结论承重要重算数字时用，需显式授权；一次性心算别用本工具。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "script": {
+          "type": "string",
+          "description": "要运行的计算代码（Python）"
+        },
+        "file_inputs": {
+          "type": "string",
+          "description": "白名单输入文件 JSON 数组：[{\"path\":\"...\",\"role\":\"原始数据\"}]"
+        },
+        "timeout_s": {
+          "type": "integer",
+          "description": "超时秒数（1-120，默认 30）"
+        },
+        "max_mem_mb": {
+          "type": "integer",
+          "description": "内存上限 MB（尽力而为，默认 512）"
+        },
+        "allow_exec": {
+          "type": "boolean",
+          "description": "是否授权运行（不授权就不执行；未授权时返回 skipped_reason，默认关）"
+        }
+      },
+      "required": [
+        "script"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "script",
+      "file_inputs",
+      "timeout_s",
+      "max_mem_mb",
+      "allow_exec"
+    ]
+  },
+  "argo_evidence": {
+    "description": "来源可信度评估：对搜索结果做权威性+时效性+交叉验证评分。事实核查与高后果决策用；只要链接列表别用本工具，用 argo_search。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "搜索查询词（用于交叉验证）"
+        },
+        "results_json": {
+          "type": "string",
+          "description": "待评估的搜索结果 JSON（为空时自动搜索）。格式：{\"results\": [{\"title\":\"...\",\"url\":\"...\",\"snippet\":\"...\",\"source\":\"...\",\"score\":0.8}]}"
+        },
+        "max_results": {
+          "type": "integer",
+          "description": "自动搜索时的结果条数（默认 10）"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "query",
+      "results_json",
+      "max_results"
+    ]
+  },
+  "argo_clarify": {
+    "description": "意图消歧：识别歧义词与多义实体，给出意图分类与推荐策略。查询含歧义词（苹果=公司/水果）或意图不明时用；意图明确别用本工具，直接搜索。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "需要消歧的查询"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "query"
+    ]
+  },
+  "argo_crawl": {
+    "description": "站点级爬取与 URL 地图：BFS、sitemap 或 Context.dev 云端整站抓取，或仅列站点 URL；整站审计与多页对比用。单页正文别用本工具，用 argo_fetch。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "站点根 URL"
+        },
+        "strategy": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "bfs",
+            "sitemap",
+            "contextdev",
+            "map"
+          ],
+          "description": "爬取策略：auto=有 Key 优先 Context.dev 并回退本地 BFS（默认）；bfs/sitemap=本地；contextdev=云端多页 Markdown；map=只列站点 URL"
+        },
+        "max_pages": {
+          "type": "integer",
+          "description": "最大页数/URL 数（bfs/sitemap 默认 10，上限 50；contextdev/auto 默认 10，上限 500；map 默认 100，上限 1000）"
+        },
+        "max_depth": {
+          "type": "integer",
+          "description": "最大链接深度（默认 2；bfs 1-5，contextdev 支持 0）"
+        },
+        "query": {
+          "type": "string",
+          "description": "聚焦词：抓取时按 BM25 聚焦正文；map 时按主题排序 URL"
+        },
+        "stop_after_ms": {
+          "type": "integer",
+          "description": "Context.dev crawl 软时间预算（10000-110000 毫秒，默认 30000）"
+        },
+        "wait_ms": {
+          "type": "integer",
+          "description": "Context.dev 每页加载后额外等待毫秒（0-30000，默认 500）"
+        },
+        "include_subdomains": {
+          "type": "boolean",
+          "description": "跟随子域名（contextdev/map）"
+        },
+        "pdf": {
+          "type": "boolean",
+          "description": "解析 PDF 页面（contextdev）"
+        },
+        "url_regex": {
+          "type": "string",
+          "description": "只保留匹配的 URL（contextdev/map，RE2）"
+        },
+        "exclude_url_regex": {
+          "type": "string",
+          "description": "跳过匹配的 URL（contextdev/map，RE2）"
+        },
+        "main_only": {
+          "type": "boolean",
+          "description": "只取正文（contextdev，默认开）"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "url",
+      "strategy",
+      "max_pages",
+      "max_depth",
+      "query",
+      "stop_after_ms",
+      "wait_ms",
+      "include_subdomains",
+      "pdf",
+      "url_regex",
+      "exclude_url_regex",
+      "main_only"
+    ]
+  },
+  "argo_fetch": {
+    "description": "页面/长文/PDF 抓取：HTTP 优先、反爬自动升级浏览器；公众号与 PDF 自动适配，focus 聚焦提取省 token，mode=extract 抽表格/元数据。未知 URL 先搜索，别用本工具猜链接。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "目标 URL 或本地 PDF 路径"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "text",
+            "extract",
+            "article",
+            "pdf"
+          ],
+          "description": "抓取模式：text=正文/聚焦（默认 text）, extract=结构化, article=公众号全文, pdf=PDF解析；微信与PDF链接自动识别"
+        },
+        "extract_mode": {
+          "type": "string",
+          "enum": [
+            "tables",
+            "metadata",
+            "jsonld",
+            "all"
+          ],
+          "description": "mode=extract 时的提取子模式，默认 all"
+        },
+        "focus": {
+          "type": "string",
+          "description": "BM25 聚焦词：只返回相关段落（仅 mode=text）"
+        },
+        "max_chars": {
+          "type": "integer",
+          "description": "正文字符上限（500-50000，默认 8000）"
+        },
+        "answer_offset": {
+          "type": "integer",
+          "description": "知乎回答续查偏移：首轮省略，仅用户要求续查时传上次 next_offset"
+        },
+        "use_browser": {
+          "type": "boolean",
+          "description": "强制反检测浏览器（HTTP 失败自动升级，默认关）"
+        },
+        "include_links": {
+          "type": "boolean",
+          "description": "附带正文链接（≤30 条，默认关）"
+        },
+        "pages": {
+          "type": "string",
+          "description": "PDF 页码，如 2-4 或 1,3,5"
+        },
+        "password": {
+          "type": "string",
+          "description": "PDF 口令（不走命令行）"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "url",
+      "mode",
+      "extract_mode",
+      "focus",
+      "max_chars",
+      "answer_offset",
+      "use_browser",
+      "include_links",
+      "pages",
+      "password"
+    ]
+  },
+  "argo_screenshot": {
+    "description": "网页截图（PNG）：看布局、验证渲染、存档；支持全页与视口。要正文别用本工具，用 argo_fetch。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "目标 URL"
+        },
+        "full_page": {
+          "type": "boolean",
+          "description": "全页截图（默认仅当前视口，默认关）"
+        },
+        "output_path": {
+          "type": "string",
+          "description": "输出路径（默认写入系统临时目录：<temp>/argo_screenshot_<timestamp>.png）"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "url",
+      "full_page",
+      "output_path"
+    ]
+  },
+  "argo_preflight": {
+    "description": "批量 URL 预检：候选链接分可用/登录墙/已失效，probe 开启实测存活。引用一批来源前先过；单条 URL 通读别用本工具，用 argo_fetch。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "待预检的 URL 列表"
+        },
+        "probe": {
+          "type": "boolean",
+          "description": "联网探测存活（404/410 判死；默认纯本地规则，默认关）"
+        }
+      },
+      "required": [
+        "urls"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "urls",
+      "probe"
+    ]
+  },
+  "argo_answer": {
+    "description": "直答：对事实型问题返回带引用的合成答案与置信口径。要一句话答案时用；要链接列表或开放调研别用本工具，用 argo_search 或 argo_research。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "要回答的问题"
+        },
+        "scope": {
+          "type": "string",
+          "description": "答案域（如 news）；空=默认"
+        },
+        "model": {
+          "type": "string",
+          "description": "答案模型；空=默认"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "query",
+      "scope",
+      "model"
+    ]
+  },
+  "argo_watch": {
+    "description": "网页变化监控：快照登记与复查报告。add 登记、check 复查、list 看清单、remove 取消；盯价格/公告/版本页用。一次性抓取别用本工具，用 argo_fetch。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "add",
+            "check",
+            "list",
+            "remove"
+          ],
+          "description": "add=登记快照, check=复查变化（可指定单个 url）, list=看清单, remove=取消关注"
+        },
+        "url": {
+          "type": "string",
+          "description": "目标页面（add/remove 必填；check 可选=只查这一条）"
+        },
+        "note": {
+          "type": "string",
+          "description": "备注（add 可选，默认空）"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "action",
+      "url",
+      "note"
+    ]
+  },
+  "argo_cite": {
+    "description": "DOI → 引用条目：GB/T 7714 / 顺序编码 / APA / BibTeX 四格式，免 key。论文引用与参考文献生成时用；没有 DOI 别用本工具，先用 argo_search 找。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "dois": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "DOI 列表，如 [\"10.1038/s41586-024-0001-x\"]"
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "gbt7714",
+            "numeric",
+            "apa",
+            "bibtex"
+          ],
+          "description": "引用格式，默认 gbt7714"
+        }
+      },
+      "required": [
+        "dois"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "dois",
+      "style"
+    ]
+  },
+  "argo_code": {
+    "description": "代码搜索：qa 查报错排障、doc 查官方文档、snippet 查真实源码；支持 repo/lang/path 过滤，full=true 二跳全文。一般网页问题别用本工具，用 argo_search。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "qa",
+            "doc",
+            "snippet"
+          ],
+          "description": "qa=问题排障, doc=文档说明, snippet=真实源码"
+        },
+        "query": {
+          "type": "string",
+          "description": "搜索词；snippet 模式建议传代码片段、符号或正则"
+        },
+        "repo": {
+          "type": "string",
+          "description": "限定仓库（owner/repo），如 pallets/flask"
+        },
+        "lang": {
+          "type": "string",
+          "description": "限定编程语言（仅 snippet），如 Python"
+        },
+        "path": {
+          "type": "string",
+          "description": "限定文件或目录路径（仅 snippet），如 src/components/"
+        },
+        "library": {
+          "type": "string",
+          "description": "限定库名或 owner/repo（仅 qa/doc；与 repo 二选一）"
+        },
+        "regex": {
+          "type": "boolean",
+          "description": "snippet 模式按正则匹配（默认字面或自动识别）"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "二跳读取全文（AnySearch read_id 或 GitHub raw）"
+        },
+        "max_results": {
+          "type": "integer",
+          "description": "返回条数（1-10，默认 5）"
+        }
+      },
+      "required": [
+        "mode",
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "allowed": [
+      "mode",
+      "query",
+      "repo",
+      "lang",
+      "path",
+      "library",
+      "regex",
+      "full",
+      "max_results"
+    ]
+  }
+}
+
+for (const spec of Object.values(TOOL_SPECS)) {
+  spec.parameters = withKinds(spec.parameters)
+  spec.allowed = Object.freeze([...spec.allowed])
+  spec.description = spec.description.trim()
+  Object.freeze(spec)
+}
+
+export const TOOL_NAMES = Object.freeze(Object.keys(TOOL_SPECS))

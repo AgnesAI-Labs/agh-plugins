@@ -1,0 +1,76 @@
+{
+  "name": "agh-token-monitor",
+  "version": "0.1.0",
+  "description": "Token usage, cost and budget monitoring for Agnes sessions: automatic usage capture, per-model billing rules with peak/off-peak periods and tiers, a balance ledger and budget alerts.",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agh-plugin",
+    "token",
+    "usage",
+    "billing",
+    "budget",
+    "cost"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:agh-token-monitor/main",
+        "inject": [
+          "tools",
+          "skills",
+          "projections",
+          "hooks",
+          "slots",
+          "eventLog"
+        ],
+        "capabilities": {
+          "store": true
+        },
+        "metadata": {
+          "displayName": "Token 用量与费用监控",
+          "summary": "自动采集会话 token 用量，按模型计费规则（峰谷时段、阶梯价、倍率）结算，汇总成本并检查预算。",
+          "description": "把上游 token 监控插件的 Agent 能力移植为 Agnes 原生插件：七个工具维护模型计费规则（revision 冲突检查、峰谷时段、阶梯价、倍率、币种与官方族继承规则）、追加导入用量、汇总成本与预算、记账账户余额与滚动额度窗口；token-cost 投影从 assistant/message 事件自动采集每次模型调用的 usage 并计价，无需手动记录；状态栏展示当日花费与预算状态，turn_end 钩子把预算告警写入插件事件账本。数据保存在宿主插件存储（store）与内存，不读取宿主主目录，不虚构价格或余额。",
+          "locales": {
+            "en": {
+              "displayName": "Token usage & cost monitor",
+              "summary": "Captures session token usage automatically, prices each call with per-model billing rules (peak/off-peak periods, tiers, multipliers), rolls up cost and checks budgets.",
+              "description": "Ports the upstream token monitor's agent capabilities to Agnes-native surfaces: seven tools maintain model billing rules (revision conflicts, peak/off-peak periods, tiers, multiplier, currency, official-family inheritance), append imported usage, summarize cost and budget, and record account balances with rolling quota windows; the token-cost projection captures every assistant/message usage automatically from session events and prices it without a manual step; the status line shows today's spend and budget state, and a turn_end hook records budget alerts in the plugin event log. State lives in the host plugin store and memory; no host home directory is read, and no price or balance is invented."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "ui"
+    ],
+    "metadata": {
+      "displayName": "Token 用量与费用监控",
+      "summary": "自动采集会话 token 用量，按模型计费规则结算，汇总成本并检查预算。",
+      "description": "七个工具：token_monitor_billing_get / token_monitor_billing_update 维护模型计费规则，token_monitor_balance_get / token_monitor_balance_update 记账账户余额，token_monitor_usage_record 追加导入用量，token_monitor_usage_summary 汇总成本与预算，token_monitor_budget_set 设置预算。token-cost 投影自动采集会话用量并在状态栏显示当日花费；数据保存在宿主插件存储，不虚构价格。",
+      "locales": {
+        "en": {
+          "displayName": "Token usage & cost monitor",
+          "summary": "Captures session token usage automatically, prices it with model billing rules, rolls up cost and checks budgets.",
+          "description": "Seven tools: token_monitor_billing_get / token_monitor_billing_update maintain model billing rules, token_monitor_balance_get / token_monitor_balance_update record account balances, token_monitor_usage_record appends imported usage, token_monitor_usage_summary rolls up cost and budget, token_monitor_budget_set sets limits. A token-cost projection captures session usage automatically and the status line shows today's spend; state lives in the host plugin store and no price is invented."
+        }
+      }
+    }
+  }
+}

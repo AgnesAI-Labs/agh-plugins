@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-cost-meter",
+  "version": "1.9.120",
+  "canonicalId": "npm:dsh-cost-meter@1.9.120",
+  "originRepo": "Han-1413141/dsh-cost-meter",
+  "sourceDigest": "sha256:1572d6bc3e90ffda925d6b6a7fb5f5f2282eb1fd2fbb00964bd850adacf934d4",
+  "candidateDigest": "sha256:0d06bba7a3930f1fe28161414b4eac768e834afdc29fb6993b0face98b6946a3",
+  "updatedAt": "2026-12-18T23:43:05.864Z"
+}

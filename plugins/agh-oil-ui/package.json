@@ -1,0 +1,54 @@
+{
+  "name": "agh-oil-ui",
+  "version": "0.4.22-dev.0",
+  "description": "Oil UI 的 AGH 原生工具与 Skill 加载诊断插件",
+  "license": "MIT",
+  "author": "oil-oil",
+  "keywords": [
+    "agnes-plugin",
+    "agh",
+    "oil-ui",
+    "ui-design"
+  ],
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22.19.0"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Oil UI",
+          "summary": "把 Oil UI 的界面设计流程接进 AGH：风格对比页、真浏览器截图、素材检索、AI 生图与 Skill 状态检查。",
+          "description": "内置公开 oil-ui、oil-ux 与 oil-motion-effect Skill，并注册五个原生工具：对比页打包、Chrome 截图与交互取证、公有领域素材检索下载、AI 生图，以及 Skill 状态检查。所有工具在当前工作目录读写；缺少 Chrome、生图脚本或 oiloil 登录时返回可读的修复提示而不是抛错。",
+          "locales": {
+            "en": {
+              "displayName": "Oil UI",
+              "summary": "Bring the Oil UI design workflow into AGH: style comparison pages, real-browser screenshots, media search, AI image generation and skill status.",
+              "description": "Ships the public oil-ui, oil-ux and oil-motion-effect skills and registers five native tools: comparison-page bundling, Chrome screenshots and interaction evidence, public-domain media search and download, AI image generation, and skill status. Tools read and write in the current working directory; missing Chrome, image scripts or oiloil login return readable repair hints instead of throwing."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  }
+}

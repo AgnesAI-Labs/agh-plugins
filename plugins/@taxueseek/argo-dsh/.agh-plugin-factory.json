@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@taxueseek/argo-dsh",
+  "version": "2.30.0",
+  "canonicalId": "npm:@taxueseek/argo-dsh@2.30.0",
+  "originRepo": "taxueseek/argo",
+  "sourceDigest": "sha256:0c25225cbe77d3ba5b12e7da31ddc90f13b2fe6b22a1ed5101ebdaa52bb5bf67",
+  "candidateDigest": "sha256:ccd8c8f41d18f7225c4cfafabeaae6d8097eee5d6e4df882106e1e6a72273920",
+  "updatedAt": "2026-12-21T19:25:57.748Z"
+}

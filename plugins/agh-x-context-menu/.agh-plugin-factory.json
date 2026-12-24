@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-x-context-menu",
+  "version": "0.1.2",
+  "canonicalId": "npm:dsh-x-context-menu@0.1.2",
+  "originRepo": "yyh-001/DSH-X",
+  "sourceDigest": "sha256:2b007c7e2b1be2dc2ab759b9f129208591c071dcb6c318206bee989b89099110",
+  "candidateDigest": "sha256:148f16531da644e60357a5b6fc3b888752521fa7a07dde8113109433f5e81712",
+  "updatedAt": "2026-12-19T00:52:01.154Z"
+}

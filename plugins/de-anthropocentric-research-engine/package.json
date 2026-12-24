@@ -1,0 +1,44 @@
+{
+  "name": "de-anthropocentric-research-engine",
+  "version": "4.0.1",
+  "description": "De-anthropocentric Research Engine v4 — a 271-node research skill graph for AGH, covering research tactics, auditing, hypothesis generation, and evidence protocols.",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "skills",
+    "LICENSE",
+    "README.md"
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "research",
+    "reasoning",
+    "hypothesis",
+    "evidence",
+    "skill"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20.0.0"
+  },
+  "agnes": {
+    "provides": [
+      "skills"
+    ],
+    "plugins": [
+      {
+        "export": "apply",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "skills"
+        ]
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yogsoth-ai/de-anthropocentric-research-engine.git"
+  }
+}

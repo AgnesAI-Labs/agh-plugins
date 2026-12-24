@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-mnemon-provider-byterover",
+  "version": "0.5.12",
+  "canonicalId": "npm:dsh-mnemon-provider-byterover@0.5.12",
+  "originRepo": "omdsh-dev/dsh-mnemon",
+  "sourceDigest": "sha256:0e229f7dd010f5fc8091160ddd429f9ac1f446e10106e5d2a7783393e0d71dfb",
+  "candidateDigest": "sha256:e1a304c0e874f30535e592d85cdd200aebc9aef68e901d2691581dd419cc9a3c",
+  "updatedAt": "2026-12-18T10:59:13.355Z"
+}

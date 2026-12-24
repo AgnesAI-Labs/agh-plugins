@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-oil-ui",
+  "version": "0.4.22-dev.0",
+  "canonicalId": "npm:dsh-oil-ui@0.4.22-dev.0",
+  "originRepo": "oil-oil/dsh-oil-ui",
+  "sourceDigest": "sha256:2c33f4530eff5e576ff2015d59f7a0113285fedf6c4589f5f6666f2a4156c236",
+  "candidateDigest": "sha256:f167b826ea701f28a780c3273dbe64e920cf5b3e72a9d0364476e57651a9bad9",
+  "updatedAt": "2026-12-21T16:54:39.592Z"
+}

@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "learn-harness-engineering",
+  "version": "0.1.0",
+  "canonicalId": "npm:learn-harness-engineering@0.1.0",
+  "originRepo": "walkinglabs/learn-harness-engineering",
+  "sourceDigest": "sha256:f792ae5409b03ccb3635b806a26cd4ffbed4a8f6845c4a58998c169c2aebd9df",
+  "candidateDigest": "sha256:12e5c69d8a0406e43661be809ef34046c70c41aae3518aaaca2cc59ed8202c78",
+  "updatedAt": "2026-12-17T13:07:03.412Z"
+}

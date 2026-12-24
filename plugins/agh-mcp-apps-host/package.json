@@ -1,0 +1,75 @@
+{
+  "name": "agh-mcp-apps-host",
+  "version": "0.2.0",
+  "description": "MCP Apps host for AGH: connects to an MCP server that declares the io.modelcontextprotocol/ui extension, preserves _meta.ui in tool results, produces the sandboxed HTML card document, and serves the card postMessage bridge (ui/initialize, tools/call, resources/read, ui/update-model-context, ui/message).",
+  "type": "module",
+  "main": "index.mjs",
+  "exports": "./index.mjs",
+  "license": "MIT",
+  "author": "oriliz",
+  "homepage": "https://github.com/oriliz/dsh-mcp-apps-host",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oriliz/dsh-mcp-apps-host.git"
+  },
+  "keywords": [
+    "agnes-plugin",
+    "mcp",
+    "mcp-apps",
+    "ui",
+    "cards",
+    "tools"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "demo",
+    "README.md",
+    "LICENSE"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "MCP Apps Host",
+          "summary": "Connect an MCP Apps server, keep _meta.ui in tool results, render its sandboxed card documents and serve the card bridge.",
+          "description": "Connects to one MCP server that declares the io.modelcontextprotocol/ui extension, declares the extension capability with the text/html;profile=mcp-app mime type so the server keeps returning _meta.ui, and preserves that payload on both tool definitions and tool results. Card HTML is delivered as the same CSP-carrying, sandboxed document an embedded iframe would have loaded, and the card-side JSON-RPC methods (ui/initialize with lastToolResult plus tool-input/tool-result replay, tools/call, resources/read restricted to ui://, ui/update-model-context, ui/message) are served with the upstream security gates. Supports stdio and streamable-http transports, one server per plugin instance, and reports configuration problems as readable text instead of failing activation.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "MCP Apps 宿主",
+              "summary": "接入 MCP Apps 服务，保留工具结果中的 _meta.ui，产出可渲染的沙箱卡片文档，并提供卡片桥接。",
+              "description": "连接一个声明 io.modelcontextprotocol/ui 扩展的 MCP 服务，按 text/html;profile=mcp-app 声明扩展能力，使服务端持续返回 _meta.ui，并在工具定义与工具结果上完整保留该字段。卡片 HTML 以宿主 iframe 原本加载的同一份文档交付（同一套 CSP 与沙箱属性），卡片侧的 JSON-RPC 方法（ui/initialize 携带 lastToolResult 及 tool-input/tool-result 补发、tools/call、仅限 ui:// 的 resources/read、ui/update-model-context、ui/message）按上游安全门禁提供。支持 stdio 与 streamable-http 两种传输，一个插件实例对接一个服务；配置缺失或服务不可达时返回可读错误文本，不影响宿主启动。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "MCP Apps Host",
+      "summary": "Connect an MCP Apps server, keep _meta.ui in tool results, render its sandboxed card documents and serve the card bridge.",
+      "description": "One MCP Apps server per plugin instance over stdio or streamable-http: tools/list and tools/call with _meta.ui preserved, the CSP-carrying card document for rendering, the ui:// resource gate, and the card bridge methods.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "MCP Apps 宿主",
+          "summary": "接入 MCP Apps 服务，保留工具结果中的 _meta.ui，产出可渲染的沙箱卡片文档，并提供卡片桥接。",
+          "description": "一个插件实例对接一个 MCP Apps 服务（stdio 或 streamable-http）：工具发现与调用保留 _meta.ui，提供带 CSP 的卡片文档用于渲染，保留 ui:// 资源门禁，并提供卡片桥接方法。"
+        }
+      }
+    }
+  }
+}
