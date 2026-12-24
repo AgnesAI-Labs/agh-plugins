@@ -1,0 +1,137 @@
+{
+  "name": "agh-connect-trae",
+  "displayName": "AGH Connect Trae",
+  "description": "把本机登录的 Trae 账号接入 AGH：自动读取桌面版登录（storage.json 的 iCubeAuthInfo 用上游同一套静态 salt 在本地解密），注册 trae / trae-enterprise / trae-global 三个模型供应商（CN 主对话走加密的 agent-v3 create_agent_task），提供用量查询、每日签到、多账号失败重试与用量卡片；文生图默认不注册，需显式开启 imageOptIn；自动签到默认关闭。",
+  "version": "4.20.0",
+  "author": "dingminhua",
+  "copyright": "Copyright (c) 2026 LaoDing",
+  "license": "MIT",
+  "keywords": [
+    "agnes-plugin",
+    "trae",
+    "usage",
+    "credits",
+    "checkin",
+    "provider",
+    "text-to-image"
+  ],
+  "type": "module",
+  "exports": "./index.mjs",
+  "dependencies": {
+    "@agnes/plugin-runtime": "0.0.0",
+    "@agnes/extension-api": "^5.0.0"
+  },
+  "files": [
+    "index.mjs",
+    "client",
+    "icons",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:agh-connect-trae/main",
+        "inject": [
+          "tools",
+          "skills",
+          "providers",
+          "services",
+          "slots",
+          "projections"
+        ],
+        "metadata": {
+          "displayName": "AGH Connect Trae",
+          "summary": "注册 Trae 模型供应商，查询积分/订阅用量，领取每日签到、自动错峰签到，并在显式开启后生成图片。",
+          "description": "把本机登录的 Trae 账号接入 AGH：向上游同样的三个模型供应商（trae / trae-enterprise / trae-global）注册适配器，提供 trae_accounts / trae_usage / trae_checkin / trae_connect_status 四个工具（trae_draw_image 仅在 imageOptIn 为 true 时注册）、trae-usage 技能，并用 projection（trae-usage）与 slot（settings.cards 里的 trae-usage-card）呈现积分读数。桌面版的登录值按上游同一套静态 salt 在本地解密并自动发现；cnEnabled / aiEnabled / enterpriseEnabled 与设置卡片里的同名开关会真的撤下供应商的路由（企业面板默认关闭）；models() 依次退回内存名册、持久化的上一份名册与区域静态 fallback，不会返回空列表；区域账号池在账号级失败（401/403、4011、1001）时自动换下一个账号。每日自动签到默认关闭，显式开启后在启动后 20 分钟随机窗口内首次尝试，按本地日期重置，命中 9074 时指数退避。宿主缺少 providers / slots / projections 面时只降级不报错，降级结果由 trae_connect_status 如实回报。",
+          "locales": {
+            "en": {
+              "displayName": "AGH Connect Trae",
+              "summary": "Register Trae model providers, query credit and subscription usage, claim the daily check-in automatically, and generate images.",
+              "description": "Connect locally signed-in Trae accounts to AGH: register adapters for the same three providers as upstream (trae / trae-enterprise / trae-global), ship trae_accounts / trae_usage / trae_checkin / trae_draw_image tools and the trae-usage skill, and surface credit readouts through a projection (trae-usage) and a settings card slot (trae-usage-card). Automatic daily check-in is off by default; when enabled, the first attempt lands in a random 20-minute window after startup, state resets per local day, and upstream 9074 backs off exponentially. When the host exposes no providers / slots / projections surface the plugin degrades instead of failing, and trae_connect_status reports exactly which surfaces registered."
+            }
+          }
+        },
+        "configSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "autoCheckin": {
+              "type": "boolean",
+              "default": false,
+              "description": "每日自动签到（默认关闭；开启后在启动后 20 分钟随机窗口内首次尝试）。"
+            },
+            "composerPoints": {
+              "type": "boolean",
+              "default": true,
+              "description": "在输入框旁显示 Trae 积分读数。"
+            },
+            "cnEnabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "启用国内版供应商（trae）。关闭后该供应商不再暴露路由（模型选择器里看不到它）。"
+            },
+            "aiEnabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "启用国际版供应商（trae-global）。关闭后该供应商不再暴露路由（模型选择器里看不到它）。"
+            },
+            "enterpriseEnabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "启用企业租户供应商（trae-enterprise）。默认关闭：消费级账号用不了租户池，关闭时该供应商不暴露任何路由。"
+            },
+            "refreshIntervalMinutes": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 30,
+              "description": "用量读数的刷新间隔（分钟）。"
+            },
+            "imageOptIn": {
+              "type": "boolean",
+              "default": false,
+              "description": "允许 trae_draw_image 生成图片（每张约 8.8 积分）。默认关闭：未开启时该工具根本不注册，模型无法调用。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "model-adapter",
+      "ui",
+      "service"
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-connect-trae/main",
+        "path": "./client/agnes.client.json"
+      }
+    ],
+    "hostProvidedExternals": {
+      "@agnes/plugin-runtime": "0.0.0",
+      "@agnes/extension-api": "^5.0.0"
+    },
+    "metadata": {
+      "displayName": "AGH Connect Trae",
+      "summary": "注册 Trae 模型供应商，查询积分/订阅用量，领取每日签到、自动错峰签到，并在显式开启后生成图片。",
+      "description": "把本机登录的 Trae 账号接入 AGH：向上游同样的三个模型供应商（trae / trae-enterprise / trae-global）注册适配器，提供 trae_accounts / trae_usage / trae_checkin / trae_connect_status 工具（trae_draw_image 仅 imageOptIn 为 true 时注册）、trae-usage 技能，并用 projection 与 slot 呈现积分读数。桌面版登录按上游同一套静态 salt 本地解密；供应商开关（配置与卡片）会真的撤下路由；名册按内存 → 持久化 → 静态 fallback 逐级退回；账号级失败自动换号。自动签到默认关闭，开启后错峰执行并按日重置。",
+      "locales": {
+        "en": {
+          "displayName": "AGH Connect Trae",
+          "summary": "Register Trae model providers, query credit and subscription usage, claim the daily check-in automatically, and generate images once explicitly opted in.",
+          "description": "Connect locally signed-in Trae accounts to AGH: register adapters for the same three providers as upstream (trae / trae-enterprise / trae-global), ship trae_accounts / trae_usage / trae_checkin / trae_connect_status tools (trae_draw_image only when imageOptIn is true) and the trae-usage skill, and surface credit readouts through a projection and a settings card slot. Desktop logins are decrypted locally with the upstream static-salt scheme; provider switches really withdraw routes; models() falls back to a persisted roster and then a static list; the account pool fails over on account-level errors. Automatic check-in is off by default and backs off on upstream 9074."
+        }
+      }
+    }
+  },
+  "icon": "icons/trae-128.png"
+}

@@ -1,0 +1,51 @@
+{
+  "client": {
+    "id": "trae-usage",
+    "lifetime": "profile",
+    "entry": "./index.js",
+    "styles": [],
+    "slots": [
+      "settings.cards",
+      "conversation.input.right"
+    ],
+    "services": [
+      "trae.usage",
+      "trae.checkin",
+      "trae.accounts",
+      "trae.settings"
+    ],
+    "projections": [
+      "trae-usage"
+    ],
+    "homeEntries": [
+      {
+        "id": "trae-usage",
+        "placement": "secondary",
+        "navigation": {
+          "title": "Trae 用量",
+          "titles": {
+            "zh-CN": "Trae 用量",
+            "en": "Trae usage"
+          },
+          "icon": "plugin",
+          "order": 60
+        }
+      }
+    ],
+    "publicConfig": {
+      "slots": {
+        "settingsCard": "settings.cards",
+        "composer": "conversation.input.right"
+      },
+      "labels": {
+        "titleKey": "trae-usage",
+        "providerNames": [
+          "trae",
+          "trae-enterprise",
+          "trae-global"
+        ]
+      },
+      "refreshMs": 60000
+    }
+  }
+}
