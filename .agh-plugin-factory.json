@@ -1,0 +1,8 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "phase": "initializing",
+  "packageName": "agh-notify-me",
+  "canonicalId": "npm:dsh-notify-me@1.28.17",
+  "sourceDigest": "sha256:6a354a7e1d8b64c6e4b206741c05f6ba18ccbb6473d6ecfd72d3358868f26118",
+  "candidateDigest": "sha256:97e23058ea1eb2d00aed1d56dbb612bedeaaae6d3719b729aa9563bbbfd9d050"
+}
