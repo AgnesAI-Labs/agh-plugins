@@ -1,0 +1,8 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "phase": "initializing",
+  "packageName": "agh-connect-trae",
+  "canonicalId": "npm:dsh-connect-trae@4.20.0",
+  "sourceDigest": "sha256:97f19e6139aaf41080fd9aa6ed97c7a8c9d15520af6a6126e2aae04de1adfb4a",
+  "candidateDigest": "sha256:f8d48e0c7f9ae01778c0184981ca7904a5426c3002a3c1584e4359c7b4862fbb"
+}
