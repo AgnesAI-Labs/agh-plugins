@@ -1,0 +1,68 @@
+{
+  "name": "@mengbot/mem",
+  "version": "0.61.27",
+  "description": "AGH 社区插件：本地 Markdown 记忆核心（Memory Eternal）。对话沉淀的知识卡落在本机 Markdown Vault，可 git 管理；模型通过 memory_vault_recall 按需召回，经 memory_vault_review 人工审核，会话草稿走 memory_vault_note。",
+  "type": "module",
+  "exports": "./index.mjs",
+  "license": "MIT",
+  "author": "EternalNight996",
+  "homepage": "https://github.com/EternalNight996/memory-eternal",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EternalNight996/memory-eternal.git"
+  },
+  "keywords": [
+    "agnes-plugin",
+    "agh",
+    "memory",
+    "knowledge-base",
+    "vault",
+    "markdown",
+    "knowledge-graph",
+    "rag",
+    "second-brain"
+  ],
+  "files": [
+    "index.mjs",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "记忆核心",
+          "summary": "本地 Markdown 知识库：memory_vault_recall 检索历史决策与偏好，memory_vault_write 沉淀待审卡，memory_vault_review 人工批准，memory_vault_note 记会话草稿。",
+          "description": "把上游记忆核心的模型侧能力搬到 AGH：知识卡是普通 Markdown 文件（frontmatter + 正文），按主题目录存放，可手动编辑、可 git 管理，默认位于 AGH_HOME/memory-vault。memory_vault_recall 用中文 bigram + BM25 在本机检索，不需要模型调用；memory_vault_write 新建的卡一律停在 pending，由 memory_vault_review 批准或驳回，符合「只在审核生效时放行」的原始红线；memory_vault_note 是会话级草稿纸，不进知识库、不参与召回。上游的 Web 设置面板、知识图谱页面、SQLite/向量检索、云端同步与自动沉淀钩子依赖宿主客户端与内置服务能力，社区插件无法表达，这里以本地文件为唯一真源并用工具调用替代页面操作；目录不可写或参数非法时工具返回可读的原因与下一步。",
+          "locales": {
+            "en": {
+              "displayName": "Memory core",
+              "summary": "Local Markdown memory vault: memory_vault_recall searches past decisions and preferences, memory_vault_write files a pending card, memory_vault_review approves it, memory_vault_note keeps a per-session draft.",
+              "description": "Brings the model-facing side of the upstream memory plugin to AGH. Cards are plain Markdown files (frontmatter plus body) under topic folders inside AGH_HOME/memory-vault, so they stay editable and git-friendly. memory_vault_recall searches locally with CJK bigrams and BM25 and makes no model calls; cards created by memory_vault_write stay pending until memory_vault_review approves or rejects them, preserving the approved-only review rule; memory_vault_note is a per-session scratchpad that never enters the knowledge base. The upstream web settings panel, knowledge-graph page, SQLite/vector search, cloud sync and automatic capture hooks depend on host client features this package cannot express, so local files remain the single source of truth and tool calls replace page actions; unreadable directories and invalid arguments return readable reasons and next steps."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "记忆核心",
+      "summary": "本地 Markdown 知识库：memory_vault_recall 检索历史决策与偏好，memory_vault_write 沉淀待审卡，memory_vault_review 人工批准，memory_vault_note 记会话草稿。",
+      "description": "知识卡是本机 Markdown 文件，默认位于 AGH_HOME/memory-vault；检索用中文 bigram + BM25，零模型调用；写卡默认停在 pending，由 memory_vault_review 批准后才算正式记忆；会话草稿与知识库彻底分开。"
+    }
+  }
+}

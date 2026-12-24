@@ -1,8 +1,10 @@
 {
   "managedBy": "agh-plugin-factory",
-  "phase": "initializing",
   "packageName": "@mengbot/mem",
+  "version": "0.61.27",
   "canonicalId": "npm:@mengbot/mem@0.61.27",
+  "originRepo": "EternalNight996/memory-eternal",
   "sourceDigest": "sha256:55ccf128382412079babb21e6541bd8bc36dd9b8369e33328ef14d8c37d0c8be",
-  "candidateDigest": "sha256:352024c4ca59f6a7de6f8ceb667d5c5c2c0d5210d155543c8cafee230ba824fa"
+  "candidateDigest": "sha256:352024c4ca59f6a7de6f8ceb667d5c5c2c0d5210d155543c8cafee230ba824fa",
+  "updatedAt": "2026-12-24T16:41:40.426Z"
 }
