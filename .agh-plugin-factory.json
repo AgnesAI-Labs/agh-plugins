@@ -1,8 +1,10 @@
 {
   "managedBy": "agh-plugin-factory",
-  "phase": "initializing",
   "packageName": "agh-research-report",
+  "version": "0.5.8",
   "canonicalId": "npm:dsh-research-report@0.5.8",
+  "originRepo": "PerryLink/dsh-research-report",
   "sourceDigest": "sha256:1452b70450124ce03070412181a64bccca22b5a8aaee18ff82d3358ecc72db20",
-  "candidateDigest": "sha256:42139f4f4f415a7c9cab4ee3e1f55a06494548f07b0c57cd353471a7caa528ed"
+  "candidateDigest": "sha256:42139f4f4f415a7c9cab4ee3e1f55a06494548f07b0c57cd353471a7caa528ed",
+  "updatedAt": "2026-12-25T13:02:16.664Z"
 }

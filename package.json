@@ -1,0 +1,52 @@
+{
+  "name": "agh-research-report",
+  "version": "0.5.8",
+  "description": "Verifiable research-report engine for AGH: content-addressed evidence ledger, tamper-evident sealed reports with per-claim verdicts, byte-level citation checks, and a claim/evidence/verdict trail.",
+  "author": "agh-research-report contributors",
+  "private": false,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": "./index.mjs",
+  "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib/",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agnes-plugin",
+    "agh-plugin",
+    "research",
+    "evidence-ledger",
+    "verifiable-report",
+    "audit",
+    "citation-verification"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22.19.0"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Research Report",
+          "summary": "Content-addressed evidence ledger, byte-level claim verification and tamper-evident sealed reports for AGH.",
+          "description": "Ports the verifiable research-report engine to AGH: evidence_add captures URL or workspace evidence into an immutable content-addressed ledger, research_report re-verifies every claim literal against the stored snapshot bytes and seals report.md plus manifest.json (seal = SHA-256 of the manifest), ledger_query reads provenance, integrity and verdicts back, and research_trail renders the claim → evidence → verdict trail. Browser cards, slash commands, session-event anchors, background jobs, Ed25519 signing and the optional model advisory review are not reproduced."
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  }
+}
