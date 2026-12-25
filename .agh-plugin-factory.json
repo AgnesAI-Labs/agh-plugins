@@ -1,0 +1,8 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "phase": "initializing",
+  "packageName": "terrain",
+  "canonicalId": "npm:terrain@0.9.7",
+  "sourceDigest": "sha256:a86956b29b026fe0fc310b14d8d79a102b7447b1c58f6b1edb01d9c346d29896",
+  "candidateDigest": "sha256:5298089a290692454415f310990f796658044abaf6dc86553d34fbae7e3214a9"
+}
