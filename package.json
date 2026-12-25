@@ -1,0 +1,59 @@
+{
+  "name": "terrain",
+  "version": "0.9.7",
+  "description": "Terrain project knowledge for AGH: in-process search and reading of .terrain Markdown knowledge, pack metadata, freshness and codegraph drift checks, Graphify/Understand status, local knowledge Q&A retrieval, and the bundled Terrain playbooks.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "src",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=18"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Terrain knowledge",
+          "summary": "Search and read Terrain .terrain knowledge in-process and use the bundled Terrain playbooks.",
+          "description": "Ports the Terrain ACP knowledge surface to AGH without requiring the native binary: project discovery, knowledge search, context and document reading, packed-context grep and slices, pack metadata, freshness, codegraph drift, Graphify status, environment and SDD status, local knowledge Q&A retrieval, project notes and local scans, plus eleven bundled skills.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "Terrain 项目知识",
+              "summary": "在进程内检索并阅读 Terrain .terrain 知识，并提供内置 Terrain 技能。",
+              "description": "将 Terrain 的 ACP 知识能力移植到 AGH，无需原生二进制：项目发现、知识检索、Agent 上下文与文档阅读、上下文包 grep 与片段、包元数据、保鲜度、codegraph 漂移、Graphify 状态、环境与 SDD 状态、本地知识问答检索、项目备注与本地扫描，并内置 11 个技能。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Terrain knowledge",
+      "summary": "Search and read Terrain .terrain knowledge in-process and use the bundled Terrain playbooks.",
+      "description": "In-process Terrain knowledge reader for AGH with eleven bundled skills.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "Terrain 项目知识",
+          "summary": "在进程内检索并阅读 Terrain .terrain 知识，并提供内置 Terrain 技能。",
+          "description": "面向 AGH 的进程内 Terrain 知识阅读器，内置 11 个技能。"
+        }
+      }
+    },
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  }
+}
