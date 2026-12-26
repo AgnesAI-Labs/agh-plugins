@@ -1,8 +1,10 @@
 {
   "managedBy": "agh-plugin-factory",
-  "phase": "initializing",
   "packageName": "@xiaoso/agh-workflow-lite",
+  "version": "0.16.2",
   "canonicalId": "npm:@xiaoso/dsh-workflow-lite@0.16.2",
+  "originRepo": "xiaoso456/dsh-workflow-lite",
   "sourceDigest": "sha256:70f0b64f18a5dec2834692c7bbc599133ef0f99eb2abddae233a4180b1170cc8",
-  "candidateDigest": "sha256:eec104dd7f77c6a4621c518e70de4bb058946210c9977787ccd3890947d31f88"
+  "candidateDigest": "sha256:eec104dd7f77c6a4621c518e70de4bb058946210c9977787ccd3890947d31f88",
+  "updatedAt": "2026-12-26T18:34:34.352Z"
 }
