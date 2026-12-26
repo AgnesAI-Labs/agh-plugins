@@ -1,0 +1,882 @@
+{
+  "provider": {
+    "routes": [
+      {
+        "route": "xdpool",
+        "api": "workbuddy-pool",
+        "baseUrl": "https://copilot.tencent.com",
+        "models": [
+          {
+            "id": "auto",
+            "name": "Auto",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "hy4std",
+            "name": "Hy4",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "hy4flash",
+            "name": "Hy4 flash",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "hy4flash-free",
+            "name": "Hy4 flash",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "hy4-preview",
+            "name": "Hy4 preview",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "hy3",
+            "name": "Hy3",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "hy3-x",
+            "name": "Hy3",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "space-bunny",
+            "name": "Space-Bunny",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "deepseek-v4.1-flash",
+            "name": "Deepseek-V4.1-Flash",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "deepseek-v4-pro",
+            "name": "Deepseek-V4-Pro",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "deepseek-v4-flash",
+            "name": "DeepSeek-V4-Flash",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "glm-5.3",
+            "name": "GLM-5.3",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "glm-5.3-flash",
+            "name": "GLM-5.3-Flash",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "glm-5.2",
+            "name": "GLM-5.2",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "glm-5.1",
+            "name": "GLM-5.1",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "glm-5v-turbo",
+            "name": "GLM-5v-Turbo",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "kimi-k3-1",
+            "name": "Kimi-K3",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "kimi-k2.8-preview",
+            "name": "Kimi-K2.8-Preview",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "kimi-k2.7",
+            "name": "Kimi-K2.7-Code",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "kimi-k2.6",
+            "name": "Kimi-K2.6",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "minimax-m3",
+            "name": "MiniMax-M3",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "default-model",
+            "name": "Auto",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "max-model",
+            "name": "Max",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "deepseek-v4.1-flash-sg",
+            "name": "Deepseek-V4.1-Flash",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "gpt-6-astra",
+            "name": "GPT-6-Astra",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "gpt-6.1-sol",
+            "name": "GPT-6.1-Sol",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "gpt-6-sol",
+            "name": "GPT-6-Sol",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "gpt-6-luna",
+            "name": "GPT-6-Luna",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "gpt-5.6-sol",
+            "name": "GPT-5.6-Sol",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "gpt-5.6-terra",
+            "name": "GPT-5.6-Terra",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "gpt-5.6-luna",
+            "name": "GPT-5.6-Luna",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "grok-4.7",
+            "name": "Grok-4.7",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "gemini-3.8-flash",
+            "name": "Gemini-3.8-Flash",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "gemini-4-carbon",
+            "name": "Gemini-4-Carbon",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "gemini-4-argon",
+            "name": "Gemini-4-Argon",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "kimi-k3.1-pro",
+            "name": "Kimi-K3.1-Pro",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "kimi-k3.1-pro-highspeed",
+            "name": "Kimi-K3.1-Pro-Highspeed",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "kimi-k3",
+            "name": "Kimi-K3",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          },
+          {
+            "id": "minimax-m3.1-flash",
+            "name": "MiniMax-M3.1-Flash",
+            "api": "workbuddy-pool",
+            "route": "xdpool",
+            "baseUrl": "https://copilot.tencent.com",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "toolCallFormats": [],
+            "thinkingReplay": "drop",
+            "contract_id": null
+          }
+        ]
+      }
+    ]
+  },
+  "packages": [
+    {
+      "id": "agh-xdpool",
+      "source": "file:./"
+    }
+  ],
+  "providers": {
+    "model-adapter": {
+      "provider": "agh-xdpool"
+    }
+  }
+}

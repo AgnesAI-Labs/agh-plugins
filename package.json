@@ -1,39 +1,82 @@
 {
   "name": "agh-xdpool",
-  "version": "3.5.8",
-  "description": "XD 模型池（AGH 版）：把 77 家上游厂商各注册成一条 AGH 模型线路（模型选择器可直接选 <vendor>/<model>），并提供厂商注册表/复合标识解析/跨厂商替代线路/五种账号调度/失败转移计划/凭据失败判定/设备级风控退避/网关清单/看板快照工具与一份路由技能。",
+  "version": "3.6.0",
+  "description": "Multi-account WorkBuddy quota pool for Agnes Harness: every locally signed-in desktop account behind one model provider with real 429 failover, plus the source's sign-in channel roster, 77-vendor aggregate key lane, usage ledger and local OpenAI-compatible gateway.",
   "type": "module",
   "license": "MIT",
+  "author": "XDTrees",
+  "keywords": [
+    "agh-plugin",
+    "workbuddy",
+    "model-provider",
+    "multi-account",
+    "failover"
+  ],
+  "engines": {
+    "node": ">=24.10",
+    "agh": ">=0.1.0 <0.2.0"
+  },
   "exports": "./index.mjs",
   "files": [
     "index.mjs",
-    "lib",
-    "data",
-    "SKILL.md",
+    "src",
+    "skills",
+    "channels.json",
+    "providers-registry.json",
+    "provider.example.json",
     "README.md",
     "LICENSE"
   ],
-  "engines": {
-    "agh": ">=0.1.0 <0.2.0"
-  },
   "agnes": {
     "plugins": [
       {
+        "id": "ext:xdpool/main",
         "export": "main",
         "apiRange": "^5.0.0",
         "inject": [
-          "providers",
           "tools",
           "skills",
-          "projections",
-          "slots"
-        ]
+          "providers"
+        ],
+        "metadata": {
+          "displayName": "XD Pool",
+          "summary": "One WorkBuddy quota pool for every locally signed-in desktop account.",
+          "description": "Discovers every WorkBuddy account signed in on this machine, keeps them in one persistent pool with 429 cooldowns and failover order, serves them as a model provider, and carries the source sign-in channels, aggregate vendor keys, usage ledger and local OpenAI-compatible gateway.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "XD 账号池",
+              "summary": "把本机登录过的每个 WorkBuddy 账号合成一个额度池。",
+              "description": "发现本机登录过的全部 WorkBuddy 账号，持久保存为一个池，带 429 冷却、故障切换顺序、池健康、积分与每日签到状态。"
+            }
+          }
+        },
+        "capabilities": {
+          "model": true
+        }
       }
     ],
+    "metadata": {
+      "displayName": "XD Pool",
+      "summary": "One WorkBuddy quota pool for every locally signed-in desktop account.",
+      "description": "Discovers every WorkBuddy account signed in on this machine, keeps them in one persistent pool with 429 cooldowns and failover order, reports pool health, credits and daily check-in state.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "XD 账号池",
+          "summary": "把本机登录过的每个 WorkBuddy 账号合成一个额度池。",
+          "description": "发现本机登录过的全部 WorkBuddy 账号，持久保存为一个池，带 429 冷却、故障切换顺序、池健康、积分与每日签到状态。"
+        }
+      }
+    },
     "provides": [
-      "model-adapter",
       "tool",
-      "skills"
-    ]
+      "skills",
+      "model-adapter"
+    ],
+    "hostProvidedExternals": {
+      "@agnes/plugin-runtime": "0.0.0"
+    }
+  },
+  "dependencies": {
+    "@agnes/plugin-runtime": "0.0.0"
   }
 }

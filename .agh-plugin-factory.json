@@ -1,10 +1,10 @@
 {
   "managedBy": "agh-plugin-factory",
   "packageName": "agh-xdpool",
-  "version": "3.5.8",
-  "canonicalId": "npm:dsh-xdpool@3.5.8",
+  "version": "3.6.0",
+  "canonicalId": "npm:dsh-xdpool@3.6.0",
   "originRepo": "XDTrees/dsh-xdpool",
-  "sourceDigest": "sha256:2a537df34c97ef930afcf4417214f5394eac5926de1aed127ac8a0917f3325e5",
-  "candidateDigest": "sha256:ea958a2de680b6cc1bb85f54e6384bcf330148f49450539f99b301b26095954d",
-  "updatedAt": "2026-12-22T21:03:55.475Z"
+  "sourceDigest": "sha256:71b653878133ecb34b996711dec9e63a0d785c71aed0798da12a73fe6fc10e3f",
+  "candidateDigest": "sha256:bfa68df3218262612fc464be4414e0cc3f1b23e7dfcd9eef6b24d3c0d5ed83e1",
+  "updatedAt": "2026-12-26T18:03:36.271Z"
 }
