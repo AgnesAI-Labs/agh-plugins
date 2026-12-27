@@ -1,8 +1,10 @@
 {
   "managedBy": "agh-plugin-factory",
-  "phase": "initializing",
   "packageName": "@ayanehana/agh-reasoning-effort",
+  "version": "1.0.2",
   "canonicalId": "npm:@ayanehana/dsh-reasoning-effort@1.0.2",
+  "originRepo": "HanaAyane/dsh-reasoning-effort",
   "sourceDigest": "sha256:a2f566e092cbfa8e27e2053ad3fa4c74035e06bf0709c66858faeb7073e6fa61",
-  "candidateDigest": "sha256:2852904b8e79cc0aa0b9e090d359cf33e35af1eaec699f03dc8f2daba2542f6d"
+  "candidateDigest": "sha256:2852904b8e79cc0aa0b9e090d359cf33e35af1eaec699f03dc8f2daba2542f6d",
+  "updatedAt": "2026-12-27T06:26:36.382Z"
 }
