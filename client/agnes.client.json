@@ -1,0 +1,10 @@
+{
+  "client": {
+    "id": "super-kanban",
+    "entry": "./board.mjs",
+    "lifetime": "profile",
+    "slots": ["status.line"],
+    "requiresBackendRows": ["ext:agh-super-kanban/main"],
+    "projections": ["agh.super.kanban.board"]
+  }
+}
