@@ -1,0 +1,14 @@
+{
+  "client": {
+    "entry": "./index.js",
+    "styles": [],
+    "slots": [],
+    "services": [],
+    "projections": [],
+    "publicConfig": {
+      "label": "Command Code",
+      "page": "./index.html",
+      "summary": "连接参数、账号槽、模型白名单与用量查询。"
+    }
+  }
+}

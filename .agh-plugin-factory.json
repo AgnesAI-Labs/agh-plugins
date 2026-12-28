@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@mars-sea/agh-commandcode-provider",
+  "version": "0.21.7",
+  "canonicalId": "npm:@mars-sea/dsh-commandcode-provider@0.21.7",
+  "originRepo": "Mars-Sea/dsh-commandcode-provider",
+  "sourceDigest": "sha256:bab40c662bcda07fe66cf9fc0b22722b91148c0e21ca270c699e12b30370dc91",
+  "candidateDigest": "sha256:29ae59ecc959690f63bab363951686d6b2702b5583c6603f89dccc89f93a263c"
+}
