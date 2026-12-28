@@ -1,0 +1,62 @@
+{
+  "name": "agh-plugin-wallpaper-engine-media-bridge",
+  "version": "1.5.6",
+  "description": "System media bridge for the wallpaper engine: read now-playing metadata, sample the 64-band audio spectrum and send playback commands as AGH tools.",
+  "type": "module",
+  "license": "MIT",
+  "icon": "./icon.png",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib/",
+    "skills/",
+    "icon.png",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=24.10"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:agh-plugin-wallpaper-engine-media-bridge/main",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Wallpaper engine media bridge",
+          "summary": "Read now-playing / audio spectrum and control playback.",
+          "description": "Lazily starts the built-in media source, reports backend health, returns the current track with position and artwork type, samples 64 audio bands, and sends whitelisted playback commands.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "壁纸引擎媒体桥",
+              "summary": "读取正在播放与音频频谱，并控制播放。",
+              "description": "懒启动内置媒体源，报告后端健康状态，返回当前曲目与进度、封面类型，采样 64 段音频频谱，并下发白名单内的播放命令。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Wallpaper engine media bridge",
+      "summary": "Read now-playing / audio spectrum and control playback.",
+      "description": "Lazily starts the built-in media source, reports backend health, returns the current track with position and artwork type, samples 64 audio bands, and sends whitelisted playback commands.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "壁纸引擎媒体桥",
+          "summary": "读取正在播放与音频频谱，并控制播放。",
+          "description": "懒启动内置媒体源，报告后端健康状态，返回当前曲目与进度、封面类型，采样 64 段音频频谱，并下发白名单内的播放命令。"
+        }
+      }
+    },
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  }
+}
