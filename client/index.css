@@ -1,0 +1,18 @@
+/* agh-pentester 面板样式：限定在 .pt- 前缀，不改宿主样式。 */
+.pt-panel{display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit;padding:8px;min-width:220px}
+.pt-head{display:flex;align-items:baseline;gap:8px}
+.pt-title{font-weight:600;letter-spacing:.02em}
+.pt-hint{margin-left:auto;font-size:11px;opacity:.6}
+.pt-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.pt-tab{border:1px solid transparent;background:transparent;color:inherit;font:inherit;font-size:12px;padding:2px 8px;border-radius:999px;cursor:pointer;opacity:.72}
+.pt-tab:hover{opacity:1}
+.pt-tab-on{opacity:1;border-color:currentColor;background:rgba(127,127,127,.12)}
+.pt-body{font-size:12px;line-height:1.5}
+.pt-empty{margin:0;padding:8px;border-radius:6px;background:rgba(127,127,127,.1)}
+.pt-empty p{margin:0 0 4px}
+.pt-tool{opacity:.7}
+.pt-tool code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+.pt-list{margin:0;padding-left:18px}
+.pt-util{border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:11px;line-height:1;padding:4px 7px;cursor:pointer;opacity:.75}
+.pt-util:hover{opacity:1}
+.pt-util-on{opacity:1;background:rgba(127,127,127,.18)}

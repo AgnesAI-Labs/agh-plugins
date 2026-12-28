@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-pentester",
+  "version": "10.12.0",
+  "canonicalId": "npm:dsh-pentester@10.12.0",
+  "originRepo": "fb0sh/dsh-pentester",
+  "sourceDigest": "sha256:21cc1daee14361adc077c7fa0090ac24d590c05104a66857eb62dafddfb3e5cc",
+  "candidateDigest": "sha256:1300e5e717c895801552ed76f9d36c40a5c3a43639dee4ff82f09bdb2bfa3043"
+}
