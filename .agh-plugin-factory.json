@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@linxin666/agh-liangshen",
+  "version": "0.4.41",
+  "canonicalId": "npm:@linxin666/dsh-liangshen@0.4.41",
+  "originRepo": "zhu1090093659/dsh-web",
+  "sourceDigest": "sha256:b737c5656a191b28e036fc9c452297c65a7cce7b432b0b51d59d67843e4b1fee",
+  "candidateDigest": "sha256:3455139a26a10db7fc4730a83843440cf152a866139260fa083d56d8afae64a6"
+}
