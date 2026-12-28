@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-desktop-onboarding",
+  "version": "0.1.0",
+  "canonicalId": "npm:dsh-desktop-onboarding@0.1.0",
+  "originRepo": "dataelement/dsh-desktop",
+  "sourceDigest": "sha256:31c6fe5d96934782334a441d9b638ed0a00a554a243e22594bb38e2de134cc2c",
+  "candidateDigest": "sha256:bc88a5ba511b580561767e30a9c3b92bc39ac11509f83b910574f903a13878ac"
+}

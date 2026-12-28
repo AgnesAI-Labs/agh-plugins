@@ -1,0 +1,57 @@
+{
+  "name": "agh-desktop-onboarding",
+  "version": "0.1.0",
+  "description": "First-run onboarding notice for AGH: the internal-testing declaration, the project introduction and its links, with a durable acknowledgement record.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "main": "index.mjs",
+  "keywords": [
+    "agnes-plugin",
+    "onboarding",
+    "notice",
+    "first-run"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22.19.0"
+  },
+  "files": [
+    "index.mjs",
+    "client/",
+    "README.md",
+    "LICENSE"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:agh-desktop-onboarding/main",
+        "runtime": "in-process",
+        "inject": [
+          "tools"
+        ],
+        "capabilities": {
+          "ui": true,
+          "store": true
+        },
+        "metadata": {
+          "displayName": "首启内测须知",
+          "summary": "首次安装时展示内测声明与项目介绍，并把确认结果持久化。",
+          "description": "把桌面端首启公告转换为 AGH 插件：一个只读的 onboarding_status 报告当前是否应展示公告，一个写入型 onboarding_acknowledge 记录确认结果；客户端描述符提供一个「首启须知」页面，展示内测声明、项目介绍与公开链接。"
+        }
+      }
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-desktop-onboarding/main",
+        "path": "./client/agnes.client.json"
+      }
+    ],
+    "provides": [
+      "tool",
+      "ui"
+    ]
+  }
+}
