@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-plugin-wallpaper-engine-seasonal",
+  "version": "1.5.6",
+  "canonicalId": "npm:dsh-plugin-wallpaper-engine-seasonal@1.5.6",
+  "originRepo": "elysia395/dsh-wallpaper-engine",
+  "sourceDigest": "sha256:b1606dfa106af80232b0322ca62a841f967d97598741c7924aa31ae0ebaf6390",
+  "candidateDigest": "sha256:38eadfac8a9faa78d375574e5274550de3962e5892fade432102865b7cf20c0c"
+}

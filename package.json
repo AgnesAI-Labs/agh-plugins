@@ -1,0 +1,66 @@
+{
+  "name": "agh-plugin-wallpaper-engine-seasonal",
+  "version": "1.5.6",
+  "description": "Seasonal scene system for the wallpaper engine: 24 solar terms, Chinese/Western festivals, lunar dates, persisted seasonal config, and 134 bundled WebP eaves textures, exposed as AGH tools.",
+  "type": "module",
+  "license": "MIT",
+  "icon": "./icon.png",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib/",
+    "assets/",
+    "skills/",
+    "icon.png",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:agh-plugin-wallpaper-engine-seasonal/main",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "capabilities": {
+          "store": true
+        },
+        "metadata": {
+          "displayName": "Wallpaper engine seasonal",
+          "summary": "Resolve seasonal scenes and manage the seasonal config and bundled textures.",
+          "description": "Resolves the season, 24 solar term, festival, lunar date and scene palette for any instant and time zone, stores the seasonal config in the plugin profile store, and serves the 134 bundled WebP eaves textures by whitelist name.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "壁纸引擎四季",
+              "summary": "解析季节场景，管理季节配置与随包贴图。",
+              "description": "解析任意时刻与时区的季节、二十四节气、节日、农历日期与场景配色，把季节配置存进插件档案存储，并按白名单名字提供 134 张随包屋檐贴图。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Wallpaper engine seasonal",
+      "summary": "Resolve seasonal scenes and manage the seasonal config and bundled textures.",
+      "description": "Season, 24 solar terms, Chinese and Western festivals, lunar dates, persisted config and bundled WebP textures as AGH tools.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "壁纸引擎四季",
+          "summary": "解析季节场景，管理季节配置与随包贴图。",
+          "description": "把季节、二十四节气、中西节日、农历日期、持久化配置与随包 WebP 贴图做成 AGH 工具。"
+        }
+      }
+    },
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  }
+}
