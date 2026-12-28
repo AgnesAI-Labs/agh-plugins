@@ -1,0 +1,70 @@
+{
+  "name": "agh-plugin-wallpaper-engine-parallax",
+  "version": "1.5.6",
+  "description": "3D parallax offsets for wallpaper layers, the mascot, native UI regions and plugin-registered element groups: cursor-driven depth in percent of the screen diagonal.",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "id": "ext:wallpaper-engine-parallax/main",
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "runtime": "in-process",
+        "inject": [
+          "tools"
+        ],
+        "capabilities": {
+          "tools": {
+            "prefix": ""
+          },
+          "ui": true
+        },
+        "metadata": {
+          "displayName": "Wallpaper engine parallax",
+          "summary": "Compute cursor-driven 3D parallax offsets for wallpaper, mascot and UI layers.",
+          "description": "Turns a pointer position and the parallax settings into the per-layer depth offsets the wallpaper engine applies each frame.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "壁纸引擎 3D 视差",
+              "summary": "按光标位置与设置计算壁纸、吉祥物与界面各层的 3D 视差位移。",
+              "description": "把指针位置和视差设置换算成每一层每帧实际生效的位移量。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Wallpaper engine parallax",
+      "summary": "Compute cursor-driven 3D parallax offsets for wallpaper, mascot and UI layers.",
+      "description": "Turns a pointer position and the parallax settings into the per-layer depth offsets the wallpaper engine applies each frame.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "壁纸引擎 3D 视差",
+          "summary": "按光标位置与设置计算壁纸、吉祥物与界面各层的 3D 视差位移。",
+          "description": "把指针位置和视差设置换算成每一层每帧实际生效的位移量。"
+        }
+      }
+    },
+    "provides": [
+      "tool",
+      "ui"
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:wallpaper-engine-parallax/main",
+        "path": "./src/agnes.client.json"
+      }
+    ]
+  }
+}
