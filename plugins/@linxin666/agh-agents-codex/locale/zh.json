@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "title": "Codex CLI",
+    "description": "以非交互方式运行 OpenAI Codex CLI 并返回其 Agent 消息。"
+  },
+  "tools": {
+    "codex_exec": {
+      "title": "运行 Codex",
+      "description": "执行一轮 Codex 并返回 Agent 消息。"
+    },
+    "codex_adapter_info": {
+      "title": "Codex 适配器信息",
+      "description": "显示适配器描述及其将要执行的命令行。"
+    }
+  }
+}

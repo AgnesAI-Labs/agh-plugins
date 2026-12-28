@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "title": "Codex CLI",
+    "description": "Runs the OpenAI Codex CLI non-interactively and returns its agent message."
+  },
+  "tools": {
+    "codex_exec": {
+      "title": "Run Codex",
+      "description": "Run one Codex turn and return the agent message."
+    },
+    "codex_adapter_info": {
+      "title": "Codex adapter info",
+      "description": "Show the adapter descriptor and the command line it would build."
+    }
+  }
+}
