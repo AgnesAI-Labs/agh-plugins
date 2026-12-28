@@ -1,13 +1,17 @@
-# 随包静态图
+# About images
 
-把「关于」页签要展示的图片按**逐字相等**的文件名放进这个目录：
+The About tab asks for exactly three images, matched by name against a fixed
+whitelist:
 
-| 文件名 | 用途 |
-| --- | --- |
-| `qq-group.png` | QQ 群二维码 |
-| `douyin-group.png` | 抖音群二维码 |
-| `update-notice.jpg` | 更新公告配图 |
+- `qq-group.png` - group contact QR code
+- `douyin-group.png` - second group contact QR code
+- `update-notice.jpg` - image shown with a release notice
 
-白名单（`lib/about-assets.mjs` 的 `ABOUT_QR_FILES`）是唯一把名字映射到磁盘的地方：不在表里的
-文件不会被读取，也不会被任何工具报告为可用；`..`、绝对路径、NUL、编码穿越在结构上不可能落到
-本目录之外。换图时直接覆盖同名文件即可。
+Drop those files in this directory, or point the `aboutDir` config key (or
+`WALLPAPER_ENGINE_ABOUT_DIR`) at the directory that already holds them. A name
+that is not in the list is refused before any path is built, and a listed name
+that is absent is reported as missing - the plugin never substitutes a
+placeholder image.
+
+The images are binary assets and are not part of the plugin package itself; the
+upstream host half did not ship them either.
