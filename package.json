@@ -1,0 +1,67 @@
+{
+  "name": "aghmarket",
+  "version": "1.89.1",
+  "description": "在对话里逛公开社区插件目录：按关键词或分类搜索、查看条目详情与安装目标，先校验 agnes 清单再执行安装；右侧栏面板只读，安装工具会改动机器环境。 · Browse a public community plugin index from chat: search, inspect an entry and its install target, and install only after the agnes-manifest check; the sidebar panel is read-only, the install tool changes the machine.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "client",
+    "SKILL.md",
+    "assets/logo.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "keywords": [
+    "marketplace",
+    "market",
+    "plugin-manager",
+    "catalog",
+    "discovery"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:aghmarket/main",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "插件市场",
+          "summary": "搜索社区插件目录、查看条目详情，按 agnes 清单门禁安装，并提供只读的右侧栏市场面板。",
+          "description": "四个工具、一份技能和一个右侧栏市场面板：market_search 按关键词或分类查找，market_plugin 展示单个条目的中英文说明、最新 SemVer 版本、仓库、热度与安装目标，market_categories 列出分类与条目数，market_install 先跑 agh package inspect 校验 agnes 清单、通过后再执行 agh plugins add 并用 agh plugins list 回读结果（会改动机器环境，isDestructive 为 true，支持 dryRun）。面板只读，负责浏览、筛选与收藏。",
+          "locales": {
+            "zh-CN": {
+              "displayName": "插件市场",
+              "summary": "搜索社区插件目录、查看条目详情，按 agnes 清单门禁安装，并提供只读的右侧栏市场面板。",
+              "description": "四个工具、一份技能和一个右侧栏市场面板：market_search 按关键词或分类查找，market_plugin 展示单个条目的中英文说明、最新 SemVer 版本、仓库、热度与安装目标，market_categories 列出分类与条目数，market_install 先跑 agh package inspect 校验 agnes 清单、通过后再执行 agh plugins add 并用 agh plugins list 回读结果（会改动机器环境，isDestructive 为 true，支持 dryRun）。面板只读，负责浏览、筛选与收藏。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "ui"
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:aghmarket/main",
+        "path": "./client/agnes.client.json"
+      }
+    ],
+    "metadata": {
+      "displayName": "插件市场",
+      "summary": "搜索社区插件目录、查看条目详情，按 agnes 清单门禁安装，并提供只读的右侧栏市场面板。",
+      "description": "四个工具、一份技能和一个右侧栏市场面板：market_search 按关键词或分类查找，market_plugin 展示单个条目的中英文说明、最新 SemVer 版本、仓库、热度与安装目标，market_categories 列出分类与条目数，market_install 先跑 agh package inspect 校验 agnes 清单、通过后再执行 agh plugins add 并用 agh plugins list 回读结果（会改动机器环境，isDestructive 为 true，支持 dryRun）。面板只读，负责浏览、筛选与收藏。"
+    }
+  }
+}

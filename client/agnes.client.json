@@ -1,0 +1,17 @@
+{
+  "client": {
+    "id": "aghmarket",
+    "entry": "./index.js",
+    "styles": ["./index.css"],
+    "lifetime": "profile",
+    "slots": ["sidebar.right.pane.tab"],
+    "publicConfig": {
+      "title": "插件市场",
+      "catalogUrl": "https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json",
+      "cacheTtlMs": 600000,
+      "favoritesKey": "aghmarket:favorites"
+    },
+    "services": [],
+    "projections": []
+  }
+}
