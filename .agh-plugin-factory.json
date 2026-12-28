@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-desktop-office",
+  "version": "0.1.0",
+  "canonicalId": "npm:dsh-desktop-office@0.1.0",
+  "originRepo": "dataelement/dsh-desktop",
+  "sourceDigest": "sha256:9c67ff51324871678ff60e6bf7faced436172653f4ede09c7f5071ebfcbdd78d",
+  "candidateDigest": "sha256:278d2f23b69a51cf1d94a1e59a32144fb3a9838559597346b6d5db3cdce99877"
+}

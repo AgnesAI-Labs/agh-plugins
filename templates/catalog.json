@@ -1,0 +1,271 @@
+[
+  {
+    "id": "meeting-minutes",
+    "title": "会议纪要 · 发布会筹备",
+    "titleEn": "Launch preparation meeting minutes",
+    "description": "发布会筹备会议的三页纪要：五个议题、十五项行动记录及后续确认，保留责任、相对期限和原文依据。",
+    "prompt": "参考「会议纪要 · 发布会筹备」的结构和版式，将我提供的会议记录整理成可编辑 Word 纪要，保留关键讨论、已定安排、待确认事项，以及任务、负责人、期限和交付要求。",
+    "mode": "word",
+    "category": "会议纪要",
+    "businessSkills": [
+      "meeting-recap"
+    ],
+    "sampleFile": "example.docx",
+    "designFile": "design.md",
+    "files": [
+      {
+        "path": "example.docx",
+        "bytes": 43027,
+        "sha256": "b301c5e5801c62887a44f26379bc71f6c60cbdd21f45db13d63543f88abe6575"
+      },
+      {
+        "path": "design.md",
+        "bytes": 3623,
+        "sha256": "c758b742b6ef2d7306910c217863d8bde8b04650bf29c55535864243be3272e5"
+      },
+      {
+        "path": "preview-checks.json",
+        "bytes": 238,
+        "sha256": "647796d87075d852154704710ad9309355d4af648c89a2f7a54dd2664872be88"
+      }
+    ]
+  },
+  {
+    "id": "coffee-market",
+    "title": "中国现制咖啡市场调研报告",
+    "titleEn": "Coffee market research",
+    "description": "以公开披露为基础的 2024 年市场研究：品牌网络、同店表现、消费场景与门店贡献，7 页报告及来源索引。",
+    "prompt": "",
+    "mode": "word",
+    "category": "调研分析",
+    "businessSkills": [
+      "research-writer"
+    ],
+    "sampleFile": "example.docx",
+    "designFile": "design.md",
+    "files": [
+      {
+        "path": "example.docx",
+        "bytes": 177936,
+        "sha256": "8cd61c57b0be98534ec361e7a4dfb38486ddc1547ac8c05426fc4f32680e958a"
+      },
+      {
+        "path": "design.md",
+        "bytes": 1099,
+        "sha256": "d1dc8cf9c20ecb5569578aeeaceebdcd1c8707628d1c6f79ca278701e0af6de7"
+      },
+      {
+        "path": "inputs/coffee-chart-1.png",
+        "bytes": 46951,
+        "sha256": "0fee82901ad2c57bdf947cdf1cc5371c2b3a46ace8a337f221043fab1fed6433"
+      },
+      {
+        "path": "inputs/coffee-chart-2.png",
+        "bytes": 36909,
+        "sha256": "dbe65e6ae3744f88e0d3575d260d7649586b69ad84815a5ce815be3b83df6495"
+      },
+      {
+        "path": "inputs/coffee-chart-3.png",
+        "bytes": 39455,
+        "sha256": "7efb38862ad9be524160cfdee3d948705606c04ff7028360954cfea847debc74"
+      },
+      {
+        "path": "inputs/coffee-chart-4.png",
+        "bytes": 60430,
+        "sha256": "599963be708ddfae4ec5dca88351e510521e564f397d959f970cc4478b3342ea"
+      },
+      {
+        "path": "inputs/coffee.json",
+        "bytes": 2946,
+        "sha256": "10fa13cef1ef672f6a5c649a33fc507a1cd9d36535754b9c6467527491762bdf"
+      }
+    ]
+  },
+  {
+    "id": "equity-research",
+    "title": "小米汽车研究报告",
+    "titleEn": "Company research report",
+    "description": "投资逻辑、经营数据与风险分析，配合图表和来源标注。示例文稿。",
+    "prompt": "参考「小米汽车研究报告」的章节结构与研报样式，帮我研究【公司或行业】。面向【读者】，重点分析【核心问题】，生成含图表与来源标注的 Word 报告。",
+    "mode": "word",
+    "category": "调研分析",
+    "businessSkills": [
+      "research-writer"
+    ],
+    "sampleFile": "example.docx",
+    "designFile": "design.md",
+    "files": [
+      {
+        "path": "example.docx",
+        "bytes": 154907,
+        "sha256": "377a91187d9e295c9a3a492a803599b3757e887a878a85f41eb03eea42809418"
+      },
+      {
+        "path": "design.md",
+        "bytes": 1356,
+        "sha256": "8229aaf80b22f32a0680f3eafce83bb50e71171280d576ce6e14967a4c4d3b9a"
+      },
+      {
+        "path": "inputs/image1.png",
+        "bytes": 33388,
+        "sha256": "3895d407c0a1ee03300b1b6cb2f88fda1d9659e5e343ee14ad66bc8b8a6ed7cd"
+      },
+      {
+        "path": "inputs/image2.png",
+        "bytes": 43731,
+        "sha256": "988bdacfb12ab5fd70c3fbb8e3c3baecf88505bf0487028eb105a4ea59edde61"
+      },
+      {
+        "path": "inputs/image3.png",
+        "bytes": 44772,
+        "sha256": "c026bbb0887d3c50979f0b729feda055b192fa094c3f9ebf357ee60ee7721bc9"
+      },
+      {
+        "path": "inputs/report-content.json",
+        "bytes": 156936,
+        "sha256": "432ce1ed70b26747563bf29677f6eabd6a90d18a9cc51d626c8f9045f2cd02b1"
+      }
+    ]
+  },
+  {
+    "id": "government-notice",
+    "title": "公文写作 · 通知",
+    "titleEn": "Official notice",
+    "description": "本插件 自编的公文通知示例：红色机关标志、发文字号、分隔线、标题、正文层级、署名日期、页码和版记。版头与标题嵌入可分发字体子集，正文使用系统字体回退。",
+    "prompt": "参考「公文写作 · 通知」的版式，把我提供的事项整理成可编辑 Word 通知，保留发文机关、发文字号、标题、正文层级、署名和日期。",
+    "mode": "word",
+    "category": "公文写作",
+    "businessSkills": [
+      "gov-doc-writing"
+    ],
+    "sampleFile": "example.docx",
+    "designFile": "design.md",
+    "files": [
+      {
+        "path": "example.docx",
+        "bytes": 1882223,
+        "sha256": "f2965b654292a055a8b0b6faa34c64cbfc6faeca4ccff085b96e247122f54cb9"
+      },
+      {
+        "path": "OFL.txt",
+        "bytes": 4463,
+        "sha256": "9ff5bb567e1b92c801fc1069e5fbf992ff8efccacb9db94e5959a5b3ba9bb903"
+      },
+      {
+        "path": "design.md",
+        "bytes": 1678,
+        "sha256": "8dae8d4aa23215aa2f3854bffab9458d371db8734421042469d0e59ec8f06610"
+      },
+      {
+        "path": "font-source.json",
+        "bytes": 985,
+        "sha256": "42ba6d6c1cd9a4d2d4fc641f7bd4ec5979849084f41e4e95544f2dd4e9b3774c"
+      },
+      {
+        "path": "generation.json",
+        "bytes": 219,
+        "sha256": "e4ba74b7477aff10097a5ae7a0710692d430b35849b31071bd6ca480e6ed23d1"
+      }
+    ]
+  },
+  {
+    "id": "annual-business",
+    "title": "年度经营与客户分析",
+    "titleEn": "Annual business and customers",
+    "description": "六张工作表联动年度经营、增长测算、收入质量与客户留存；包含日度波动、原生图表及计算明细。模拟数据。",
+    "prompt": "",
+    "mode": "excel",
+    "category": "经营分析",
+    "businessSkills": [
+      "saas-metrics-coach"
+    ],
+    "sampleFile": "example.xlsx",
+    "designFile": "design.md",
+    "files": [
+      {
+        "path": "example.xlsx",
+        "bytes": 119700,
+        "sha256": "86f505bcdce34bc36f32a43b32c7f680196a1ab3b36731c09e30f5686a1e7fbe"
+      },
+      {
+        "path": "design.md",
+        "bytes": 1594,
+        "sha256": "91d409f4ad4d98f5a080a4d033c0f92fafc16e82d84ad62bdb535a5007f8e206"
+      }
+    ]
+  },
+  {
+    "id": "port-cargo",
+    "title": "青岚港货物流向与作业效率",
+    "titleEn": "Port cargo and operations",
+    "description": "365 天、2,190 条模拟装卸记录；吞吐波动、进出港结构、航线与作业效率。5 张工作表。",
+    "prompt": "",
+    "mode": "excel",
+    "category": "物流分析",
+    "businessSkills": [
+      "dataset-health-audit",
+      "data-viz-gen"
+    ],
+    "sampleFile": "example.xlsx",
+    "designFile": "design.md",
+    "files": [
+      {
+        "path": "example.xlsx",
+        "bytes": 229257,
+        "sha256": "da9fd95dba329b1b216427acb309f1877939e9bf4ab56ac769c1d5874ad4d8fb"
+      },
+      {
+        "path": "checks.json",
+        "bytes": 439,
+        "sha256": "9177a4a25d874aed39c0ebf06fb0c8bebba843bd0c9015e7574991fc4fd9b2be"
+      },
+      {
+        "path": "design.md",
+        "bytes": 1281,
+        "sha256": "7e2848aea6088a2164ea55e206f3d3b19ffd9438e97da711c99e39438da97755"
+      },
+      {
+        "path": "inputs/port.json",
+        "bytes": 402493,
+        "sha256": "b6804ce9a740a1a6e428430d42026031cfd1f010271ea0234ecb507ca377fef4"
+      }
+    ]
+  },
+  {
+    "id": "bio-assay",
+    "title": "荧光酶活性筛选与批次质控",
+    "titleEn": "Bioassay and batch quality",
+    "description": "3 批次、288 个模拟孔位；剂量响应、技术重复 CV、跨批次统计与三板热力图。4 张工作表。",
+    "prompt": "",
+    "mode": "excel",
+    "category": "实验数据",
+    "businessSkills": [
+      "dataset-health-audit",
+      "data-viz-gen"
+    ],
+    "sampleFile": "example.xlsx",
+    "designFile": "design.md",
+    "files": [
+      {
+        "path": "example.xlsx",
+        "bytes": 38081,
+        "sha256": "f5d11a58196cae1a970e7dfb45f5c9eb10893720fb8a2a26de81a338fd000b5f"
+      },
+      {
+        "path": "checks.json",
+        "bytes": 549,
+        "sha256": "afefc7658be06bedde904e2875ad3c892bdae4cc52279b245056fde8141e8700"
+      },
+      {
+        "path": "design.md",
+        "bytes": 1323,
+        "sha256": "726794653869924c3255cf53be44f49d758e7d4e0fb92c742c1609698a6b75af"
+      },
+      {
+        "path": "inputs/bio.json",
+        "bytes": 28630,
+        "sha256": "291009243a2d17c0f6b4b29bca6f0b496d8a90141d711bb0b3fe05883d3dcea6"
+      }
+    ]
+  }
+]

@@ -1,0 +1,58 @@
+{
+  "client": {
+    "entry": "./index.js",
+    "lifetime": "profile",
+    "slots": [
+      "workbench.panel"
+    ],
+    "publicConfig": {
+      "label": "Office 模板",
+      "templates": [
+        {
+          "id": "meeting-minutes",
+          "title": "会议纪要 · 发布会筹备",
+          "mode": "word",
+          "category": "会议纪要"
+        },
+        {
+          "id": "coffee-market",
+          "title": "中国现制咖啡市场调研报告",
+          "mode": "word",
+          "category": "调研分析"
+        },
+        {
+          "id": "equity-research",
+          "title": "小米汽车研究报告",
+          "mode": "word",
+          "category": "调研分析"
+        },
+        {
+          "id": "government-notice",
+          "title": "公文写作 · 通知",
+          "mode": "word",
+          "category": "公文写作"
+        },
+        {
+          "id": "annual-business",
+          "title": "年度经营与客户分析",
+          "mode": "excel",
+          "category": "经营分析"
+        },
+        {
+          "id": "port-cargo",
+          "title": "青岚港货物流向与作业效率",
+          "mode": "excel",
+          "category": "物流分析"
+        },
+        {
+          "id": "bio-assay",
+          "title": "荧光酶活性筛选与批次质控",
+          "mode": "excel",
+          "category": "实验数据"
+        }
+      ]
+    },
+    "services": [],
+    "projections": []
+  }
+}
