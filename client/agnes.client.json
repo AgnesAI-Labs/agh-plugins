@@ -1,0 +1,32 @@
+{
+  "client": {
+    "id": "agent-squads",
+    "entry": "./index.js",
+    "styles": [],
+    "lifetime": "profile",
+    "publicConfig": {
+      "label": "Agent Squads"
+    },
+    "services": [
+      "agents.squads.list",
+      "agents.squads.apply",
+      "agents.squads.delete",
+      "agents.squads.run"
+    ],
+    "projections": [],
+    "homeEntries": [
+      {
+        "id": "agent-squads",
+        "placement": "secondary",
+        "navigation": {
+          "title": "Agent Squads",
+          "titles": {
+            "zh-CN": "智能体小队"
+          },
+          "icon": "plugin",
+          "order": 55
+        }
+      }
+    ]
+  }
+}

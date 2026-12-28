@@ -1,0 +1,68 @@
+{
+  "name": "@linxin666/agh-agents",
+  "version": "0.4.41",
+  "description": "Agent squads for AGH: reusable member definitions whose brief travels with the member, a durable squad ledger, and relay/pincer/race/cover formation planning for a Lead agent.",
+  "icon": "./icon.svg",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": "./index.mjs",
+  "license": "Apache-2.0",
+  "keywords": [
+    "agh",
+    "agh-plugin",
+    "agent-squads",
+    "formations",
+    "delegation",
+    "team"
+  ],
+  "files": [
+    "index.mjs",
+    "skills",
+    "client",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22.13.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zhu1090093659/dsh-web.git"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills",
+          "slots",
+          "services"
+        ],
+        "metadata": {
+          "displayName": "Agent Squads",
+          "summary": "为 AGH 提供可复用的智能体小队定义、成员简报与 relay / pincer / race / cover 四种阵型编排。",
+          "description": "小队是共享同一工作区的成员定义集合；成员可绑定托管运行时的预设、权限、模型与推理强度，并携带一段原文进入任务提示的简报。插件把定义账本、成员增删改查、阵型计划/推进/复盘落在本地 squads.json，并以 agent-squads 技能说明协作契约。"
+        },
+        "id": "ext:agh-agents/main",
+        "capabilities": {
+          "ui": true
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "ui"
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-agents/main",
+        "path": "./client/agnes.client.json"
+      }
+    ]
+  }
+}
