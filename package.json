@@ -1,0 +1,64 @@
+{
+  "name": "agh-plugin-wallpaper-engine-about-notice",
+  "version": "1.5.6",
+  "description": "About & Update Notice data for the Wallpaper Engine desktop shell: a read-only, cached repository star count plus whitelist-guarded access to the two contact QR images and the update-notice image.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": "./index.mjs",
+  "icon": "./icon.png",
+  "files": [
+    "index.mjs",
+    "lib/",
+    "assets/",
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "icon.png",
+    "locale/"
+  ],
+  "keywords": [
+    "agh-plugin",
+    "wallpaper-engine",
+    "about",
+    "star-count",
+    "qr-code",
+    "update-notice"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elysia395/dsh-wallpaper-engine"
+  },
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22.0.0"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Wallpaper Engine: About & Update Notice",
+          "summary": "Star count and contact/update images for the Wallpaper Engine About tab.",
+          "description": "Host half of the About tab, converted to AGH native surfaces. The star count route becomes a read-only tool with the original 10 minute TTL, disk fallback and stale-on-failure behaviour; the QR/notice image route becomes a whitelist-guarded asset tool that never joins an unchecked name into a path. No web server, no credentials, no written files outside the cache directory.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "Wallpaper Engine：关于与更新公告",
+              "summary": "关于页签的星标数与联系方式、公告配图。",
+              "description": "「关于」页签宿主侧的 AGH 原生改写：star 数（只读、10 分钟缓存、失败回退旧值）与两张联系方式二维码及公告配图（白名单守卫、不做路径拼接）。不需要 web 服务，不存凭据，除缓存目录外不写文件。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  }
+}
