@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-plugin-wallpaper-engine-fx",
+  "version": "1.5.6",
+  "canonicalId": "npm:dsh-plugin-wallpaper-engine-fx@1.5.6",
+  "originRepo": "elysia395/dsh-wallpaper-engine",
+  "sourceDigest": "sha256:1ef12caacee51b8301b0f130519f1adc23df5e422ba6694f1987996ae874c3c4",
+  "candidateDigest": "sha256:172e5a48ae876ecaa8c4b6a0c19167295d0463dfae4199cbc4854121539edb1e"
+}
