@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-plugin-wallpaper-engine-media-bridge",
+  "version": "1.5.6",
+  "canonicalId": "npm:dsh-plugin-wallpaper-engine-media-bridge@1.5.6",
+  "originRepo": "elysia395/dsh-wallpaper-engine",
+  "sourceDigest": "sha256:f4844e7b0eafe235d3949bc725b589e1166b0aac7e478b939e86d272c3da451c",
+  "candidateDigest": "sha256:f5edba3fd92c4b5015fca758ac000b598104bee71cb055720fe1f8ac8f5a36fe"
+}
