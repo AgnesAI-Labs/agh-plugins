@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-plugin-wallpaper-engine-glass",
+  "version": "1.5.6",
+  "canonicalId": "npm:dsh-plugin-wallpaper-engine-glass@1.5.6",
+  "originRepo": "elysia395/dsh-wallpaper-engine",
+  "sourceDigest": "sha256:69cda7a92f45726fb19c979be7f0e0e34cc6a789572fc27641815ea0f45bc696",
+  "candidateDigest": "sha256:1149a49d63cccba448ce1169acac34897fdacfcf3c9ebbc8ee2f4b11668e5fd1"
+}

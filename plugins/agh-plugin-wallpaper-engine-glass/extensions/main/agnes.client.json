@@ -1,0 +1,153 @@
+{
+  "skins": [
+    {
+      "id": "liquid-glass",
+      "name": "液态玻璃 / Liquid glass",
+      "css": "./skins/liquid-glass.css",
+      "tokens": {
+        "--agnes-bg-page": {
+          "light": "#e9eef7",
+          "dark": "#070c16"
+        },
+        "--agnes-bg-app-sidebar": {
+          "light": "rgba(249, 251, 255, 0.66)",
+          "dark": "rgba(13, 21, 36, 0.66)"
+        },
+        "--agnes-bg-app-content": {
+          "light": "rgba(255, 255, 255, 0.58)",
+          "dark": "rgba(9, 15, 28, 0.58)"
+        },
+        "--agnes-bg-surface": {
+          "light": "rgba(255, 255, 255, 0.62)",
+          "dark": "rgba(15, 24, 41, 0.62)"
+        },
+        "--agnes-bg-card": {
+          "light": "rgba(255, 255, 255, 0.52)",
+          "dark": "rgba(20, 31, 52, 0.52)"
+        },
+        "--agnes-bg-popover": {
+          "light": "rgba(252, 254, 255, 0.78)",
+          "dark": "rgba(17, 27, 46, 0.82)"
+        },
+        "--agnes-surface-glass-soft": {
+          "light": "rgba(255, 255, 255, 0.44)",
+          "dark": "rgba(24, 37, 62, 0.44)"
+        },
+        "--agnes-surface-glass-hover": {
+          "light": "rgba(255, 255, 255, 0.66)",
+          "dark": "rgba(32, 49, 80, 0.66)"
+        },
+        "--agnes-input-surface": {
+          "light": "rgba(255, 255, 255, 0.58)",
+          "dark": "rgba(18, 28, 48, 0.58)"
+        },
+        "--agnes-line-hairline": {
+          "light": "rgba(255, 255, 255, 0.72)",
+          "dark": "rgba(148, 188, 255, 0.18)"
+        },
+        "--agnes-text-primary": {
+          "light": "#16202f",
+          "dark": "#e7eefc"
+        },
+        "--agnes-text-secondary": {
+          "light": "#3d4a5d",
+          "dark": "#b6c4dc"
+        },
+        "--agnes-bg-hover": {
+          "light": "rgba(255, 255, 255, 0.72)",
+          "dark": "rgba(58, 84, 128, 0.34)"
+        },
+        "--agnes-bg-selected": {
+          "light": "rgba(255, 255, 255, 0.82)",
+          "dark": "rgba(70, 104, 158, 0.42)"
+        },
+        "--agnes-bg-code": {
+          "light": "rgba(255, 255, 255, 0.6)",
+          "dark": "rgba(8, 13, 24, 0.6)"
+        }
+      }
+    },
+    {
+      "id": "liquid-glass-lowpower",
+      "name": "液态玻璃（低功耗）/ Liquid glass (low power)",
+      "css": "./skins/liquid-glass-lowpower.css",
+      "tokens": {
+        "--agnes-bg-page": {
+          "light": "#eef2f9",
+          "dark": "#080d16"
+        },
+        "--agnes-bg-app-sidebar": {
+          "light": "rgba(250, 252, 255, 0.9)",
+          "dark": "rgba(14, 22, 37, 0.9)"
+        },
+        "--agnes-bg-app-content": {
+          "light": "rgba(255, 255, 255, 0.9)",
+          "dark": "rgba(10, 16, 29, 0.9)"
+        },
+        "--agnes-bg-surface": {
+          "light": "rgba(255, 255, 255, 0.92)",
+          "dark": "rgba(16, 25, 42, 0.92)"
+        },
+        "--agnes-bg-card": {
+          "light": "rgba(255, 255, 255, 0.88)",
+          "dark": "rgba(21, 32, 53, 0.88)"
+        },
+        "--agnes-bg-popover": {
+          "light": "rgba(252, 254, 255, 0.96)",
+          "dark": "rgba(18, 28, 47, 0.96)"
+        },
+        "--agnes-surface-glass-soft": {
+          "light": "rgba(255, 255, 255, 0.82)",
+          "dark": "rgba(25, 38, 63, 0.82)"
+        },
+        "--agnes-surface-glass-hover": {
+          "light": "rgba(255, 255, 255, 0.94)",
+          "dark": "rgba(33, 50, 81, 0.94)"
+        },
+        "--agnes-input-surface": {
+          "light": "rgba(255, 255, 255, 0.92)",
+          "dark": "rgba(19, 29, 49, 0.92)"
+        },
+        "--agnes-line-hairline": {
+          "light": "rgba(214, 224, 240, 0.9)",
+          "dark": "rgba(148, 188, 255, 0.16)"
+        },
+        "--agnes-text-primary": {
+          "light": "#16202f",
+          "dark": "#e7eefc"
+        },
+        "--agnes-text-secondary": {
+          "light": "#3d4a5d",
+          "dark": "#b6c4dc"
+        },
+        "--agnes-bg-hover": {
+          "light": "rgba(236, 242, 252, 0.94)",
+          "dark": "rgba(58, 84, 128, 0.34)"
+        },
+        "--agnes-bg-selected": {
+          "light": "rgba(228, 238, 252, 0.96)",
+          "dark": "rgba(70, 104, 158, 0.42)"
+        },
+        "--agnes-bg-code": {
+          "light": "rgba(255, 255, 255, 0.94)",
+          "dark": "rgba(8, 13, 24, 0.9)"
+        }
+      }
+    }
+  ],
+  "client": {
+    "entry": "./client.js",
+    "lifetime": "profile",
+    "homeEntries": [
+      {
+        "id": "glass.controls",
+        "placement": "secondary",
+        "navigation": {
+          "title": "Liquid glass",
+          "icon": "droplet",
+          "order": 60
+        }
+      }
+    ]
+  }
+}

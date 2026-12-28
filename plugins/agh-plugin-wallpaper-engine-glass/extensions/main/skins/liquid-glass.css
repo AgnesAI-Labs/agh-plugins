@@ -1,0 +1,137 @@
+/*
+ * Liquid glass — glaze, sheen and readability floor over the public AGH regions.
+ *
+ * Recipe carried over from the wallpaper engine glass sheet:
+ *   floor (theme base at 0.45 / 0.59) under a tinted glaze at the glass alpha,
+ *   lens blur (blur/saturate/brightness), a soft top sheen and a hairline edge.
+ *
+ * Every value the sheet paints with is a custom property, so the host half can
+ * report the exact declarations it resolves (glass_resolve) and the sheet reads
+ * them back. Only public region selectors and theme tokens are used.
+ */
+
+:root {
+  --glass-floor-light: 45%;
+  --glass-floor-dark: 59%;
+  --glass-alpha: 0.25;
+  --glass-blur: 20px;
+  --glass-sheen: 1;
+  --glass-tint-light: #ffffff;
+  --glass-tint-dark: #0d1524;
+}
+
+[data-agnes-region="app"]:not([data-glass-native]) {
+  background-image:
+    radial-gradient(120% 80% at 8% 0%, rgba(255, 255, 255, 0.55), transparent 62%),
+    radial-gradient(90% 70% at 96% 4%, rgba(186, 214, 255, 0.34), transparent 58%);
+}
+
+[data-agnes-region="sidebar"]:not([data-glass-native]),
+[data-agnes-region="rightbar"]:not([data-glass-native]),
+[data-agnes-region="workbench-right"]:not([data-glass-native]) {
+  position: relative;
+  background-color: color-mix(in srgb, var(--agnes-bg-page) var(--glass-floor-light), color-mix(in srgb, var(--glass-tint-light) calc(var(--glass-alpha) * 100%), var(--agnes-surface-glass-soft)));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.04);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset -1px 0 0 var(--agnes-line-hairline);
+}
+
+[data-agnes-region="rightbar"]:not([data-glass-native]),
+[data-agnes-region="workbench-right"]:not([data-glass-native]) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 1px 0 0 var(--agnes-line-hairline);
+}
+
+[data-agnes-region="sidebar"]:not([data-glass-native])::before,
+[data-agnes-region="rightbar"]:not([data-glass-native])::before,
+[data-agnes-region="workbench-right"]:not([data-glass-native])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, calc(0.10 * var(--glass-sheen))), rgba(255, 255, 255, calc(0.03 * var(--glass-sheen))) 34%, transparent 68%);
+}
+
+[data-agnes-region="topbar"]:not([data-glass-native]),
+[data-agnes-region="workbench-bottom"]:not([data-glass-native]) {
+  background-color: color-mix(in srgb, var(--agnes-bg-page) var(--glass-floor-light), color-mix(in srgb, var(--glass-tint-light) calc(var(--glass-alpha) * 100%), var(--agnes-surface-glass-soft)));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.9)) saturate(1.7);
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.9)) saturate(1.7);
+}
+
+[data-agnes-region="conversation"]:not([data-glass-native]),
+[data-agnes-region="transcript"]:not([data-glass-native]) {
+  background-color: color-mix(in srgb, var(--agnes-bg-page) var(--glass-floor-light), color-mix(in srgb, var(--glass-tint-light) calc(var(--glass-alpha) * 100%), var(--agnes-bg-app-content)));
+}
+
+
+[data-agnes-region="composer-input"]:not([data-glass-native]) {
+  border-radius: 18px;
+  background-color: color-mix(in srgb, var(--agnes-bg-page) var(--glass-floor-light), color-mix(in srgb, var(--glass-tint-light) calc(var(--glass-alpha) * 100%), var(--agnes-input-surface)));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.04);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 0 0 1px var(--agnes-line-hairline),
+    var(--shadow-raised);
+}
+
+[data-agnes-region="dialog"]:not([data-glass-native]),
+[data-agnes-region="settings-pane"]:not([data-glass-native]) {
+  border-radius: 20px;
+  background-color: color-mix(in srgb, var(--agnes-bg-page) var(--glass-floor-light), color-mix(in srgb, var(--glass-tint-light) calc(var(--glass-alpha) * 100%), var(--agnes-surface-glass-soft)));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.04);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), var(--shadow-dialog);
+}
+
+[data-agnes-region="approval"]:not([data-glass-native]) {
+  border-radius: 14px;
+  background-color: color-mix(in srgb, var(--agnes-bg-page) var(--glass-floor-light), color-mix(in srgb, var(--glass-tint-light) calc(var(--glass-alpha) * 100%), var(--agnes-surface-glass-soft)));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.7)) saturate(1.6);
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.7)) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), var(--shadow-elevation-soft);
+}
+
+.dark [data-agnes-region="app"]:not([data-glass-native]) {
+  background-image:
+    radial-gradient(120% 80% at 6% 0%, rgba(96, 140, 214, 0.20), transparent 60%),
+    radial-gradient(90% 70% at 98% 2%, rgba(38, 68, 120, 0.34), transparent 58%);
+}
+
+.dark [data-agnes-region="sidebar"]:not([data-glass-native]),
+.dark [data-agnes-region="rightbar"]:not([data-glass-native]),
+.dark [data-agnes-region="workbench-right"]:not([data-glass-native]) {
+  background-color: color-mix(in srgb, var(--agnes-bg-page) var(--glass-floor-dark), color-mix(in srgb, var(--glass-tint-dark) calc(var(--glass-alpha) * 100%), var(--agnes-surface-glass-soft)));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset -1px 0 0 var(--agnes-line-hairline);
+}
+
+.dark [data-agnes-region="sidebar"]:not([data-glass-native])::before,
+.dark [data-agnes-region="rightbar"]:not([data-glass-native])::before,
+.dark [data-agnes-region="workbench-right"]:not([data-glass-native])::before {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, calc(0.07 * var(--glass-sheen))), rgba(255, 255, 255, calc(0.02 * var(--glass-sheen))) 34%, transparent 68%);
+}
+
+.dark [data-agnes-region="topbar"]:not([data-glass-native]),
+.dark [data-agnes-region="workbench-bottom"]:not([data-glass-native]) {
+  background-color: color-mix(in srgb, var(--agnes-bg-page) var(--glass-floor-dark), color-mix(in srgb, var(--glass-tint-dark) calc(var(--glass-alpha) * 100%), var(--agnes-surface-glass-soft)));
+}
+
+.dark [data-agnes-region="conversation"]:not([data-glass-native]),
+.dark [data-agnes-region="transcript"]:not([data-glass-native]) {
+  background-color: color-mix(in srgb, var(--agnes-bg-page) var(--glass-floor-dark), color-mix(in srgb, var(--glass-tint-dark) calc(var(--glass-alpha) * 100%), var(--agnes-bg-app-content)));
+}
+
+.dark [data-agnes-region="composer-input"]:not([data-glass-native]) {
+  background-color: color-mix(in srgb, var(--agnes-bg-page) var(--glass-floor-dark), color-mix(in srgb, var(--glass-tint-dark) calc(var(--glass-alpha) * 100%), var(--agnes-input-surface)));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px var(--agnes-line-hairline), var(--shadow-elevation);
+}
+
+.dark [data-agnes-region="dialog"]:not([data-glass-native]),
+.dark [data-agnes-region="settings-pane"]:not([data-glass-native]) {
+  background-color: color-mix(in srgb, var(--agnes-bg-page) var(--glass-floor-dark), color-mix(in srgb, var(--glass-tint-dark) calc(var(--glass-alpha) * 100%), var(--agnes-surface-glass-soft)));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--shadow-dialog);
+}
+
+.dark [data-agnes-region="approval"]:not([data-glass-native]) {
+  background-color: color-mix(in srgb, var(--agnes-bg-page) var(--glass-floor-dark), color-mix(in srgb, var(--glass-tint-dark) calc(var(--glass-alpha) * 100%), var(--agnes-surface-glass-soft)));
+}
