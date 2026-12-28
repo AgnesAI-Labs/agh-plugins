@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-plugin-wallpaper-engine-fonts",
+  "version": "1.5.6",
+  "canonicalId": "npm:dsh-plugin-wallpaper-engine-fonts@1.5.6",
+  "originRepo": "elysia395/dsh-wallpaper-engine",
+  "sourceDigest": "sha256:57a57c78230149294ec263c6ab4aa49b248229f3bfab55e1df2932909062b3db",
+  "candidateDigest": "sha256:43252858d5f0e1838b377019e9da981b44aac5bf9c1afa9583586d4a7b9f53a9"
+}

@@ -1,0 +1,64 @@
+{
+  "name": "agh-plugin-wallpaper-engine-fonts",
+  "version": "1.5.6",
+  "description": "Font-set store and local font inventory for the wallpaper engine font system, exposed as AGH tools: list, read, save, delete, activate, import and export font sets, plus a cached system font scan.",
+  "type": "module",
+  "license": "MIT",
+  "icon": "./icon.png",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "skills/",
+    "icon.png",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=24.10"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:agh-plugin-wallpaper-engine-fonts/main",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "capabilities": {
+          "store": true
+        },
+        "metadata": {
+          "displayName": "Wallpaper engine fonts",
+          "summary": "Manage wallpaper-engine font sets and read the local font inventory.",
+          "description": "Stores named font sets in the plugin profile store, keeps a single active set, and scans the local font families with a cache. Import and export move font-set documents to and from workspace JSON files.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "壁纸引擎字体",
+              "summary": "管理壁纸引擎字体集，并读取本机字体清单。",
+              "description": "把命名字体集存进插件档案存储，只保留一个活动字体集，并带缓存扫描本机字体族。导入与导出在工作区 JSON 文件之间搬运字体集文档。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Wallpaper engine fonts",
+      "summary": "Manage wallpaper-engine font sets and read the local font inventory.",
+      "description": "Stores named font sets in the plugin profile store, keeps a single active set, and scans the local font families with a cache.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "壁纸引擎字体",
+          "summary": "管理壁纸引擎字体集，并读取本机字体清单。",
+          "description": "把命名字体集存进插件档案存储，只保留一个活动字体集，并带缓存扫描本机字体族。"
+        }
+      }
+    },
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  }
+}
