@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-plugin-wallpaper-engine-mascot-avatar",
+  "version": "1.5.6",
+  "canonicalId": "npm:dsh-plugin-wallpaper-engine-mascot-avatar@1.5.6",
+  "originRepo": "elysia395/dsh-wallpaper-engine",
+  "sourceDigest": "sha256:216e5a223218069d6c43688a144f71e94c56dabfcefbda942479ba3eb2ae2068",
+  "candidateDigest": "sha256:f3bd9871f7c4bfa016fe18cb8b3e8ef59816b439a0bc23b4efd42f0836645355"
+}

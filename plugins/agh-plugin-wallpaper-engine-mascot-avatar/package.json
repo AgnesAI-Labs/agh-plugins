@@ -1,0 +1,62 @@
+{
+  "name": "agh-plugin-wallpaper-engine-mascot-avatar",
+  "version": "1.5.6",
+  "description": "Mascot & avatar media: the single custom mascot image, the two session avatars (user / ai) and per-model assistant avatars, stored with the original single-file, whitelist and atomic-write rules.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": "./index.mjs",
+  "icon": "./icon.png",
+  "files": [
+    "index.mjs",
+    "lib/",
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "icon.png",
+    "locale/"
+  ],
+  "keywords": [
+    "agh-plugin",
+    "wallpaper-engine",
+    "mascot",
+    "avatar",
+    "media"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elysia395/dsh-wallpaper-engine"
+  },
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22.0.0"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Wallpaper Engine: Mascot & Avatars",
+          "summary": "Custom mascot image, the user/ai session avatars and per-model assistant avatars.",
+          "description": "Host half of the mascot & avatar feature, converted to AGH native surfaces. The six media routes (mascot import/view/clear, avatar per side, per-model avatar import/view/claim/gc) become file-backed tools that keep the source invariants: one mascot only, exactly two avatar sides, MIME whitelist, 8 MiB cap, same-directory atomic write, old files removed only after a successful publish, per-family serialized writes, whitelist-validated file names and a reference-set GC with a protection window. No web server, no network, no credentials.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "Wallpaper Engine：吉祥物与头像",
+              "summary": "自定义吉祥物立绘、用户/助手两张会话头像，以及按模型的助手头像。",
+              "description": "「吉祥物 / 会话头像」宿主侧的 AGH 原生改写：mascot 导入/查看/清除，按 side 的两张会话头像，按模型的头像导入/查看/复用认领/孤儿回收，全部以文件为后端。保留原不变量：立绘只有一张、头像只认两个 side、MIME 白名单、8MB 上限、同目录原子落盘、发布成功后才清旧文件、按族串行写入、文件名白名单校验与带保护期的引用集合回收。不需要 web 服务、不联网、不存凭据。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  }
+}
