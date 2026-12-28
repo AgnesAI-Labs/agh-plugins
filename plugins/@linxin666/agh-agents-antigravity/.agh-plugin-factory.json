@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@linxin666/agh-agents-antigravity",
+  "version": "0.4.41",
+  "canonicalId": "npm:@linxin666/dsh-agents-antigravity@0.4.41",
+  "originRepo": "zhu1090093659/dsh-web",
+  "sourceDigest": "sha256:6625d6267f639991b6c515b60f1dc7e0f40adce69d4341123812065ffee5ae9f",
+  "candidateDigest": "sha256:6af2676195fb0a479224e473620f2095f479796735caa279bcaa6b1932e1db56"
+}

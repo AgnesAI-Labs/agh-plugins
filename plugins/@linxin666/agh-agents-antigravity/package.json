@@ -1,0 +1,72 @@
+{
+  "name": "@linxin666/agh-agents-antigravity",
+  "version": "0.4.41",
+  "description": "Antigravity CLI harness adapter for AGH: deterministic one-shot and ACP argv planning, one-shot execution, and JSON result-envelope interpretation for the agy headless CLI.",
+  "icon": "./icon.svg",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": "./index.mjs",
+  "license": "Apache-2.0",
+  "keywords": [
+    "agh-plugin",
+    "antigravity",
+    "agy",
+    "harness",
+    "cli-adapter"
+  ],
+  "files": [
+    "index.mjs",
+    "skills",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zhu1090093659/dsh-web.git"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Antigravity CLI Adapter",
+          "summary": "Plan and run the Antigravity headless CLI, and read its JSON result envelope.",
+          "description": "Builds the exact agy argv that the upstream agents harness used for one-shot and ACP sessions, runs the one-shot path with a workspace and timeout, and turns the printed JSON envelope into ok, text, error and session id without guessing.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "Antigravity 命令行适配器",
+              "summary": "为 Antigravity 无头命令行生成参数计划、执行一次性运行并解析 JSON 结果信封。",
+              "description": "按上游 agents harness 的规则生成 agy 一次性运行与 ACP 会话的完整参数，执行一次性运行并带回工作目录与超时，再把标准输出的 JSON 结果信封解析为 ok、正文、错误与会话 id，不做任何猜测。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "Antigravity CLI Adapter",
+      "summary": "Drive the Antigravity headless CLI from an AGH session.",
+      "description": "Four tools cover the portable half of the upstream harness adapter: adapter metadata, argv planning, one-shot execution and envelope interpretation.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "Antigravity 命令行适配器",
+          "summary": "在 AGH 会话中驱动 Antigravity 无头命令行。",
+          "description": "四个工具覆盖上游 harness 适配器中可移植的部分：适配器元数据、参数计划、一次性运行与结果信封解析。"
+        }
+      }
+    }
+  }
+}
