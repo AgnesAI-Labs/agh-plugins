@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Command Code · 设置与用量</title>
+<style>
+  :root { color-scheme: light dark; --fg:#1b1c1f; --muted:#5d6470; --bg:#fbfbfc; --card:#fff; --line:#e3e6ea; --accent:#2f6feb; --warn:#a15c00; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e8eaee; --muted:#9aa4b2; --bg:#14161a; --card:#1b1e24; --line:#2a2f37; --accent:#7aa2ff; --warn:#e0a34a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; background:var(--bg); color:var(--fg); font:14px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:15px; margin:0 0 12px; }
+  p.lead { margin:0 0 20px; color:var(--muted); max-width:74ch; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  label.field { display:block; margin-bottom:10px; }
+  label.field > span { display:block; color:var(--muted); font-size:12.5px; margin-bottom:3px; }
+  input[type="text"], input[type="password"], input[type="number"], input[type="search"], select {
+    width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg);
+  }
+  input[type="number"] { max-width:180px; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button { padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); cursor:pointer; }
+  button.primary { border-color:var(--accent); color:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px; }
+  pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:12px; overflow:auto; max-height:280px; margin:10px 0 0; }
+  .pill { display:inline-block; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted); font-size:12px; }
+  .muted { color:var(--muted); }
+  .models { max-height:260px; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:8px; }
+  .models label { display:flex; gap:8px; align-items:center; padding:2px 0; }
+  ul { margin:8px 0 0 18px; padding:0; }
+</style>
+</head>
+<body>
+<h1>Command Code 设置与用量</h1>
+<p class="lead">编辑连接参数、账号槽与模型白名单，生成可粘贴进插件配置的 YAML；也可以在本页用一次性密钥查询账号用量。设置在浏览器本地保存，密钥字段只留在内存中，从不写入存储。</p>
+
+<section>
+  <h2>连接与账号</h2>
+  <div class="grid">
+    <label class="field"><span>网关 apiBase</span><input id="apiBase" type="text" placeholder="https://api.commandcode.ai" /></label>
+    <label class="field"><span>主账号密钥变量 apiKeyEnv</span><input id="apiKeyEnv" type="text" placeholder="COMMANDCODE_API_KEY" /></label>
+  </div>
+  <h2 style="margin-top:8px">追加账号槽</h2>
+  <table>
+    <thead><tr><th>标签</th><th>密钥变量</th><th></th></tr></thead>
+    <tbody id="account-rows"></tbody>
+  </table>
+  <div class="row" style="margin-top:10px">
+    <button id="add-account" type="button">添加账号槽</button>
+    <span class="muted">401 / 403 / 429 时按顺序轮换到下一个槽。</span>
+  </div>
+  <div class="grid" style="margin-top:14px">
+    <label class="field"><span>输出上限 maxTokens（留空 = 不发送）</span><input id="maxTokens" type="number" min="1" /></label>
+    <label class="field"><span>响应头超时 requestTimeoutMs</span><input id="requestTimeoutMs" type="number" min="1000" /></label>
+    <label class="field"><span>流空闲超时 streamIdleTimeoutMs</span><input id="streamIdleTimeoutMs" type="number" min="1000" /></label>
+    <div class="field"><span class="muted">零数据保留</span><label class="row"><input id="zdr" type="checkbox" /> 每个请求带 x-cmd-zdr: 1</label></div>
+  </div>
+</section>
+
+<section>
+  <h2>模型白名单 <span class="pill" id="model-count">0 / 0</span></h2>
+  <p class="muted" style="margin:0 0 8px">勾选后只把这些 id 写进 <code>models</code>；一个都不勾表示使用插件内置的完整目录。</p>
+  <div class="row" style="margin-bottom:8px">
+    <input id="q" type="search" placeholder="按 id 过滤，例如 claude / :free" />
+    <select id="tier"><option value="">全部套餐档位</option></select>
+    <label class="muted"><input id="free-only" type="checkbox" /> 只看 free</label>
+    <label class="muted"><input id="image-only" type="checkbox" /> 只看图片输入</label>
+    <button id="clear-models" type="button">清空选择</button>
+  </div>
+  <div class="models" id="model-list"><p class="muted">正在载入目录…</p></div>
+</section>
+
+<section>
+  <h2>生成的插件配置</h2>
+  <div class="row">
+    <button id="save" class="primary" type="button">保存在本页</button>
+    <button id="reset" type="button">恢复默认</button>
+    <button id="copy" type="button">复制配置</button>
+  </div>
+  <pre id="config-out"></pre>
+</section>
+
+<section>
+  <h2>会话成本估算</h2>
+  <p class="muted" style="margin:0 0 10px">按本轮实际 token 数与随包附带的价目表（来自源快照 model-prices.ts，USD / 每百万 token）估算花费；选模型会自动带出输入/输出/缓存命中单价，可手动覆盖。</p>
+  <div class="grid">
+    <label class="field"><span>模型 id</span><input id="cost-model" type="text" list="cost-models" placeholder="Qwen/Qwen3.8-Max" /><datalist id="cost-models"></datalist></label>
+    <label class="field"><span>输入 token</span><input id="cost-in" type="number" min="0" value="0" /></label>
+    <label class="field"><span>输出 token</span><input id="cost-out" type="number" min="0" value="0" /></label>
+    <label class="field"><span>输入单价（$ / 1M）</span><input id="cost-in-rate" type="number" min="0" step="0.01" value="0" /></label>
+    <label class="field"><span>输出单价（$ / 1M）</span><input id="cost-out-rate" type="number" min="0" step="0.01" value="0" /></label>
+    <label class="field"><span>缓存命中单价（$ / 1M）</span><input id="cost-cache-rate" type="number" min="0" step="0.01" value="0" /></label>
+    <label class="field"><span>缓存命中 token</span><input id="cost-cache" type="number" min="0" value="0" /></label>
+  </div>
+  <p class="muted" style="margin:0" id="cost-source">未选模型：单价来自手动输入。</p>
+  <pre id="cost-out">输入 token 与单价后显示本轮估算。</pre>
+</section>
+
+<section>
+  <h2>查询历史 <span class="pill" id="history-count">0</span></h2>
+  <p class="muted" style="margin:0 0 8px">每次「查询 /v1/usage/summary」在这里留一条本地记录（时间、网关、HTTP 状态），可在没有网关时回看走势。</p>
+  <div class="row" style="margin-bottom:8px"><button id="clear-history" type="button">清空历史</button></div>
+  <table>
+    <thead><tr><th>时间</th><th>网关</th><th>状态</th><th>摘要</th></tr></thead>
+    <tbody id="history-rows"><tr><td colspan="4" class="muted">还没有记录。</td></tr></tbody>
+  </table>
+</section>
+
+<section>
+  <h2>账号用量</h2>
+  <p class="muted" style="margin:0 0 10px">会话里用 <code>commandcode_usage</code> 可读取每个账号的额度与套餐；这里也可以直接用一次性密钥查询网关，跨域被拒时会说明原因。</p>
+  <label class="field"><span>一次性 API 密钥（仅本次查询，不保存）</span><input id="probe-key" type="password" autocomplete="off" placeholder="api key" /></label>
+  <div class="row"><button id="probe" type="button">查询 /v1/usage/summary</button></div>
+  <pre id="probe-out">尚未查询。</pre>
+</section>
+
+<script src="./prices.js"></script>
+<script src="./models.js"></script>
+<script>
+  (function () {
+    var STORE_KEY = 'commandcode.settings.v1'
+    var catalog = Array.isArray(window.COMMANDCODE_MODELS) ? window.COMMANDCODE_MODELS : []
+    function el(id) { return document.getElementById(id) }
+    var state = load()
+
+    function defaults() {
+      return {
+        apiBase: 'https://api.commandcode.ai',
+        apiKeyEnv: 'COMMANDCODE_API_KEY',
+        accounts: [],
+        models: [],
+        zdr: false,
+        maxTokens: '',
+        requestTimeoutMs: 300000,
+        streamIdleTimeoutMs: 300000,
+      }
+    }
+    function load() {
+      var base = defaults()
+      try {
+        var raw = window.localStorage.getItem(STORE_KEY)
+        if (!raw) return base
+        var saved = JSON.parse(raw)
+        if (saved && typeof saved === 'object') {
+          Object.keys(base).forEach(function (k) { if (saved[k] !== undefined) base[k] = saved[k] })
+        }
+      } catch (error) { /* 存储不可用时用默认值 */ }
+      return base
+    }
+    function persist() {
+      try { window.localStorage.setItem(STORE_KEY, JSON.stringify(state)) } catch (error) { /* 忽略 */ }
+    }
+
+    function bindField(id, key, numeric) {
+      var node = el(id)
+      if (!node) return
+      node.value = state[key] === '' || state[key] === undefined || state[key] === null ? '' : String(state[key])
+      node.addEventListener('input', function () {
+        state[key] = numeric ? (node.value === '' ? '' : Number(node.value)) : node.value
+        persist()
+        renderConfig()
+      })
+    }
+    bindField('apiBase', 'apiBase', false)
+    bindField('apiKeyEnv', 'apiKeyEnv', false)
+    bindField('maxTokens', 'maxTokens', true)
+    bindField('requestTimeoutMs', 'requestTimeoutMs', true)
+    bindField('streamIdleTimeoutMs', 'streamIdleTimeoutMs', true)
+    el('zdr').checked = state.zdr === true
+    el('zdr').addEventListener('change', function () { state.zdr = el('zdr').checked; persist(); renderConfig() })
+
+    function renderAccounts() {
+      var body = el('account-rows')
+      body.textContent = ''
+      if (state.accounts.length === 0) {
+        var tr = document.createElement('tr')
+        var td = document.createElement('td')
+        td.colSpan = 3
+        td.className = 'muted'
+        td.textContent = '只用主账号（apiKeyEnv）。'
+        tr.appendChild(td)
+        body.appendChild(tr)
+        return
+      }
+      state.accounts.forEach(function (account, index) {
+        var tr = document.createElement('tr')
+        ;['label', 'apiKeyEnv'].forEach(function (key) {
+          var cell = document.createElement('td')
+          var input = document.createElement('input')
+          input.type = 'text'
+          input.value = account[key] || ''
+          input.addEventListener('input', function () {
+            state.accounts[index][key] = input.value
+            persist()
+            renderConfig()
+          })
+          cell.appendChild(input)
+          tr.appendChild(cell)
+        })
+        var actions = document.createElement('td')
+        var remove = document.createElement('button')
+        remove.type = 'button'
+        remove.textContent = '删除'
+        remove.addEventListener('click', function () {
+          state.accounts.splice(index, 1)
+          persist()
+          renderAccounts()
+          renderConfig()
+        })
+        actions.appendChild(remove)
+        tr.appendChild(actions)
+        body.appendChild(tr)
+      })
+    }
+    el('add-account').addEventListener('click', function () {
+      state.accounts.push({ label: 'Account ' + (state.accounts.length + 2), apiKeyEnv: '' })
+      persist()
+      renderAccounts()
+      renderConfig()
+    })
+
+    var tiers = []
+    catalog.forEach(function (m) { if (m.tier && tiers.indexOf(m.tier) < 0) tiers.push(m.tier) })
+    tiers.sort()
+    tiers.forEach(function (t) {
+      var option = document.createElement('option')
+      option.value = t
+      option.textContent = t
+      el('tier').appendChild(option)
+    })
+
+    function renderModels() {
+      var needle = (el('q').value || '').trim().toLowerCase()
+      var wantTier = el('tier').value
+      var freeOnly = el('free-only').checked
+      var imageOnly = el('image-only').checked
+      var list = el('model-list')
+      list.textContent = ''
+      var shown = 0
+      catalog.forEach(function (model) {
+        if (needle && model.id.toLowerCase().indexOf(needle) < 0) return
+        if (wantTier && model.tier !== wantTier) return
+        if (freeOnly && !(model.id.indexOf(':free') > 0 || model.tier === 'free')) return
+        if (imageOnly && model.image !== true) return
+        var label = document.createElement('label')
+        var box = document.createElement('input')
+        box.type = 'checkbox'
+        box.checked = state.models.indexOf(model.id) >= 0
+        box.addEventListener('change', function () {
+          var at = state.models.indexOf(model.id)
+          if (box.checked && at < 0) state.models.push(model.id)
+          if (!box.checked && at >= 0) state.models.splice(at, 1)
+          persist()
+          renderConfig()
+          el('model-count').textContent = state.models.length + ' / ' + catalog.length
+        })
+        label.appendChild(box)
+        var text = document.createElement('span')
+        text.textContent = model.id + (model.tier ? '  · ' + model.tier : '') + (model.maxTokens ? '  · ' + model.maxTokens : '')
+        label.appendChild(text)
+        list.appendChild(label)
+        shown += 1
+      })
+      el('model-count').textContent = state.models.length + ' / ' + catalog.length
+      if (shown === 0) {
+        var empty = document.createElement('p')
+        empty.className = 'muted'
+        empty.textContent = '没有匹配的模型。'
+        list.appendChild(empty)
+      }
+    }
+    ;[el('q'), el('tier'), el('free-only'), el('image-only')].forEach(function (node) {
+      node.addEventListener('input', renderModels)
+      node.addEventListener('change', renderModels)
+    })
+    el('clear-models').addEventListener('click', function () { state.models = []; persist(); renderModels(); renderConfig() })
+
+    function yamlConfig() {
+      var lines = ['# Command Code 供应商配置']
+      function scalar(key, value) {
+        if (value === '' || value === undefined || value === null) return
+        lines.push('  ' + key + ': ' + (typeof value === 'number' || typeof value === 'boolean' ? value : JSON.stringify(value)))
+      }
+      scalar('apiBase', state.apiBase)
+      scalar('apiKeyEnv', state.apiKeyEnv)
+      scalar('zdr', state.zdr === true)
+      scalar('maxTokens', state.maxTokens === '' ? undefined : Number(state.maxTokens))
+      scalar('requestTimeoutMs', state.requestTimeoutMs === '' ? undefined : Number(state.requestTimeoutMs))
+      scalar('streamIdleTimeoutMs', state.streamIdleTimeoutMs === '' ? undefined : Number(state.streamIdleTimeoutMs))
+      if (state.models.length > 0) lines.push('  models: ' + JSON.stringify(state.models.join(',')))
+      if (state.accounts.length > 0) {
+        lines.push('  accounts:')
+        state.accounts.forEach(function (account) {
+          lines.push('    - { label: ' + JSON.stringify(account.label || '') + ', apiKeyEnv: ' + JSON.stringify(account.apiKeyEnv || '') + ' }')
+        })
+      }
+      return lines.join('\n')
+    }
+    function renderConfig() { el('config-out').textContent = yamlConfig() }
+
+    el('save').addEventListener('click', function () { persist(); renderConfig() })
+    el('reset').addEventListener('click', function () {
+      state = defaults()
+      persist()
+      ;['apiBase', 'apiKeyEnv', 'maxTokens', 'requestTimeoutMs', 'streamIdleTimeoutMs'].forEach(function (id) {
+        var node = el(id)
+        if (node) node.value = state[id] === '' ? '' : String(state[id])
+      })
+      el('zdr').checked = false
+      renderAccounts(); renderModels(); renderConfig()
+    })
+    el('copy').addEventListener('click', function () {
+      var text = yamlConfig()
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          function () { el('probe-out').textContent = '配置已复制。' },
+          function () { el('probe-out').textContent = text },
+        )
+      } else {
+        el('probe-out').textContent = text
+      }
+    })
+
+    var COST_MODEL_IDS = catalog.map(function (m) { return m.id })
+    var costList = document.getElementById('cost-models')
+    COST_MODEL_IDS.forEach(function (id) {
+      if (!costList) return
+      var option = document.createElement('option')
+      option.value = id
+      costList.appendChild(option)
+    })
+    function fmtMoney(value) {
+      if (!isFinite(value)) return '—'
+      return '$' + (value < 0.01 ? value.toFixed(6) : value.toFixed(4))
+    }
+    var PRICE_DATA = window.COMMANDCODE_PRICES && typeof window.COMMANDCODE_PRICES === 'object' ? window.COMMANDCODE_PRICES : {}
+    var PRICES = PRICE_DATA.rates || {}
+    var PRICE_OVERRIDES = PRICE_DATA.overrides || {}
+    function priceCandidates(modelId) {
+      var override = PRICE_OVERRIDES[modelId]
+      if (override) return [override]
+      var lower = String(modelId || '').toLowerCase()
+      var bare = lower.indexOf('/') >= 0 ? lower.slice(lower.indexOf('/') + 1) : lower
+      var out = []
+      function add(slug) {
+        var hyphenated = slug.replace(/^([a-z]+)(\d)/, '$1-$2')
+        ;[slug, hyphenated, slug.replace(/-\d{8}$/, ''), slug.replace(/-(preview|latest)$/, ''),
+          hyphenated.replace(/-\d{8}$/, ''), hyphenated.replace(/-(preview|latest)$/, '')].forEach(function (s) {
+          if (out.indexOf(s) < 0) out.push(s)
+        })
+      }
+      add(lower); add(bare)
+      return out
+    }
+    function priceFor(modelId) {
+      var candidates = priceCandidates(modelId)
+      for (var i = 0; i < candidates.length; i += 1) {
+        if (PRICES[candidates[i]]) return PRICES[candidates[i]]
+      }
+      return undefined
+    }
+    function applyPriceToInputs() {
+      var model = (el('cost-model').value || '').trim()
+      var price = priceFor(model)
+      var source = el('cost-source')
+      if (!price) {
+        source.textContent = model === '' ? '未选模型：单价来自手动输入。' : '价目表里没有这个 id：请手动填写单价。'
+        return
+      }
+      var rates = price.rates || []
+      el('cost-in-rate').value = String(rates[0] === undefined ? 0 : rates[0])
+      el('cost-out-rate').value = String(rates[1] === undefined ? 0 : rates[1])
+      el('cost-cache-rate').value = String(rates[2] === undefined ? 0 : rates[2])
+      source.textContent = '单价来自随包价目表：输入 $' + (rates[0] || 0) + ' · 输出 $' + (rates[1] || 0) + ' · 缓存命中 $' + (rates[2] || 0) + ' / 1M'
+        + (price.peak ? '（高峰另有 $' + price.peak[0] + ' / $' + price.peak[1] + ' 一档，需手动切换）' : '')
+      renderCost()
+    }
+    function renderCost() {
+      var inTokens = Number(el('cost-in').value || 0)
+      var outTokens = Number(el('cost-out').value || 0)
+      var inRate = Number(el('cost-in-rate').value || 0)
+      var outRate = Number(el('cost-out-rate').value || 0)
+      var cacheTokens = Number(el('cost-cache').value || 0)
+      var cacheRate = Number(el('cost-cache-rate').value || 0)
+      if (!(inTokens > 0 || outTokens > 0 || cacheTokens > 0) || (inRate === 0 && outRate === 0 && cacheRate === 0)) {
+        el('cost-out').textContent = '输入 token 与单价后显示本轮估算。'
+        return
+      }
+      var cost = (inTokens / 1e6) * inRate + (outTokens / 1e6) * outRate + (cacheTokens / 1e6) * cacheRate
+      var model = (el('cost-model').value || '').trim() || '(未指定模型)'
+      el('cost-out').textContent = [
+        '模型：' + model,
+        '输入 ' + inTokens + ' tok × $' + inRate + '/1M = ' + fmtMoney((inTokens / 1e6) * inRate),
+        '输出 ' + outTokens + ' tok × $' + outRate + '/1M = ' + fmtMoney((outTokens / 1e6) * outRate),
+        '缓存命中 ' + cacheTokens + ' tok × $' + cacheRate + '/1M = ' + fmtMoney((cacheTokens / 1e6) * cacheRate),
+        '本轮合计：' + fmtMoney(cost),
+        '（价目表来自源快照 model-prices.ts；高峰/上下文分层价需手动切换）',
+      ].join('\n')
+    }
+    ;['cost-in', 'cost-out', 'cost-in-rate', 'cost-out-rate', 'cost-cache', 'cost-cache-rate'].forEach(function (id) {
+      var node = el(id)
+      if (node) node.addEventListener('input', renderCost)
+    })
+    var costModelNode = el('cost-model')
+    if (costModelNode) {
+      costModelNode.addEventListener('input', applyPriceToInputs)
+      costModelNode.addEventListener('change', applyPriceToInputs)
+    }
+
+    var HISTORY_KEY = 'commandcode.history.v1'
+    function readHistory() {
+      try {
+        var raw = window.localStorage.getItem(HISTORY_KEY)
+        var parsed = raw ? JSON.parse(raw) : []
+        return Array.isArray(parsed) ? parsed : []
+      } catch (error) { return [] }
+    }
+    function writeHistory(entries) {
+      try { window.localStorage.setItem(HISTORY_KEY, JSON.stringify(entries.slice(-50))) } catch (error) { /* 忽略 */ }
+    }
+    function renderHistory() {
+      var rows = el('history-rows')
+      var entries = readHistory()
+      el('history-count').textContent = String(entries.length)
+      rows.textContent = ''
+      if (entries.length === 0) {
+        var tr = document.createElement('tr')
+        var td = document.createElement('td')
+        td.colSpan = 4
+        td.className = 'muted'
+        td.textContent = '还没有记录。'
+        tr.appendChild(td)
+        rows.appendChild(tr)
+        return
+      }
+      entries.slice().reverse().forEach(function (entry) {
+        var tr = document.createElement('tr')
+        ;[entry.at, entry.base, String(entry.status), entry.summary].forEach(function (value) {
+          var cell = document.createElement('td')
+          cell.textContent = value === undefined || value === null ? '' : String(value).slice(0, 160)
+          tr.appendChild(cell)
+        })
+        rows.appendChild(tr)
+      })
+    }
+    el('clear-history').addEventListener('click', function () { writeHistory([]); renderHistory() })
+
+    el('probe').addEventListener('click', function () {
+      var key = (el('probe-key').value || '').trim()
+      var out = el('probe-out')
+      if (key === '') {
+        out.textContent = '先在会话里用 commandcode_usage 读取用量，或在上面的输入框填入一次性密钥。'
+        return
+      }
+      var base = (state.apiBase || 'https://api.commandcode.ai').replace(/\/+$/, '')
+      var since = new Date(Date.now() - (Date.now() % 86400000)).toISOString()
+      out.textContent = '查询中…'
+      fetch(base + '/v1/usage/summary?since=' + encodeURIComponent(since), {
+        headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' },
+      })
+        .then(function (response) { return response.text().then(function (text) { return { status: response.status, text: text } }) })
+        .then(function (result) {
+          out.textContent = 'HTTP ' + result.status + ' · ' + base + '\n\n' + (result.text || '').slice(0, 2000)
+          var entries = readHistory()
+          entries.push({ at: new Date().toISOString(), base: base, status: result.status, summary: (result.text || '').slice(0, 160) })
+          writeHistory(entries)
+          renderHistory()
+        })
+        .catch(function (error) {
+          var reason = error && error.message ? error.message : String(error)
+          out.textContent = '查询失败：' + reason + '\n网关可能不允许浏览器跨域请求；这种情况下请在会话里用 commandcode_usage。'
+        })
+    })
+
+    renderAccounts()
+    renderModels()
+    renderConfig()
+    renderCost()
+    renderHistory()
+  })()
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+{
+  "name": "@mars-sea/agh-commandcode-provider",
+  "version": "0.21.7",
+  "description": "Command Code LLM provider for Agnes: registers the 'commandcode' model provider route (OpenAI-compatible Provider API), a model catalog, an account-probe tool and a setup skill. Ported from the unofficial pi-commandcode-provider lineage (MIT).",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "catalog.mjs",
+    "prices.mjs",
+    "client",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agnes-plugin",
+    "commandcode",
+    "command-code",
+    "llm",
+    "provider",
+    "model-adapter"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "providers",
+          "tools",
+          "skills",
+          "projections"
+        ],
+        "metadata": {
+          "displayName": "Command Code Provider",
+          "summary": "把 Command Code 注册成 Agnes 的模型供应商，附带模型目录、账号体检与配置说明。",
+          "description": "注册 commandcode 模型供应商路由：请求直连 Command Code Provider API 的 OpenAI 兼容 /provider/v1/chat/completions 通道，保留上游的 Authorization Bearer、CommandCode-Session-Id 与 x-cmd-zdr 头；模型目录来自内置快照并可用配置覆盖。附带 commandcode_models（只读目录）与 commandcode_account（只读 /v1/whoami 体检）两个工具，以及 commandcode-setup 技能。密钥缺失、网关不可达或上游拒绝时都以可读文本报告修复步骤，不抛出未捕获异常。",
+          "locales": {
+            "en": {
+              "displayName": "Command Code Provider",
+              "summary": "Register Command Code as an Agnes model provider with a model catalog, account probe and setup skill.",
+              "description": "Registers the commandcode model provider route against the Command Code Provider API's OpenAI-compatible /provider/v1/chat/completions channel, keeping the upstream Authorization bearer, CommandCode-Session-Id and x-cmd-zdr headers. The model catalog comes from a bundled snapshot and can be overridden by config. Ships the read-only commandcode_models catalog tool, the read-only commandcode_account /v1/whoami probe and the commandcode-setup skill. A missing key, unreachable gateway or upstream rejection is always reported as readable remediation text."
+            }
+          }
+        },
+        "configSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "accounts": {
+              "type": "array",
+              "description": "追加账号密钥槽（上游 accounts）。401/403/429 时被动轮换到下一个。",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "apiKeyEnv": {
+                    "type": "string"
+                  },
+                  "apiKey": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "apiBase": {
+              "type": "string",
+              "default": "https://api.commandcode.ai",
+              "description": "Command Code 网关地址；自建反代或企业网关填这里，不要带尾部斜杠。"
+            },
+            "apiKeyEnv": {
+              "type": "string",
+              "default": "COMMANDCODE_API_KEY",
+              "description": "保存 Command Code API 密钥的环境变量名（默认 COMMANDCODE_API_KEY）。"
+            },
+            "maxTokens": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "默认输出上限；省略时用模型快照里的值。"
+            },
+            "models": {
+              "type": "string",
+              "description": "覆盖模型目录：逗号分隔的模型 id（省略时用内置快照）。"
+            },
+            "requestTimeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "default": 300000,
+              "description": "等待响应头与流式空闲的上限（毫秒，默认 300000，与官方 CLI 一致）。"
+            },
+            "streamIdleTimeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "default": 300000,
+              "description": "流式空闲预算（毫秒）：响应头到达后长时间没有数据就中止本轮。"
+            },
+            "zdr": {
+              "type": "boolean",
+              "default": false,
+              "description": "true 时每个聊天请求带 x-cmd-zdr: 1（要求零数据保留）。"
+            }
+          }
+        },
+        "id": "ext:@mars-sea/agh-commandcode-provider/main"
+      }
+    ],
+    "provides": [
+      "model-adapter",
+      "tool",
+      "skills"
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:@mars-sea/agh-commandcode-provider/main",
+        "path": "./client/agnes.client.json"
+      }
+    ],
+    "hostProvidedExternals": {
+      "@agnes/plugin-runtime": "0.0.0"
+    }
+  },
+  "dependencies": {
+    "@agnes/plugin-runtime": "0.0.0"
+  }
+}
