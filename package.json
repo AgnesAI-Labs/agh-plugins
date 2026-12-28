@@ -1,0 +1,92 @@
+{
+  "name": "agh-plugin-wallpaper-engine-glass",
+  "version": "1.5.6",
+  "description": "Liquid glass skins for the AGH web UI: translucent surfaces, sheen highlights and a readability floor over the app, sidebar, conversation, composer and dialogs, plus a profile service that reports the glass preset catalog.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "extensions/",
+    "test/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "id": "ext:wallpaper-engine-glass/main",
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "runtime": "in-process",
+        "inject": [
+          "tools",
+          "services"
+        ],
+        "capabilities": {
+          "tools": {
+            "prefix": ""
+          },
+          "ui": true,
+          "services": [
+            {
+              "name": "wallpaperengineglass.catalog",
+              "kind": "query",
+              "scope": "profile",
+              "inputSchema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              },
+              "outputSchema": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "timeoutMs": 5000,
+              "maxResultBytes": 65536
+            }
+          ]
+        },
+        "metadata": {
+          "displayName": "Liquid glass",
+          "summary": "Translucent liquid-glass skins for the AGH web UI, with the readability floor kept.",
+          "description": "Liquid glass surfaces for the AGH web UI: per-region glaze, sheen highlights and a readability floor over the app, sidebar, conversation, composer, dialogs and workbench. Open the Liquid glass home entry to tune the glaze; disabling this row returns the host to its native theme.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "液态玻璃",
+              "summary": "AGH 网页界面的液态玻璃皮肤，保留正文可读性下限。",
+              "description": "AGH 网页界面的液态玻璃效果：应用区、侧栏、对话区、输入框、弹窗与工作台的釉层、镜面高光与可读性下限。在首页的「液态玻璃」入口里调节釉层；停用本行即回到宿主原生外观。"
+            }
+          }
+        }
+      }
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:wallpaper-engine-glass/main",
+        "path": "./extensions/main/agnes.client.json"
+      }
+    ],
+    "provides": [
+      "tool",
+      "service",
+      "ui"
+    ],
+    "metadata": {
+      "displayName": "Liquid glass",
+      "summary": "Translucent liquid-glass skins for the AGH web UI, with the readability floor kept.",
+      "description": "Liquid glass surfaces for the AGH web UI: per-region glaze, sheen highlights and a readability floor. Open the Liquid glass home entry to tune the glaze.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "液态玻璃",
+          "summary": "AGH 网页界面的液态玻璃皮肤，保留正文可读性下限。",
+          "description": "AGH 网页界面的液态玻璃效果：釉层、镜面高光与可读性下限。在首页的「液态玻璃」入口里调节釉层；停用本行即回到宿主原生外观。"
+        }
+      }
+    }
+  }
+}
