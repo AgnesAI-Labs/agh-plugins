@@ -1,0 +1,32 @@
+{
+  "client": {
+    "id": "desktop-onboarding",
+    "entry": "./index.js",
+    "lifetime": "profile",
+    "slots": [],
+    "services": [],
+    "projections": [],
+    "publicConfig": {
+      "productName": "AGH",
+      "title": "内测声明",
+      "titleEn": "Internal Testing Notice",
+      "pageTitle": "首启须知",
+      "pageTitleEn": "First-run notice",
+      "logo": true
+    },
+    "homeEntries": [
+      {
+        "id": "desktop-onboarding",
+        "placement": "secondary",
+        "navigation": {
+          "title": "首启须知",
+          "titles": {
+            "zh-CN": "首启须知"
+          },
+          "icon": "info",
+          "order": 80
+        }
+      }
+    ]
+  }
+}
