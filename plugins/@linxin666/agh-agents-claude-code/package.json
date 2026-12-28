@@ -1,0 +1,63 @@
+{
+  "name": "@linxin666/agh-agents-claude-code",
+  "version": "0.4.41",
+  "description": "Claude Code CLI adapter: previews the exact headless launch command and runs prompts through the CLI, reporting result text, session id and errors.",
+  "icon": "icon.svg",
+  "type": "module",
+  "exports": "./index.mjs",
+  "license": "Apache-2.0",
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=24.10"
+  },
+  "files": [
+    "index.mjs",
+    "src",
+    "skills",
+    "README.md",
+    "README.zh.md",
+    "icon.svg",
+    "LICENSE"
+  ],
+  "agnes": {
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:linxin666/agh-agents-claude-code/main",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Claude Code CLI bridge",
+          "summary": "Runs Claude Code headless print mode and reports its JSON result envelope.",
+          "description": "Shows the exact Claude Code launch command for a profile and runs prompts through the CLI, reporting result text, session id and error text.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "Claude Code 命令行桥接",
+              "summary": "以无头打印模式运行 Claude Code，并解析其 JSON 结果信封。",
+              "description": "按配置预览 Claude Code 的启动命令行，并通过命令行执行提示，返回结果文本、会话 ID 与错误信息。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Claude Code CLI bridge",
+      "summary": "Runs Claude Code headless print mode and reports its JSON result envelope.",
+      "description": "Shows the exact Claude Code launch command for a profile and runs prompts through the CLI, reporting result text, session id and error text.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "Claude Code 命令行桥接",
+          "summary": "以无头打印模式运行 Claude Code，并解析其 JSON 结果信封。",
+          "description": "按配置预览 Claude Code 的启动命令行，并通过命令行执行提示，返回结果文本、会话 ID 与错误信息。"
+        }
+      }
+    }
+  }
+}
