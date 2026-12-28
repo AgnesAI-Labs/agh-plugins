@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t">
-  <title id="t">dsh-market</title>
-  <!-- Shared brand mark with awesome-dsh-plugin: the block grid with one
-       cinnabar block being plugged in. -->
+  <title id="t">Plugin market</title>
+  <!-- Market grid: nine blocks in a 3×3 layout, one accent block being plugged in. -->
   <rect width="128" height="128" rx="28" fill="#f6f2ea"/>
   <g transform="translate(15.7 16.7) scale(0.3) translate(-112 -78)">
     <g fill="#2b2620">

@@ -1,0 +1,22 @@
+/* aghmarket — right-sidebar market panel. Scoped to .aghmarket; host UI untouched. */
+.aghmarket{display:flex;flex-direction:column;gap:8px;padding:10px;font:inherit;color:inherit;min-height:0;height:100%}
+.aghmarket-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.aghmarket-search{width:100%;padding:6px 8px;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:transparent;color:inherit;font:inherit}
+.aghmarket-chips{display:flex;flex-wrap:wrap;gap:6px}
+.aghmarket-chip{padding:2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.aghmarket-chip.is-on{background:color-mix(in srgb,currentColor 14%,transparent);border-color:color-mix(in srgb,currentColor 38%,transparent)}
+.aghmarket-note{margin:0;font-size:12px;opacity:.7}
+.aghmarket-note.is-error{opacity:1;color:#d9534f}
+.aghmarket-list{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.aghmarket-card{border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.aghmarket-row{display:flex;align-items:center;gap:6px}
+.aghmarket-row strong{font-size:13px;word-break:break-all}
+.aghmarket-version{font-size:11px;opacity:.6}
+.aghmarket-star{margin-left:auto;border:0;background:transparent;color:inherit;opacity:.35;cursor:pointer;font-size:14px}
+.aghmarket-star.is-on{opacity:1;color:#f0ad4e}
+.aghmarket-summary{margin:0;font-size:12px;line-height:1.45;opacity:.85}
+.aghmarket-meta{display:flex;gap:10px;font-size:11px;opacity:.6;flex-wrap:wrap}
+.aghmarket-target{font-size:11px;word-break:break-all;opacity:.8}
+.aghmarket-install{display:flex;flex-direction:column;gap:2px;font-size:11px;opacity:.75}
+.aghmarket-install code{word-break:break-all}
+.aghmarket-repo{font-size:11px;color:inherit;opacity:.7}
