@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-engramory",
+  "version": "2.2.2",
+  "canonicalId": "npm:dsh-engramory@2.2.2",
+  "originRepo": "tinqiao-oss/engramory",
+  "sourceDigest": "sha256:113c2b4d598e6dfc1a802805b17c7f7f9fe69775f5cfc3018300595e245a1076",
+  "candidateDigest": "sha256:170104a33cf1c714985aed84e8c2a848911ac8e47fc3dbf958d76733adb5e56a",
+  "updatedAt": "2026-12-27T09:08:49.041Z"
+}

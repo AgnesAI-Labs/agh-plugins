@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "terrain",
+  "version": "0.9.7",
+  "canonicalId": "npm:terrain@0.9.7",
+  "originRepo": "sopaco/terrain",
+  "sourceDigest": "sha256:a86956b29b026fe0fc310b14d8d79a102b7447b1c58f6b1edb01d9c346d29896",
+  "candidateDigest": "sha256:5298089a290692454415f310990f796658044abaf6dc86553d34fbae7e3214a9",
+  "updatedAt": "2026-12-25T15:57:52.863Z"
+}

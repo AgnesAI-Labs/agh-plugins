@@ -3,10 +3,27 @@
   "target": "AgnesAI-Labs/agh-plugins",
   "packages": [
     {
+      "repository": "100x-engineer-skill",
+      "name": "100x-engineer-skill",
+      "path": "plugins/100x-engineer-skill",
+      "head": "964bfe6f2a0e3c3cf1283320dfb303031a11a0d5",
+      "releases": [
+        {
+          "name": "100x-engineer-skill",
+          "version": "0.2.0",
+          "tag": "plugins/100x-engineer-skill/v0.2.0",
+          "commit": "964bfe6f2a0e3c3cf1283320dfb303031a11a0d5",
+          "tree": "c863001b12e7ecc9317a29937c2a31b44e589dda",
+          "source": "npm:100x-engineer-skill",
+          "origin": "DeadInternetStudios/100x-engineer-skill"
+        }
+      ]
+    },
+    {
       "repository": "aegis",
       "name": "aegis",
       "path": "plugins/aegis",
-      "head": "6999027d659cdc62697fe82bcc851184b698654c",
+      "head": "0c1996a243c9de70fd66ab7f99fd732016ebda81",
       "releases": [
         {
           "name": "aegis",
@@ -14,6 +31,15 @@
           "tag": "plugins/aegis/v2.17.0",
           "commit": "6999027d659cdc62697fe82bcc851184b698654c",
           "tree": "acac31b1a22ea3b492692fa96ba6abdeae50b704",
+          "source": "npm:aegis",
+          "origin": "GanyuanRan/Aegis"
+        },
+        {
+          "name": "aegis",
+          "version": "2.18.0",
+          "tag": "plugins/aegis/v2.18.0",
+          "commit": "0c1996a243c9de70fd66ab7f99fd732016ebda81",
+          "tree": "15156a9246cf95ad191a320fb62cf5df4d3723cd",
           "source": "npm:aegis",
           "origin": "GanyuanRan/Aegis"
         }
@@ -224,6 +250,40 @@
       ]
     },
     {
+      "repository": "agh-bili-humanism",
+      "name": "agh-bili-humanism",
+      "path": "plugins/agh-bili-humanism",
+      "head": "69f406354c8805b1a3b9a8a7a4833e4d2d1fa6e9",
+      "releases": [
+        {
+          "name": "agh-bili-humanism",
+          "version": "1.11.6",
+          "tag": "plugins/agh-bili-humanism/v1.11.6",
+          "commit": "69f406354c8805b1a3b9a8a7a4833e4d2d1fa6e9",
+          "tree": "5b7caf682bc0427731dc080b53ac1b7146b489e1",
+          "source": "npm:dsh-bili-humanism",
+          "origin": "InariNGT-Ofiicial/dsh-bili-humanism"
+        }
+      ]
+    },
+    {
+      "repository": "agh-bloom-theme",
+      "name": "agh-bloom-theme",
+      "path": "plugins/agh-bloom-theme",
+      "head": "f924f1e5c2a3e02a860cf6a7b3a7773c01e4ed55",
+      "releases": [
+        {
+          "name": "agh-bloom-theme",
+          "version": "0.35.0",
+          "tag": "plugins/agh-bloom-theme/v0.35.0",
+          "commit": "f924f1e5c2a3e02a860cf6a7b3a7773c01e4ed55",
+          "tree": "913f17010e178c9374e0190d4caa35eb56c0d830",
+          "source": "npm:dsh-bloom-theme",
+          "origin": "webkubor/dsh-bloom-theme"
+        }
+      ]
+    },
+    {
       "repository": "agh-bridge",
       "name": "@wenbin_wb/agh-bridge",
       "path": "plugins/@wenbin_wb/agh-bridge",
@@ -326,6 +386,23 @@
       ]
     },
     {
+      "repository": "agh-codex-suite-installer",
+      "name": "@michengai/agh-codex-suite-installer",
+      "path": "plugins/@michengai/agh-codex-suite-installer",
+      "head": "35f2cd94b542442ead99c9235013df4cb6fbbf38",
+      "releases": [
+        {
+          "name": "@michengai/agh-codex-suite-installer",
+          "version": "1.0.140",
+          "tag": "plugins/@michengai/agh-codex-suite-installer/v1.0.140",
+          "commit": "35f2cd94b542442ead99c9235013df4cb6fbbf38",
+          "tree": "556108c2871e1697e49fad191f1824381e638b10",
+          "source": "npm:@michengai/dsh-codex-suite-installer",
+          "origin": "MichengAI/dsh-codex-ui"
+        }
+      ]
+    },
+    {
       "repository": "agh-coding-tools-mcp",
       "name": "agh-coding-tools-mcp",
       "path": "plugins/agh-coding-tools-mcp",
@@ -356,6 +433,40 @@
           "tree": "eede6383c792a79257436cec38d54a04c1e6bf6f",
           "source": "npm:dsh-computer-use-win",
           "origin": "Yu-tao-Li/dsh-computer-use-win"
+        }
+      ]
+    },
+    {
+      "repository": "agh-config-manager",
+      "name": "agh-config-manager",
+      "path": "plugins/agh-config-manager",
+      "head": "102450fce160c898ca342b064aa051951fb0dc9f",
+      "releases": [
+        {
+          "name": "agh-config-manager",
+          "version": "0.18.0",
+          "tag": "plugins/agh-config-manager/v0.18.0",
+          "commit": "102450fce160c898ca342b064aa051951fb0dc9f",
+          "tree": "a00313cbcb071cdfb698bec871b97c49ec156079",
+          "source": "npm:dsh-config-manager",
+          "origin": "xiajiajun516/dsh-config-manager"
+        }
+      ]
+    },
+    {
+      "repository": "agh-connect-trae",
+      "name": "agh-connect-trae",
+      "path": "plugins/agh-connect-trae",
+      "head": "1836caaa6baf222669facdf5d2d7c4b432eff5b7",
+      "releases": [
+        {
+          "name": "agh-connect-trae",
+          "version": "4.20.0",
+          "tag": "plugins/agh-connect-trae/v4.20.0",
+          "commit": "1836caaa6baf222669facdf5d2d7c4b432eff5b7",
+          "tree": "cdf0565e316ffa2fe4e5ff09bef044ce9905ecf6",
+          "source": "npm:dsh-connect-trae",
+          "origin": "dingminhua/dsh-connect-trae"
         }
       ]
     },
@@ -428,6 +539,23 @@
       ]
     },
     {
+      "repository": "agh-engramory",
+      "name": "agh-engramory",
+      "path": "plugins/agh-engramory",
+      "head": "14c826351c88720856336a7433805457d9b9cd6c",
+      "releases": [
+        {
+          "name": "agh-engramory",
+          "version": "2.2.2",
+          "tag": "plugins/agh-engramory/v2.2.2",
+          "commit": "14c826351c88720856336a7433805457d9b9cd6c",
+          "tree": "9bf9c7a4371077c75d2beff768065c6b535954c6",
+          "source": "npm:dsh-engramory",
+          "origin": "tinqiao-oss/engramory"
+        }
+      ]
+    },
+    {
       "repository": "agh-find-plugin",
       "name": "agh-find-plugin",
       "path": "plugins/agh-find-plugin",
@@ -462,6 +590,23 @@
       ]
     },
     {
+      "repository": "agh-game-material-master",
+      "name": "agh-game-material-master",
+      "path": "plugins/agh-game-material-master",
+      "head": "9f45976e7b42f57db270ffc48df598dce4351444",
+      "releases": [
+        {
+          "name": "agh-game-material-master",
+          "version": "0.13.1",
+          "tag": "plugins/agh-game-material-master/v0.13.1",
+          "commit": "9f45976e7b42f57db270ffc48df598dce4351444",
+          "tree": "404fbd174464c6f91289d8fe35f3b7034af83072",
+          "source": "npm:dsh-game-material-master",
+          "origin": "universe-st/dsh-game-material-master"
+        }
+      ]
+    },
+    {
       "repository": "agh-harness-remote-p2p",
       "name": "agh-harness-remote-p2p",
       "path": "plugins/agh-harness-remote-p2p",
@@ -475,6 +620,23 @@
           "tree": "d83f2060aefaa18c693af5d0371c2df689b865f0",
           "source": "npm:ds-harness-remote-p2p",
           "origin": "liguobao/ds-harness-remote"
+        }
+      ]
+    },
+    {
+      "repository": "agh-industry-research",
+      "name": "agh-industry-research",
+      "path": "plugins/agh-industry-research",
+      "head": "5f71bfa944acda6b7db2f5dc6b3726e974237ed3",
+      "releases": [
+        {
+          "name": "agh-industry-research",
+          "version": "0.3.44",
+          "tag": "plugins/agh-industry-research/v0.3.44",
+          "commit": "5f71bfa944acda6b7db2f5dc6b3726e974237ed3",
+          "tree": "e1e741fdd57b9578353fecfd4d3c972b3c3f4762",
+          "source": "npm:dsh-industry-research",
+          "origin": "PerryLink/dsh-industry-research"
         }
       ]
     },
@@ -649,6 +811,23 @@
       ]
     },
     {
+      "repository": "agh-notify-me",
+      "name": "agh-notify-me",
+      "path": "plugins/agh-notify-me",
+      "head": "2d12e20b908f8dcfb0c6919c84817a496e7963fa",
+      "releases": [
+        {
+          "name": "agh-notify-me",
+          "version": "1.28.17",
+          "tag": "plugins/agh-notify-me/v1.28.17",
+          "commit": "2d12e20b908f8dcfb0c6919c84817a496e7963fa",
+          "tree": "d720938305ad5c4d1796e94a28048ca91d848359",
+          "source": "npm:dsh-notify-me",
+          "origin": "chromoany/dsh-notify-me"
+        }
+      ]
+    },
+    {
       "repository": "agh-oil-creator",
       "name": "agh-oil-creator",
       "path": "plugins/agh-oil-creator",
@@ -696,6 +875,23 @@
           "tree": "085915338cc69936b87fb9eac13e0da52952518c",
           "source": "npm:@deepseek-ai/dsh-pentest",
           "origin": "howmp/dsh-pentest"
+        }
+      ]
+    },
+    {
+      "repository": "agh-pilot",
+      "name": "@momasiku/agh-pilot",
+      "path": "plugins/@momasiku/agh-pilot",
+      "head": "2b7f919345b131766d8db132673bef9670be6d38",
+      "releases": [
+        {
+          "name": "@momasiku/agh-pilot",
+          "version": "0.7.9",
+          "tag": "plugins/@momasiku/agh-pilot/v0.7.9",
+          "commit": "2b7f919345b131766d8db132673bef9670be6d38",
+          "tree": "8a8b0017c6fd957c4d88e5c2d48aef63de40fab9",
+          "source": "npm:@momasiku/dsh-pilot",
+          "origin": "momasiku/dsh-pilot"
         }
       ]
     },
@@ -819,6 +1015,23 @@
       ]
     },
     {
+      "repository": "agh-reasoning-effort",
+      "name": "@ayanehana/agh-reasoning-effort",
+      "path": "plugins/@ayanehana/agh-reasoning-effort",
+      "head": "30327abf129be625f00156a8eea233820ce3e189",
+      "releases": [
+        {
+          "name": "@ayanehana/agh-reasoning-effort",
+          "version": "1.0.2",
+          "tag": "plugins/@ayanehana/agh-reasoning-effort/v1.0.2",
+          "commit": "30327abf129be625f00156a8eea233820ce3e189",
+          "tree": "f97f04d42f605a3bc423040b6b1636420d18ab09",
+          "source": "npm:@ayanehana/dsh-reasoning-effort",
+          "origin": "HanaAyane/dsh-reasoning-effort"
+        }
+      ]
+    },
+    {
       "repository": "agh-remote-engine",
       "name": "agh-remote-engine",
       "path": "plugins/agh-remote-engine",
@@ -832,6 +1045,23 @@
           "tree": "db631df9b1ea412ca58442bdaa20a2a3852c2e77",
           "source": "npm:dsh-remote-engine",
           "origin": "WNLUO/dsh-mobile-plugin"
+        }
+      ]
+    },
+    {
+      "repository": "agh-research-report",
+      "name": "agh-research-report",
+      "path": "plugins/agh-research-report",
+      "head": "c1a5aa561c11ef5ce987b9a297f8b64e8fca5cd0",
+      "releases": [
+        {
+          "name": "agh-research-report",
+          "version": "0.5.8",
+          "tag": "plugins/agh-research-report/v0.5.8",
+          "commit": "c1a5aa561c11ef5ce987b9a297f8b64e8fca5cd0",
+          "tree": "b243c34d789ebe902d22b8aff9ed06dd539e9645",
+          "source": "npm:dsh-research-report",
+          "origin": "PerryLink/dsh-research-report"
         }
       ]
     },
@@ -938,6 +1168,23 @@
       ]
     },
     {
+      "repository": "agh-super-kanban",
+      "name": "agh-super-kanban",
+      "path": "plugins/agh-super-kanban",
+      "head": "8e36213b2d62f5ff48e180e079e935321c2ab039",
+      "releases": [
+        {
+          "name": "agh-super-kanban",
+          "version": "0.13.1",
+          "tag": "plugins/agh-super-kanban/v0.13.1",
+          "commit": "8e36213b2d62f5ff48e180e079e935321c2ab039",
+          "tree": "679e89c0c73593fe1f0223eb2bf2f40ca71e6531",
+          "source": "npm:dsh-super-kanban",
+          "origin": "topmindspace/dsh-super-kanban"
+        }
+      ]
+    },
+    {
       "repository": "agh-synapse",
       "name": "agh-synapse",
       "path": "plugins/agh-synapse",
@@ -989,6 +1236,40 @@
       ]
     },
     {
+      "repository": "agh-uumit-remote",
+      "name": "agh-uumit-remote",
+      "path": "plugins/agh-uumit-remote",
+      "head": "ba2e7b42d3513e82f41926a7bd73245ce55e20c5",
+      "releases": [
+        {
+          "name": "agh-uumit-remote",
+          "version": "0.2.2",
+          "tag": "plugins/agh-uumit-remote/v0.2.2",
+          "commit": "ba2e7b42d3513e82f41926a7bd73245ce55e20c5",
+          "tree": "23b1d64718baea804fbce2d8ee3cfae0db6cc1f9",
+          "source": "npm:dsh-uumit-remote",
+          "origin": "uumit-ai/dsh-uumit-remote"
+        }
+      ]
+    },
+    {
+      "repository": "agh-vision-router",
+      "name": "agh-vision-router",
+      "path": "plugins/agh-vision-router",
+      "head": "0f9dc83b50d81c8f387fd1e60a2800e2df822b02",
+      "releases": [
+        {
+          "name": "agh-vision-router",
+          "version": "3.8.0",
+          "tag": "plugins/agh-vision-router/v3.8.0",
+          "commit": "0f9dc83b50d81c8f387fd1e60a2800e2df822b02",
+          "tree": "d91df104d3910defdceac0baa89db9149c25e49f",
+          "source": "npm:dsh-vision-router",
+          "origin": "ysr666/dsh-vision-router"
+        }
+      ]
+    },
+    {
       "repository": "agh-vision-toolkit",
       "name": "@anionex/agh-vision-toolkit",
       "path": "plugins/@anionex/agh-vision-toolkit",
@@ -1019,6 +1300,23 @@
           "tree": "04285e56d5bf5259031e3e718058aebb5790ac6d",
           "source": "npm:dsh-whale-widget",
           "origin": "MeteorNOX/DeepSeek-Balance-Whale-Widget"
+        }
+      ]
+    },
+    {
+      "repository": "agh-workflow-lite",
+      "name": "@xiaoso/agh-workflow-lite",
+      "path": "plugins/@xiaoso/agh-workflow-lite",
+      "head": "9372b7040594a2fdfc4ead38c102acfbc1ec6bbe",
+      "releases": [
+        {
+          "name": "@xiaoso/agh-workflow-lite",
+          "version": "0.16.2",
+          "tag": "plugins/@xiaoso/agh-workflow-lite/v0.16.2",
+          "commit": "9372b7040594a2fdfc4ead38c102acfbc1ec6bbe",
+          "tree": "9916bb59594a3fe094e0e347e276036bb1beba7b",
+          "source": "npm:@xiaoso/dsh-workflow-lite",
+          "origin": "xiaoso456/dsh-workflow-lite"
         }
       ]
     },
@@ -1060,7 +1358,7 @@
       "repository": "agh-xdpool",
       "name": "agh-xdpool",
       "path": "plugins/agh-xdpool",
-      "head": "403e3f71248c3fb445916c4904397e6639bf5482",
+      "head": "8d11af64c58d22a9539ced02cb15ba16230f96f6",
       "releases": [
         {
           "name": "agh-xdpool",
@@ -1070,6 +1368,32 @@
           "tree": "e2bc34c354654f6b2eb53e62c3491ff380f71f58",
           "source": "npm:dsh-xdpool",
           "origin": "XDTrees/dsh-xdpool"
+        },
+        {
+          "name": "agh-xdpool",
+          "version": "3.6.0",
+          "tag": "plugins/agh-xdpool/v3.6.0",
+          "commit": "8d11af64c58d22a9539ced02cb15ba16230f96f6",
+          "tree": "06893798abcc36ad86812c84aee62131ed25250f",
+          "source": "npm:dsh-xdpool",
+          "origin": "XDTrees/dsh-xdpool"
+        }
+      ]
+    },
+    {
+      "repository": "aghfind-mcp",
+      "name": "aghfind-mcp",
+      "path": "plugins/aghfind-mcp",
+      "head": "df3fdc37f9af00560d1594c643ad5c31ef8f835d",
+      "releases": [
+        {
+          "name": "aghfind-mcp",
+          "version": "0.1.0",
+          "tag": "plugins/aghfind-mcp/v0.1.0",
+          "commit": "df3fdc37f9af00560d1594c643ad5c31ef8f835d",
+          "tree": "083926e18a0211a33ca9adcfe9e2d06d8e888606",
+          "source": "npm:dshfind-mcp",
+          "origin": "hikariming/dshfind"
         }
       ]
     },
@@ -1397,6 +1721,23 @@
       ]
     },
     {
+      "repository": "mem",
+      "name": "@mengbot/mem",
+      "path": "plugins/@mengbot/mem",
+      "head": "bf5b9b82658b5a90c268a28c708e2724c85cce64",
+      "releases": [
+        {
+          "name": "@mengbot/mem",
+          "version": "0.61.27",
+          "tag": "plugins/@mengbot/mem/v0.61.27",
+          "commit": "bf5b9b82658b5a90c268a28c708e2724c85cce64",
+          "tree": "ee2285019a73082fb87047d745fce0203c31591e",
+          "source": "npm:@mengbot/mem",
+          "origin": "EternalNight996/memory-eternal"
+        }
+      ]
+    },
+    {
       "repository": "minke-harness-overlay",
       "name": "@lencx/minke-harness-overlay",
       "path": "plugins/@lencx/minke-harness-overlay",
@@ -1410,6 +1751,23 @@
           "tree": "de18b54ad551f0d558f572da114caeb20bef456b",
           "source": "npm:@lencx/minke-harness-overlay",
           "origin": "lencx/Minke"
+        }
+      ]
+    },
+    {
+      "repository": "modsearch",
+      "name": "@liustack/modsearch",
+      "path": "plugins/@liustack/modsearch",
+      "head": "2db1ec243ebe952b17b84173a25a3048765c2dd7",
+      "releases": [
+        {
+          "name": "@liustack/modsearch",
+          "version": "5.10.18",
+          "tag": "plugins/@liustack/modsearch/v5.10.18",
+          "commit": "2db1ec243ebe952b17b84173a25a3048765c2dd7",
+          "tree": "f412630abe194d598772233724766a912a4d205c",
+          "source": "npm:@liustack/modsearch",
+          "origin": "liustack/modsearch"
         }
       ]
     },
@@ -1606,6 +1964,23 @@
           "tree": "16ded0338708687ce7c3b9bffb3d224b68663ce0",
           "source": "npm:@yunmiao/studymate",
           "origin": "Miaotofu01/Study-Mate"
+        }
+      ]
+    },
+    {
+      "repository": "terrain",
+      "name": "terrain",
+      "path": "plugins/terrain",
+      "head": "749bd74b5ff662185247c3032c64dd7e605a322e",
+      "releases": [
+        {
+          "name": "terrain",
+          "version": "0.9.7",
+          "tag": "plugins/terrain/v0.9.7",
+          "commit": "749bd74b5ff662185247c3032c64dd7e605a322e",
+          "tree": "9e25e5e5e69554905956931fe6667f2ca85124b0",
+          "source": "npm:terrain",
+          "origin": "sopaco/terrain"
         }
       ]
     },

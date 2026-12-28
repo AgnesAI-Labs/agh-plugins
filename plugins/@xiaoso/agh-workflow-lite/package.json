@@ -1,0 +1,47 @@
+{
+  "name": "@xiaoso/agh-workflow-lite",
+  "version": "0.16.2",
+  "description": "轻量 agent 工作流：一张图 = 一个 JSON（React Flow 原生 nodes/edges/viewport），节点提示词内联；图被编译成一份派发计划交给模型自己执行，插件不做调度。本包实现文件仓储、图编辑与计划编译，并附带 workflow-authoring 与 workflow-run-state 两个技能。",
+  "type": "module",
+  "license": "MIT",
+  "author": "xiaoso",
+  "keywords": [
+    "agnes-plugin",
+    "workflow",
+    "react-flow",
+    "soft-orchestration",
+    "dispatch-plan"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "agnes": {
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ]
+      }
+    ],
+    "metadata": {
+      "displayName": "Workflow Lite",
+      "summary": "把一张工作流图编译成模型自己执行的派发计划。",
+      "description": "图文件仓储（原子写、字段级合并）、19 个动作里可移植的子集（读、查、编译、增删改节点与连线、实例与运行状态、版本），以及编排与运行状态两个技能。"
+    }
+  }
+}

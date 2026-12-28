@@ -1,0 +1,118 @@
+{
+  "name": "@ayanehana/agh-reasoning-effort",
+  "version": "1.0.2",
+  "description": "Reasoning-effort guidance and model-family runner slider for AGH: known wire maps, paste-ready reasoningEfforts YAML, and 16-frame runner animation.",
+  "icon": "client/assets/icon.png",
+  "type": "module",
+  "exports": "./index.mjs",
+  "license": "MIT",
+  "author": "HanaAyane",
+  "keywords": [
+    "agnes-plugin",
+    "reasoning-effort",
+    "thinking-level",
+    "model-selector",
+    "slider",
+    "ui"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=24.10"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "knowledge.mjs",
+    "SKILL.md",
+    "client",
+    "README.md",
+    "LICENSE"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "id": "ext:agh-reasoning-effort/main",
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "runtime": "in-process",
+        "inject": [
+          "tools",
+          "services",
+          "skills"
+        ],
+        "capabilities": {
+          "ui": true,
+          "resources": [
+            "skill"
+          ],
+          "services": [
+            {
+              "name": "reasoning.effort.guide",
+              "kind": "query",
+              "scope": "profile",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "declaredLevels": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 32
+                    },
+                    "maxItems": 32
+                  },
+                  "baseURL": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "modelIndent": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 24
+                  },
+                  "userDeclared": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "provider",
+                  "model"
+                ],
+                "additionalProperties": false
+              },
+              "outputSchema": {
+                "type": "object"
+              },
+              "timeoutMs": 10000,
+              "maxResultBytes": 65536
+            }
+          ]
+        }
+      }
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-reasoning-effort/main",
+        "path": "./client/agnes.client.json"
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "service",
+      "ui"
+    ]
+  }
+}

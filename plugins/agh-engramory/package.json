@@ -1,0 +1,151 @@
+{
+  "name": "agh-engramory",
+  "version": "2.2.2",
+  "description": "AGH 长期记忆插件：把记忆存成普通 markdown 文件，自动注入受上限约束的记忆索引，并在写工具调用前（tool_call 钩子）确定性地拦住超限增长；支持 companion（大肥鱼模式）与压缩前提醒。",
+  "type": "module",
+  "exports": "./index.mjs",
+  "main": "./index.mjs",
+  "keywords": [
+    "agnes-plugin",
+    "agh",
+    "memory",
+    "agent-memory",
+    "long-term-memory",
+    "engramory",
+    "markdown"
+  ],
+  "author": "tinqiao-oss",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tinqiao-oss/engramory.git"
+  },
+  "files": [
+    "index.mjs",
+    "lib",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=18"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "engramory",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills",
+          "hooks",
+          "slots"
+        ],
+        "configSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "indexName": {
+              "type": "string",
+              "maxLength": 128,
+              "description": "索引文件名，默认 MEMORY.md。"
+            },
+            "indexPath": {
+              "type": "string",
+              "maxLength": 1024,
+              "description": "把守卫钉在一个索引文件上（绝对路径或相对工作区）；留空则按文件名匹配。"
+            },
+            "storeRoot": {
+              "type": "string",
+              "maxLength": 1024,
+              "description": "记忆库目录，默认工作区下的 .engramory-memory。"
+            },
+            "maxLines": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "description": "索引行数上限，默认 200。"
+            },
+            "maxBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000000,
+              "description": "索引字节上限，默认 25600。"
+            },
+            "companion": {
+              "type": "boolean",
+              "description": "大肥鱼模式：允许 moment / upcoming / self 三类记忆，并按角色口吻回忆。"
+            },
+            "audience": {
+              "type": "string",
+              "enum": [
+                "private",
+                "social"
+              ],
+              "description": "private 只对用户本人；social 时不注入索引、技能与陪伴规则。"
+            },
+            "injectIndex": {
+              "type": "boolean",
+              "description": "是否把未超限的索引作为不可信上下文带给模型，默认开启。"
+            },
+            "compactionReminder": {
+              "type": "boolean",
+              "description": "是否在上下文里带上压缩前落盘提醒，默认开启。"
+            }
+          }
+        },
+        "capabilities": {
+          "tools": {
+            "prefix": "engramory_",
+            "names": [
+              "status",
+              "check",
+              "search",
+              "add",
+              "init"
+            ]
+          },
+          "hooks": [
+            "tool_call",
+            "context"
+          ],
+          "resources": [
+            "skill"
+          ],
+          "slots": [
+            "status.line"
+          ]
+        },
+        "metadata": {
+          "displayName": "长期记忆（Engramory）",
+          "summary": "把长期记忆存成 markdown 文件，自动注入受上限约束的索引，并在写入前拦住超限增长。",
+          "description": "Engramory 是一套文件式长期记忆纪律：每条记忆是一个小的 markdown 文件，一个始终加载的索引（默认 MEMORY.md）列出它们，索引有行数与字节上限。本插件把该纪律搬到 AGH：engramory_status / engramory_check 报告存储位置与索引用量，engramory_search 在存储内检索，engramory_add 新建记忆并维护索引指针，engramory_init 初始化存储骨架；tool_call 钩子在 write / edit 真正写入索引前确定性地拒绝“写入后超过上限且相对当前文件变大”的改动，context 钩子把未超限的索引作为不可信上下文带给模型，并带上 companion（大肥鱼模式）规则与压缩前落盘提醒。slots 表面把上游记忆页的用量读数做成宿主渲染的状态行（行数/字节对上上限，OK/WARN/OVER），设置页由宿主按 configSchema 渲染；storeRoot、索引名、两项上限、companion 与 audience 均可配置，audience 为 social 时工具、技能、索引与状态行全部不注册。",
+          "locales": {
+            "en": {
+              "displayName": "Long-term memory (Engramory)",
+              "summary": "File-based long-term memory with an auto-injected, size-capped index and a deterministic over-cap write guard.",
+              "description": "Engramory is a file-based memory discipline: one small markdown file per memory, one always-loaded index (MEMORY.md by default) that lists them, and a line and byte cap on that index. This package brings it to AGH: status and check report the store and index usage, search queries the store, add creates a memory and maintains its index pointer, init scaffolds the store; a tool_call hook deterministically refuses a write or edit that would end over the cap and grew past the current file, and a context hook injects the within-cap index as untrusted context together with companion-mode (大肥鱼) rules and a pre-compaction reminder. A host-rendered status line carries the upstream memory page usage reading (lines and bytes against the caps, OK/WARN/OVER) and the settings page is the host-rendered configSchema form; store root, index name, both caps, companion and audience are configurable, and audience social leaves no tool, skill, index or status line registered."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "长期记忆（Engramory）",
+      "summary": "把长期记忆存成 markdown 文件，自动注入受上限约束的索引，并在写入前拦住超限增长。",
+      "description": "Engramory 是一套文件式长期记忆纪律：每条记忆是一个小的 markdown 文件，一个始终加载的索引（默认 MEMORY.md）列出它们，索引有行数与字节上限。本插件把该纪律搬到 AGH：engramory_status / engramory_check 报告存储位置与索引用量，engramory_search 在存储内检索，engramory_add 新建记忆并维护索引指针，engramory_init 初始化存储骨架；tool_call 钩子在 write / edit 真正写入索引前确定性地拒绝“写入后超过上限且相对当前文件变大”的改动，context 钩子把未超限的索引作为不可信上下文带给模型，并带上 companion（大肥鱼模式）规则与压缩前落盘提醒。slots 表面把上游记忆页的用量读数做成宿主渲染的状态行（行数/字节对上上限，OK/WARN/OVER），设置页由宿主按 configSchema 渲染；storeRoot、索引名、两项上限、companion 与 audience 均可配置，audience 为 social 时工具、技能、索引与状态行全部不注册。",
+      "locales": {
+        "en": {
+          "displayName": "Long-term memory (Engramory)",
+          "summary": "File-based long-term memory with an auto-injected, size-capped index and a deterministic over-cap write guard.",
+          "description": "File-based long-term memory with an auto-injected, size-capped index, a deterministic over-cap write guard, and a host-rendered usage status line."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@momasiku/agh-pilot",
+  "version": "0.7.9",
+  "canonicalId": "npm:@momasiku/dsh-pilot@0.7.9",
+  "originRepo": "momasiku/dsh-pilot",
+  "sourceDigest": "sha256:3618e761141d778f00a4c0bdc9ccfcc9c118da555403f2b30e2e23f795a2a4f9",
+  "candidateDigest": "sha256:5d76bd0dd230b325a69bda70094fd1a05dd5fc7596eed3603d69626a039f95b3",
+  "updatedAt": "2026-12-27T09:45:03.291Z"
+}

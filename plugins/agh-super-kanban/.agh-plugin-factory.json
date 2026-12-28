@@ -1,0 +1,10 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-super-kanban",
+  "version": "0.13.1",
+  "canonicalId": "npm:dsh-super-kanban@0.13.1",
+  "originRepo": "topmindspace/dsh-super-kanban",
+  "sourceDigest": "sha256:81f3ac79ba86f0719559c1fe0aa05d387cf43f64317a65c73f2e614d46771c3d",
+  "candidateDigest": "sha256:20fb0ab9d0c18ad15db620fd0547e45305c7e1a67c7adeaeb4a8045fc709d26b",
+  "updatedAt": "2026-12-27T13:37:41.148Z"
+}

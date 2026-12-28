@@ -1,0 +1,84 @@
+{
+  "name": "agh-super-kanban",
+  "version": "0.13.1",
+  "description": "AI 任务看板：把会话里的交付整理成待办、进行中、受阻、已完成四列卡片，跟踪目标、子任务、证据、验收与交付系列。",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "client/",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agnes-plugin",
+    "kanban",
+    "task-tracking",
+    "project-management",
+    "ai-agent",
+    "session",
+    "productivity"
+  ],
+  "author": "topmindspace",
+  "license": "MIT",
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "id": "ext:agh-super-kanban/main",
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "runtime": "in-process",
+        "inject": [
+          "tools",
+          "skills",
+          "projections",
+          "eventLog"
+        ],
+        "capabilities": {
+          "ui": true
+        },
+        "metadata": {
+          "displayName": "任务看板",
+          "summary": "四列看板卡片，记录目标、子任务、证据、验收结论与交付系列。",
+          "description": "把会话交付整理成四列看板：建卡、推进、登记遗留问题与下一步、导入子任务、挂证据、验收并保留交付系列。看板状态以 JSON 落盘并原子写入，同时通过 projections 记录看板活动，浏览器侧提供看板面板。",
+          "locales": {
+            "en": {
+              "displayName": "Task board",
+              "summary": "Four-column kanban cards with goals, subtasks, evidence, acceptance verdicts and delivery series.",
+              "description": "Turns session work into a four-column board: create cards, advance status, record issues and next steps, import subtasks, attach evidence, accept with a verdict and keep delivery series. Board state is persisted atomically as JSON, board activity is exposed through a projection, and a browser panel renders the board."
+            }
+          }
+        }
+      }
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-super-kanban/main",
+        "path": "./client/agnes.client.json"
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "ui"
+    ],
+    "metadata": {
+      "displayName": "任务看板",
+      "summary": "四列看板卡片，记录目标、子任务、证据、验收结论与交付系列。",
+      "description": "把会话交付整理成四列看板：建卡、推进、登记遗留问题与下一步、导入子任务、挂证据、验收并保留交付系列。看板状态以 JSON 落盘并原子写入，同时通过 projections 记录看板活动，浏览器侧提供看板面板。",
+      "locales": {
+        "en": {
+          "displayName": "Task board",
+          "summary": "Four-column kanban cards with goals, subtasks, evidence, acceptance verdicts and delivery series.",
+          "description": "Turns session work into a four-column board: create cards, advance status, record issues and next steps, import subtasks, attach evidence, accept with a verdict and keep delivery series. Board state is persisted atomically as JSON, board activity is exposed through a projection, and a browser panel renders the board."
+        }
+      }
+    }
+  }
+}

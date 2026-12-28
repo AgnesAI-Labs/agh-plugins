@@ -1,0 +1,31 @@
+{
+  "client": {
+    "id": "reasoning-effort",
+    "entry": "./index.js",
+    "styles": [
+      "./index.css"
+    ],
+    "slots": [],
+    "services": [
+      "reasoning.effort.guide"
+    ],
+    "publicConfig": {
+      "label": "Reasoning effort"
+    },
+    "lifetime": "profile",
+    "homeEntries": [
+      {
+        "id": "reasoning-effort",
+        "placement": "secondary",
+        "navigation": {
+          "title": "Reasoning effort",
+          "titles": {
+            "zh-CN": "推理强度"
+          },
+          "icon": "plugin",
+          "order": 50
+        }
+      }
+    ]
+  }
+}

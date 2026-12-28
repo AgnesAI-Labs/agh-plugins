@@ -1,0 +1,111 @@
+{
+  "name": "@momasiku/agh-pilot",
+  "version": "0.7.9",
+  "description": "Windows 桌面自动化：把真实屏幕抓成 PNG 供模型查看，并用真实鼠标与键盘操作它。",
+  "license": "MIT",
+  "author": "momasiku",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib/scripts",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "desktop-automation",
+    "computer-use",
+    "screenshot",
+    "windows"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "agnes": {
+    "provides": [
+      "tool"
+    ],
+    "plugins": [
+      {
+        "export": "pilot",
+        "id": "ext:momasiku.agh-pilot/main",
+        "runtime": "in-process",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools"
+        ],
+        "configSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "桌面捕获与动作的默认设置；留空的键使用默认值。",
+          "properties": {
+            "captureRetention": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 30
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000,
+              "default": 20000
+            },
+            "settleMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60000,
+              "default": 750
+            },
+            "stepSettleMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000,
+              "default": 120
+            },
+            "maxSequenceSteps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 24
+            },
+            "useWorker": {
+              "type": "boolean",
+              "default": true
+            },
+            "rulers": {
+              "type": "boolean",
+              "default": true
+            },
+            "alwaysSaveFile": {
+              "type": "boolean",
+              "default": true
+            },
+            "takeover": {
+              "type": "boolean",
+              "default": true
+            },
+            "takeoverLingerMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 120000,
+              "default": 8000
+            }
+          }
+        },
+        "metadata": {
+          "displayName": "Desktop pilot",
+          "summary": "Windows 桌面截图与鼠标键盘操作。",
+          "description": "为模型提供真实屏幕截图（PNG 路径与像素几何）与桌面控制工具，需要 Windows 桌面。",
+          "locales": {
+            "zh-CN": {
+              "displayName": "桌面操控",
+              "summary": "Windows 桌面截图与鼠标键盘操作。",
+              "description": "为模型提供真实屏幕图像与桌面控制工具，仅支持 Windows。"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
