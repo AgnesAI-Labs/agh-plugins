@@ -1,0 +1,10 @@
+{
+  "client": {
+    "entry": "./index.js",
+    "styles": ["./index.css"],
+    "slots": ["sidebar.panellist", "conversation.session.header.utilities"],
+    "publicConfig": { "displayName": "渗透测试工作台" },
+    "services": [],
+    "projections": []
+  }
+}

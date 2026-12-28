@@ -1,0 +1,78 @@
+{
+  "name": "agh-pentester",
+  "version": "10.12.0",
+  "description": "授权渗透测试工作台：按会话记录资产、发现、凭据、攻击目标与事实，并在复核通过后生成报告；附带资产侦察与交战准则技能。",
+  "keywords": [
+    "agnes-plugin",
+    "security",
+    "pentest",
+    "recon",
+    "findings",
+    "report"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "skills",
+    "client",
+    "mcps",
+    "mcp.example.json",
+    "MCP-SETUP.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "授权渗透测试工作台",
+          "summary": "42 个工具、5 个技能、插槽工作台面板与预设可见性门禁。",
+          "description": "授权渗透测试工作台：42 个工具 + 5 个技能 + 随包插槽面板 + HackerOne MCP 模板。覆盖黑板 CAS、批量事实、资产与主体、发现的复核/修复、凭据、攻击图、端点门禁、OOB、HTTP 证据、报告、全局资产/变量/知识库、拦截规则与五个预设的可见性配置（激活后按会话拒绝未开放工具）。",
+          "locales": {
+            "en": {
+              "displayName": "Authorized pentest workbench",
+              "summary": "42 tools: blackboard, assets, finding review, credentials, attack graph, endpoint gate, knowledge, rules and reports.",
+              "description": "Authorized pentest workbench (42 tools + 5 skills): blackboard collaboration (goals / intent CAS / batched facts), asset and identity intelligence, finding review and fix workflow, credentials, attack graph, endpoint classification gate, OOB canaries, HTTP evidence, reports, plus a global asset library, global variables, knowledge base, interception-rule gateway and cross-task report index. State is persisted per session in a private home-directory store (0700/0600). The upstream web client is replaced by this package's own slot panel (sidebar panel and session header entry, six tabs, pentester.workbench projection and status.line summary); the host-only preset registry, in-process MCP manager and patch-file rewriting are not provided."
+            }
+          }
+        },
+        "id": "ext:agh-pentester/main"
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "ui"
+    ],
+    "metadata": {
+      "displayName": "授权渗透测试工作台",
+      "summary": "42 个工具、5 个技能、插槽工作台面板与预设可见性门禁。",
+      "description": "授权渗透测试工作台：42 个工具 + 5 个技能 + 随包插槽面板 + HackerOne MCP 模板。覆盖黑板 CAS、批量事实、资产与主体、发现的复核/修复、凭据、攻击图、端点门禁、OOB、HTTP 证据、报告、全局资产/变量/知识库、拦截规则与五个预设的可见性配置（激活后按会话拒绝未开放工具）。",
+      "locales": {
+        "en": {
+          "displayName": "Authorized pentest workbench",
+          "summary": "42 tools: blackboard, assets, finding review, credentials, attack graph, endpoint gate, knowledge, rules and reports.",
+          "description": "Authorized pentest workbench (42 tools + 5 skills): blackboard collaboration (goals / intent CAS / batched facts), asset and identity intelligence, finding review and fix workflow, credentials, attack graph, endpoint classification gate, OOB canaries, HTTP evidence, reports, plus a global asset library, global variables, knowledge base, interception-rule gateway and cross-task report index. State is persisted per session in a private home-directory store (0700/0600). The upstream web client is replaced by this package's own slot panel (sidebar panel and session header entry, six tabs, pentester.workbench projection and status.line summary); the host-only preset registry, in-process MCP manager and patch-file rewriting are not provided."
+        }
+      }
+    },
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-pentester/main",
+        "path": "./client/agnes.client.json"
+      }
+    ]
+  }
+}
