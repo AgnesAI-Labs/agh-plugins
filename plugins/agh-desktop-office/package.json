@@ -1,0 +1,62 @@
+{
+  "name": "agh-desktop-office",
+  "version": "0.1.0",
+  "description": "Bundled Word and Excel Office templates with paragraph-level editing and seven business writing skills for AGH.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "main": "index.mjs",
+  "keywords": [
+    "agnes-plugin",
+    "office",
+    "docx",
+    "xlsx",
+    "templates",
+    "skills"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22.19.0"
+  },
+  "files": [
+    "index.mjs",
+    "lib/",
+    "templates/",
+    "business-skills/",
+    "skills/",
+    "client/",
+    "README.md",
+    "LICENSE"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills",
+          "hooks"
+        ],
+        "metadata": {
+          "displayName": "Desktop Office",
+          "summary": "Seven Word and Excel example templates with design notes, paragraph-level DOCX rewriting (runs, additions, guarded removals), a pre-delivery layout gate, and seven business writing skills.",
+          "description": "Ports the portable half of the desktop Office composer to AGH: a curated catalogue of Word (meeting minutes, research reports, government notice) and Excel (annual business, port cargo, bio assay) examples, an inspect tool that lists DOCX paragraphs and runs with fonts and sizes, a prepare tool that verifies and copies a template into the workspace with guides rewritten to the tools that actually exist, a write tool that replaces paragraph text, keeps per-run formatting, clones new paragraphs from a source style, refuses to remove layout-bearing paragraphs, and a validate tool plus a present-time hook that refuses unedited template copies. Seven bundled business skills cover government documents, meeting minutes, work reports, research writing, SaaS metrics, data quality and data visualisation. Personal templates imported from the workspace can be listed, renamed, archived and previewed. The upstream browser composer, client routes and session mode service are host-side UI and are not reproduced."
+        },
+        "id": "ext:agh-desktop-office/main",
+        "runtime": "in-process"
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "ui"
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-desktop-office/main",
+        "path": "./client/agnes.client.json"
+      }
+    ]
+  }
+}
