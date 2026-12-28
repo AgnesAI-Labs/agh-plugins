@@ -1,0 +1,43 @@
+{
+  "name": "agh-plugin-wallpaper-engine-fx",
+  "version": "1.5.6",
+  "description": "Click & trail effects for a wallpaper layer: a DOM-free canvas effect engine that plans ripple rings, spark bursts and fading pointer trails above the wallpaper, plus the persisted settings behind its settings island.",
+  "keywords": [
+    "agh-plugin",
+    "wallpaper",
+    "canvas",
+    "effects",
+    "pointer"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:agh-plugin-wallpaper-engine-fx/main",
+        "inject": [
+          "tools",
+          "skills"
+        ]
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  }
+}
