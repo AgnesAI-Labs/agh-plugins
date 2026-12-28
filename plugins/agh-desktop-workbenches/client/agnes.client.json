@@ -1,0 +1,15 @@
+{
+  "client": {
+    "entry": "./index.js",
+    "lifetime": "profile",
+    "slots": ["workbench.panel"],
+    "publicConfig": {
+      "label": "Workbenches",
+      "settings": {
+        "locale": "zh-CN"
+      }
+    },
+    "services": [],
+    "projections": []
+  }
+}
