@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-plugin-wallpaper-engine-composer-mascots",
+  "version": "1.5.6",
+  "canonicalId": "npm:dsh-plugin-wallpaper-engine-composer-mascots@1.5.6",
+  "originRepo": "elysia395/dsh-wallpaper-engine",
+  "sourceDigest": "sha256:5f29a47c5fabd3e22fb491f6ce7aa78eaa8d9bad7ee098eb63099606b03fa98f",
+  "candidateDigest": "sha256:1833f0f8fbc3a78d156212be0334761e415e8154a375c4dfaaca44e4ff01a65d"
+}

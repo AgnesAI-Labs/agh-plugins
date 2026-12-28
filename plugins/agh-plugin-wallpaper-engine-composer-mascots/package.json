@@ -1,0 +1,77 @@
+{
+  "name": "agh-plugin-wallpaper-engine-composer-mascots",
+  "version": "1.5.6",
+  "description": "Composer roof pixel mascots for the Wallpaper Engine composer: a 12-persona animated stage (6x9 / 6x17 HiDPI atlases, 10-state FSM, patrol, head-pat, five-tap Star easter egg, seasonal rows) on the composer bar, a settings card in the settings section, and host tools that persist the very settings the renderer draws with.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": "./index.mjs",
+  "icon": "./icon.png",
+  "files": [
+    "index.mjs",
+    "lib/",
+    "client/",
+    "locale/",
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "icon.png"
+  ],
+  "keywords": [
+    "agh-plugin",
+    "wallpaper-engine",
+    "composer",
+    "mascot",
+    "pixel-art",
+    "atlas",
+    "client-slot"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elysia395/dsh-wallpaper-engine"
+  },
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22.0.0"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "capabilities": {
+          "ui": true
+        },
+        "inject": [
+          "tools",
+          "skills",
+          "slots"
+        ],
+        "metadata": {
+          "displayName": "Wallpaper Engine: Composer Roof Mascots",
+          "summary": "Animated composer roof mascot stage plus its settings card, and the host tools behind them.",
+          "description": "Both halves of the composer roof mascot: the browser stage and settings card are delivered as an AGH client descriptor in the composer bar and settings section slots, and the host half keeps the four original route behaviours as tools (state, whitelisted atomic configure, catalog manifest, whitelist-guarded atlas). The stage reads and writes the same configuration file the tools persist, draws the catalog's own atlas PNGs with the 10-state row mapping, and reports an unreachable tool bridge instead of pretending a save succeeded.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "Wallpaper Engine：屋檐像素灵宠",
+              "summary": "输入栏屋檐上的像素灵宠舞台与设置卡片，以及它们背后的宿主工具。",
+              "description": "屋檐像素灵宠的两半都在：浏览器舞台与设置卡片以 AGH 客户端描述符挂在输入栏屋檐与设置区，宿主半个保留原四条路由的四项行为（状态、白名单原子配置、目录清单、白名单图集）。舞台与工具读写同一份配置，按 10 态行映射绘制目录里自带的图集 PNG；工具桥不可达时明确提示，不假装保存成功。"
+            }
+          }
+        },
+        "id": "ext:agh-plugin-wallpaper-engine-composer-mascots/main"
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "ui"
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-plugin-wallpaper-engine-composer-mascots/main",
+        "path": "./client/agnes.client.json"
+      }
+    ]
+  }
+}

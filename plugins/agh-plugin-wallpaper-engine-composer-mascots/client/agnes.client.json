@@ -1,0 +1,124 @@
+{
+  "client": {
+    "id": "wallpaper-engine-composer-mascots",
+    "entry": "./index.js",
+    "styles": [
+      "./index.css"
+    ],
+    "lifetime": "profile",
+    "slots": [
+      "conversation.composer.bar",
+      "settings.section"
+    ],
+    "publicConfig": {
+      "slot": "conversation.composer.bar",
+      "settingsSlot": "settings.section",
+      "storageKey": "agh-plugin-wallpaper-engine-composer-mascots:settings",
+      "stateTool": "wallpaper_engine_mascot_state",
+      "configureTool": "wallpaper_engine_mascot_configure",
+      "manifestTool": "wallpaper_engine_mascot_manifest",
+      "repository": "https://github.com/elysia395/dsh-wallpaper-engine",
+      "catalog": {
+        "defaultHarnessId": "claude",
+        "mascots": [
+          {
+            "harnessId": "claude",
+            "displayName": "Claude",
+            "accentColor": "#D97757"
+          },
+          {
+            "harnessId": "gemini",
+            "displayName": "Gemini",
+            "accentColor": "#5B8CFF"
+          },
+          {
+            "harnessId": "gpt",
+            "displayName": "GPT",
+            "accentColor": "#10A37F"
+          },
+          {
+            "harnessId": "deepseek",
+            "displayName": "DeepSeek",
+            "accentColor": "#3B82F6"
+          },
+          {
+            "harnessId": "glm",
+            "displayName": "GLM",
+            "accentColor": "#06B6D4"
+          },
+          {
+            "harnessId": "qwen",
+            "displayName": "Qwen",
+            "accentColor": "#22C55E"
+          },
+          {
+            "harnessId": "grok",
+            "displayName": "Grok",
+            "accentColor": "#F97316"
+          },
+          {
+            "harnessId": "minimax",
+            "displayName": "MiniMax",
+            "accentColor": "#F43F5E"
+          },
+          {
+            "harnessId": "kimi",
+            "displayName": "Kimi",
+            "accentColor": "#6366F1"
+          },
+          {
+            "harnessId": "hunyuan",
+            "displayName": "Hunyuan",
+            "accentColor": "#0EA5E9"
+          },
+          {
+            "harnessId": "muse",
+            "displayName": "Muse",
+            "accentColor": "#3B82F6"
+          },
+          {
+            "harnessId": "mimo",
+            "displayName": "MiMo",
+            "accentColor": "#FF6900"
+          }
+        ]
+      },
+      "settings": {
+        "enabled": true,
+        "mode": "peek-first",
+        "sizePx": 64,
+        "positionXRatio": 0.72,
+        "overrideHarnessId": null,
+        "seasonalInteractionEnabled": true
+      }
+    },
+    "assets": [
+      "./assets/atlases/claude.png",
+      "./assets/atlases/gemini.png",
+      "./assets/atlases/gpt.png",
+      "./assets/atlases/deepseek.png",
+      "./assets/atlases/glm.png",
+      "./assets/atlases/qwen.png",
+      "./assets/atlases/grok.png",
+      "./assets/atlases/minimax.png",
+      "./assets/atlases/kimi.png",
+      "./assets/atlases/hunyuan.png",
+      "./assets/atlases/muse.png",
+      "./assets/atlases/mimo.png",
+      "./assets/atlases/seasonal/claude.png",
+      "./assets/atlases/seasonal/gemini.png",
+      "./assets/atlases/seasonal/gpt.png",
+      "./assets/atlases/seasonal/deepseek.png",
+      "./assets/atlases/seasonal/glm.png",
+      "./assets/atlases/seasonal/qwen.png",
+      "./assets/atlases/seasonal/grok.png",
+      "./assets/atlases/seasonal/minimax.png",
+      "./assets/atlases/seasonal/kimi.png",
+      "./assets/atlases/seasonal/hunyuan.png",
+      "./assets/atlases/seasonal/muse.png",
+      "./assets/atlases/seasonal/mimo.png"
+    ],
+    "services": [],
+    "projections": []
+  }
+}

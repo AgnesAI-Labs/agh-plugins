@@ -1,0 +1,197 @@
+/* Composer roof mascots — stage, settings card, brand pills. */
+
+.wecm-stage-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.wecm-stage {
+  position: absolute;
+  bottom: 100%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+  transition: filter 160ms ease;
+}
+
+.wecm-stage:hover {
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.34));
+}
+
+.wecm-stage:focus-visible {
+  outline: 2px solid var(--wecm-accent, #4d93f8);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.wecm-stage canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.wecm-bubble {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--wecm-accent, #4d93f8);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.wecm-star-link {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: #1f2937;
+  background: #fde68a;
+  border: 1px solid #f59e0b;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.wecm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: inherit;
+}
+
+.wecm-card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.wecm-card .wecm-hint {
+  opacity: 0.7;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.wecm-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wecm-row > label:first-child {
+  min-width: 92px;
+  opacity: 0.85;
+}
+
+.wecm-card select,
+.wecm-card input[type='range'] {
+  font: inherit;
+  color: inherit;
+  background: rgba(127, 127, 127, 0.12);
+  border: 1px solid rgba(127, 127, 127, 0.32);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.wecm-card input[type='range'] {
+  flex: 1 1 120px;
+  padding: 0;
+  accent-color: var(--wecm-accent, #4d93f8);
+}
+
+.wecm-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wecm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 127, 127, 0.32);
+  background: rgba(127, 127, 127, 0.08);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.wecm-pill[aria-pressed='true'] {
+  border-color: var(--wecm-pill-accent, #4d93f8);
+  box-shadow: inset 0 0 0 1px var(--wecm-pill-accent, #4d93f8);
+}
+
+.wecm-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wecm-pill-accent, #4d93f8);
+}
+
+.wecm-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.wecm-actions button {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(127, 127, 127, 0.34);
+  background: rgba(127, 127, 127, 0.1);
+  color: inherit;
+  cursor: pointer;
+}
+
+.wecm-actions button.wecm-primary {
+  border-color: transparent;
+  background: var(--wecm-accent, #4d93f8);
+  color: #fff;
+}
+
+.wecm-actions button[disabled] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.wecm-status {
+  font-size: 11.5px;
+  min-height: 1.6em;
+  opacity: 0.75;
+}
+
+.wecm-status[data-tone='warn'] {
+  color: #b45309;
+  opacity: 1;
+}
+
+.wecm-status[data-tone='error'] {
+  color: #dc2626;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wecm-stage {
+    transition: none;
+  }
+}
