@@ -1,0 +1,44 @@
+{
+  "name": "@linxin666/agh-i18n",
+  "version": "0.4.41",
+  "description": "AGH family Russian dictionary pack: carries the ru dictionaries for every family plugin namespace, serves them through lookup, inventory, parity and audit tools, and falls back to English per key.",
+  "type": "module",
+  "exports": "./index.mjs",
+  "icon": "icon.svg",
+  "files": [
+    "index.mjs",
+    "dictionaries",
+    "skills",
+    "README.md",
+    "LICENSE",
+    "icon.svg"
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "i18n",
+    "locale",
+    "russian",
+    "dictionary",
+    "agh-plugin"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "agnes": {
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ]
+      }
+    ]
+  }
+}
