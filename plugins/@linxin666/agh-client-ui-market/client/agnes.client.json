@@ -1,0 +1,17 @@
+{
+  "client": {
+    "id": "agh-client-ui-market",
+    "entry": "./index.js",
+    "lifetime": "profile",
+    "styles": ["./index.css"],
+    "slots": ["workbench.panel"],
+    "services": [],
+    "projections": [],
+    "publicConfig": {
+      "origin": "https://dsh-market.com",
+      "initialKind": "skin",
+      "limit": 24,
+      "showPicks": true
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "name": "@linxin666/agh-client-ui-market",
+  "version": "0.4.41",
+  "description": "创意工坊市场：浏览 https://dsh-market.com 的皮肤、宠物、预设与社区插件目录，并把资产原子安装到 AGH 主页目录。",
+  "type": "module",
+  "exports": "./index.mjs",
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "agnes-plugin",
+    "market",
+    "catalog",
+    "asset-installer",
+    "workshop"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "client",
+    "README.md",
+    "LICENSE"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "id": "ext:agh-client-ui-market/main",
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "runtime": "in-process",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "创意工坊市场",
+          "summary": "浏览并安装市场里的皮肤、宠物、预设与社区插件目录条目。",
+          "description": "把上游创意工坊商店卡片的主机契约移植成六个工具和一个技能：market_sync 拉取四个目录、投票与安装计数、编辑推荐和 npm 下载量；market_catalog / market_show 按站点排序（票数降序、其次清单 rank）离线浏览与核对单项；market_install 按白名单路径以临时目录加原子改名安装资产并写入每个文件的 sha256 来源凭据；market_install_all 批量补齐缺失资产；market_installed 列出本机内容。网络挑战页、清单改版、目标已存在与写入失败都返回可读的修复说明而不是抛错。",
+          "locales": {
+            "en": {
+              "displayName": "Workshop market",
+              "summary": "Browse and install skins, pets, presets and community plugin entries from the market catalog.",
+              "description": "Ports the upstream workshop store card's host contract as six tools and one skill: market_sync snapshots the four catalogs plus vote/install counters, editor picks and npm download counts; market_catalog and market_show browse and inspect entries in the site's own order (votes desc, then manifest rank); market_install stages whitelisted files and renames them into the AGH home with per-file sha256 provenance; market_install_all fills in every missing asset; market_installed lists what is on disk. Network challenges, catalog changes, existing targets and write failures come back as readable repair text."
+            }
+          }
+        },
+        "capabilities": {
+          "ui": true
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "ui"
+    ],
+    "metadata": {
+      "displayName": "创意工坊市场",
+      "summary": "浏览并安装市场里的皮肤、宠物、预设与社区插件目录条目。",
+      "description": "六个工具加一个技能：目录与计数快照、按站点排序离线浏览、白名单原子安装与 sha256 来源凭据、批量补齐缺失资产、已装清单。"
+    },
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-client-ui-market/main",
+        "path": "./client/agnes.client.json"
+      }
+    ]
+  }
+}
