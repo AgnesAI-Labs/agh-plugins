@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-desktop-workbenches",
+  "version": "0.1.0",
+  "canonicalId": "npm:dsh-desktop-workbenches@0.1.0",
+  "originRepo": "dataelement/dsh-desktop",
+  "sourceDigest": "sha256:130c3896233953a717e3ddbd542a7910a7b48b63d13e784791225a5fd59c40df",
+  "candidateDigest": "sha256:89a9f6c8ff648b2aa3543ae0192512bdc2211d25238689fb7c0c8ebce919321e"
+}

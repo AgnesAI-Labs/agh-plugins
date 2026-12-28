@@ -1,0 +1,48 @@
+{
+  "name": "agh-desktop-workbenches",
+  "version": "0.1.0",
+  "description": "Workbench market catalog, revision-guarded local workbench state, migration, submission status, package verification and a workbench panel, as AGH tools, skills and a client slot.",
+  "keywords": [
+    "agh-plugin",
+    "workbench",
+    "catalog",
+    "state"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "client",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:agh-desktop-workbenches/main",
+        "inject": [
+          "tools",
+          "skills",
+          "slots"
+        ]
+      }
+    ],
+    "provides": [
+      "tool"
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-desktop-workbenches/main",
+        "path": "./client/agnes.client.json"
+      }
+    ]
+  }
+}
