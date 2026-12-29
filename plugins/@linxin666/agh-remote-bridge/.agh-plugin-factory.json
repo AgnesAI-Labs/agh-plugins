@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@linxin666/agh-remote-bridge",
+  "version": "0.4.41",
+  "canonicalId": "npm:@linxin666/dsh-remote-bridge@0.4.41",
+  "originRepo": "zhu1090093659/dsh-web",
+  "sourceDigest": "sha256:a7e8b4b0da0fa7bd19242b44b7c9be51a71a091d478d07beb8e20c87974d4a04",
+  "candidateDigest": "sha256:1f6276f2158f92de0416c55783f89bd79a1ef6f041574a2c4208f896ce66c280"
+}
