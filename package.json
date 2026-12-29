@@ -1,0 +1,56 @@
+{
+  "name": "@linxin666/agh-client-ui-task-board-team",
+  "version": "0.4.41",
+  "description": "Team collaboration provider for the Agnes Harness task board: register this host with a team hub, claim issues assigned to its bound members under a lease, settle the execution verdict back, and exchange comments and decision questions with the team reviewer.",
+  "type": "module",
+  "license": "BSD-3-Clause",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "teamHub",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "capabilities": {
+          "tools": {
+            "prefix": "team_"
+          },
+          "resources": [
+            "skill"
+          ]
+        },
+        "id": "ext:agh-client-ui-task-board-team/main"
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "message-square",
+    "zh": [
+      "把本机注册到团队 hub，领取指派给本机成员的 issue 并写回执行结果",
+      "hubUrl=https://hub.example.com teamId=team_01j7b5w8m4f9q2e3r6t1y8u4i5",
+      "注册返回 host_id，领取返回租约与执行尝试 id，结算把 succeeded 写回并让 issue 进入 in_review"
+    ],
+    "en": [
+      "Register this host with the team hub, claim the issue assigned to a bound member and write the verdict back",
+      "hubUrl=https://hub.example.com teamId=team_01j7b5w8m4f9q2e3r6t1y8u4i5",
+      "Registration returns a host_id, the claim returns a lease and an execution attempt id, and settling succeeded moves the issue to in_review"
+    ]
+  }
+}
