@@ -1,33 +1,39 @@
 # @next-ai-drawio/agh
 
-[Next AI Draw.io](https://github.com/DayuanJiang/next-ai-draw-io) 的 AGH 插件。它声明 [`@next-ai-drawio/mcp-server`](https://www.npmjs.com/package/@next-ai-drawio/mcp-server) MCP 服务，让助手在会话里画 draw.io 图；同时把上游的「实时画布」跟踪逻辑移植为 AGH 原生会话投影和一个只读工具。
+Next AI Draw.io 的 AGH 社区插件：把上游的画布 MCP 服务声明为 AGH 的 `drawio` 连接，
+让模型在 draw.io 上画图、逐次改图并留下可回滚的版本。
+
+- 连接声明：包内 `mcp.json` 声明 stdio 服务 `npx -y @next-ai-drawio/mcp-server@latest`，
+  无需凭据；由使用者在 AGH 的 MCP 管理里确认、信任并启用。
+- 投影与界面：`canvas` 会话投影把成功的 `start_session` 结果折叠成每会话画布状态，
+  `client/` 同时提供侧栏画布面板（`sidebar.action`）与工具结果卡片面板（`tool.card.inline`），两者都按上游规则解析预览地址；`drawio_canvas_status`（只读）报告连接声明、画布投影状态、
+  启动命令、预期工具前缀、预览地址形态与启用/修复步骤，不启动进程也不发网络请求。
+- 技能：`drawio-live-canvas` 给出绘图顺序（先 `start_session`、再 `get_diagram`、
+  最后 `edit_diagram`）、截图自检、导出与版本回滚，以及回环预览地址的使用规则。
+
+画布工具本身由 MCP 服务提供，启用后名为 `mcp__drawio__start_session`、
+`mcp__drawio__edit_diagram`、`mcp__drawio__get_diagram`、`mcp__drawio__screenshot_diagram`、
+`mcp__drawio__export_diagram`、`mcp__drawio__restore_version` 等；本插件不复制、不伪造
+这些工具。
 
 ## 安装
 
-在 **设置 → 插件** 中安装本包并启用，然后在 **设置 → MCP** 里按 `SETUP.md` 的说明信任并启用导入的 `drawio` 服务。需要 Node.js 18 或以上；首次调用时 `npx` 会下载 MCP 服务。
+1. 在 AGH 的设置 → 插件里安装并启用本包（会注入 `tools` 与 `skills`）。
+2. 按 `SETUP.md` 把 `drawio` 连接信任并启用；这一步与插件安装分开，因为 MCP 定义由
+   宿主统一管理。
+3. 新建会话，先调用 `drawio_canvas_status` 自检，再调用 `mcp__drawio__start_session`。
 
-## 使用
+## 与上游的差异
 
-让助手画图，例如「读一下这个仓库并画出架构图」。MCP 服务会启动一个本机预览画布并返回形如 `http://localhost:6002/shell/?mcp=mcp-xxxx` 的地址；对话里会保留这个链接，可以直接打开预览、手工编辑，助手每次修改都会留下可回退的版本。
+- 上游从 `start_session` 的返回文本里解析预览地址写入会话状态，并在客户端右侧边栏用
+  iframe 标签页展示。这里对应地注册 `canvas` 会话投影（同样的回环主机 + `mcp=` 会话名
+  匹配规则）并附带侧栏画布面板（`client/` 下的 client descriptor，槽位 `sidebar.action`，
+  同样的 sandbox、`referrerPolicy`、按 `seq` 重新加载与回环校验）。投影若被宿主拒绝，
+  `drawio_canvas_status` 会给出原始原因，面板同时保留「用浏览器打开 Browser URL」的退路。
+- 上游的 stdio 服务由宿主补丁挂载；AGH 的 MCP 定义不随插件安装自动登记，所以声明放进
+  `mcp.json` 并由使用者显式启用。
+- 上游的 en/zh 文案只有在多语言宿主里才有意义，这里面板只保留中文提示。
 
-随时可以问「当前会话的画布地址是什么」，只读工具 `nextaidrawio_canvas` 会返回本会话记录的、经过校验的画布地址：
+## 许可
 
-- 只接受 `localhost` / `127.0.0.1` / `[::1]` 的回环预览地址，远程地址不会被记录；
-- 会话投影 `nextaidrawio.canvas` 暴露 `{ url, seq, reveal }`，其他消费者可以直接读取；
-- 一轮对话结束时 `reveal` 归位为 `false`，地址本身保留，方便回头再打开。
-
-工具名形如 `mcp__drawio__<tool>`：`start_session`、`create_new_diagram`、`edit_diagram`、`get_diagram`、`screenshot_diagram`、`export_diagram`、`restore_version` 等，完整列表见 [MCP 服务说明](https://github.com/DayuanJiang/next-ai-draw-io/tree/main/packages/mcp-server#readme)。
-
-`screenshot_diagram` 需要预览已打开，并且需要支持图片输入的模型；纯文本模型会收到一段文字说明而不是截图。
-
-## 与上游浏览器插件的差异
-
-上游插件还注册一个侧边栏标签页来内嵌预览页。那个标签页依赖宿主专有的 Web 客户端接口，本包没有发布对应的 AGH 客户端面板，画布以「返回的预览链接 + 会话投影」的方式提供。`mcp.json` 已随包带上内嵌与超时设置，链接可以在支持内嵌预览的界面里直接使用。
-
-## 设置
-
-`mcp.json` 已经带上 `DRAWIO_ALLOW_EMBED=true`、`BROWSER=none` 与 `toolCallTimeoutMs=120000`。需要追加 `DRAWIO_LANG` 等变量时，在 **设置 → MCP** 的 `drawio` 服务配置里补充，并保留原有命令与环境变量。
-
-## 移除
-
-先在 **设置 → MCP** 中禁用并移除 `drawio`，再停用本插件。
+Apache-2.0，见 `LICENSE`。上游项目：Next AI Draw.io（DayuanJiang/next-ai-draw-io）。

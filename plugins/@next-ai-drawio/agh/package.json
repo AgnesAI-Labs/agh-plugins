@@ -1,20 +1,11 @@
 {
   "name": "@next-ai-drawio/agh",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
-  "license": "Apache-2.0",
-  "description": "draw.io diagrams in Agnes: the AI draws on a live canvas you can also edit by hand, with versions and undo.",
   "exports": "./index.mjs",
-  "files": [
-    "index.mjs",
-    "mcp.json",
-    "SETUP.md",
-    "README.md",
-    "LICENSE",
-    "icon.png"
-  ],
+  "description": "Next AI Draw.io 接入：把 @next-ai-drawio/mcp-server 声明为 AGH 的 drawio MCP 连接，并提供画布会话自检工具与绘图工作流技能。",
   "keywords": [
-    "agh-plugin",
+    "agnes-plugin",
     "mcp",
     "drawio",
     "draw.io",
@@ -22,32 +13,47 @@
     "architecture-diagram",
     "flowchart"
   ],
-  "engines": {
-    "agh": ">=0.1.0 <0.2.0",
-    "node": ">=24.10"
+  "author": "DayuanJiang",
+  "license": "Apache-2.0",
+  "homepage": "https://next-ai-drawio.jiang.jp/en/mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DayuanJiang/next-ai-draw-io.git"
   },
   "icon": "./icon.png",
+  "files": [
+    "index.mjs",
+    "client",
+    "mcp.json",
+    "SETUP.md",
+    "README.md",
+    "SKILL.md",
+    "LICENSE",
+    "icon.png"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=18"
+  },
   "agnes": {
     "plugins": [
       {
         "export": "main",
         "apiRange": "^5.0.0",
-        "id": "ext:@next-ai-drawio/agh/main",
-        "runtime": "in-process",
         "inject": [
-          "projections",
-          "tools"
+          "tools",
+          "skills",
+          "projections"
         ],
+        "metadata": {
+          "displayName": "Next AI Draw.io 画布接入",
+          "summary": "声明 drawio MCP 连接，提供画布会话自检工具与绘图工作流技能。",
+          "description": "上游插件把 @next-ai-drawio/mcp-server 以 stdio 方式挂成 drawio MCP 服务，并带一个侧栏 iframe 画布标签页。本插件用 mcp.json 把同一个 stdio 服务声明为 AGH 的 drawio 连接（无需凭据），注册一个只读工具 drawio_canvas_status 报告连接声明、预览地址形态与启用步骤，并附带 drawio-live-canvas 技能说明绘图顺序（先 start_session，再 get_diagram，最后 edit_diagram）与本地预览地址的使用方式。画布工具本身由 MCP 服务启用后注册为 mcp__drawio__*；本插件不复制、不伪造这些工具。"
+        },
         "capabilities": {
-          "tools": {
-            "prefix": "",
-            "names": [
-              "nextaidrawio_canvas"
-            ]
-          },
           "projections": [
             {
-              "name": "nextaidrawio.canvas",
+              "name": "canvas",
               "inputEventTypes": [
                 "tool/call",
                 "tool/result",
@@ -58,35 +64,32 @@
             }
           ]
         },
-        "metadata": {
-          "displayName": "Next AI Draw.io 实时画布",
-          "summary": "从 Draw.io MCP 工具的会话结果中提取实时画布地址，并在右侧工作台显示可内嵌的 draw.io 画布。",
-          "description": "把 Draw.io 实时画布移植为 AGH 原生会话投影与只读工具：只接受本机回环预览地址，记录地址、事件序号与显示状态，并在回合结束时收起显示标记。绘图工具由同包的 mcp.json 声明的 @next-ai-drawio/mcp-server 提供。",
-          "locales": {
-            "en": {
-              "displayName": "Next AI Draw.io live canvas",
-              "summary": "Tracks the live draw.io canvas URL from Draw.io MCP tool results and shows the embeddable canvas in the right workbench.",
-              "description": "Ports live-canvas session tracking as a native AGH projection plus a read-only tool: accepts only loopback preview URLs and records the URL, event sequence and reveal flag. The drawing tools come from @next-ai-drawio/mcp-server declared in the bundled mcp.json."
-            }
-          }
-        }
+        "id": "ext:@next-ai-drawio/agh/main"
       }
     ],
     "provides": [
       "tool",
+      "skills",
+      "ui",
       "mcp"
     ],
     "metadata": {
-      "displayName": "Next AI Draw.io 实时画布",
-      "summary": "跟踪 Draw.io 实时画布地址，提供只读工具查询，并声明 Draw.io MCP 服务。",
-      "description": "跟踪 Draw.io 实时画布地址，提供只读工具查询，并声明 Draw.io MCP 服务。",
+      "displayName": "Next AI Draw.io 画布接入",
+      "summary": "声明 drawio MCP 连接，提供画布会话自检工具与绘图工作流技能。",
+      "description": "上游插件把 @next-ai-drawio/mcp-server 以 stdio 方式挂成 drawio MCP 服务，并带一个侧栏 iframe 画布标签页。本插件用 mcp.json 把同一个 stdio 服务声明为 AGH 的 drawio 连接（无需凭据），注册一个只读工具 drawio_canvas_status 报告连接声明、预览地址形态与启用步骤，并附带 drawio-live-canvas 技能说明绘图顺序（先 start_session，再 get_diagram，最后 edit_diagram）与本地预览地址的使用方式。画布工具本身由 MCP 服务启用后注册为 mcp__drawio__*；本插件不复制、不伪造这些工具。",
       "locales": {
         "en": {
-          "displayName": "Next AI Draw.io live canvas",
-          "summary": "Tracks the live draw.io canvas URL, exposes it through a read-only tool, and declares the Draw.io MCP server.",
-          "description": "Tracks the live draw.io canvas URL, exposes it through a read-only tool, and declares the Draw.io MCP server."
+          "displayName": "Next AI Draw.io canvas bridge",
+          "summary": "Declares the drawio MCP connection and ships a canvas session health check plus the drawing workflow skill.",
+          "description": "The upstream plugin mounts @next-ai-drawio/mcp-server as a stdio MCP service and adds a sidebar iframe canvas tab. This plugin declares the same credential-free stdio service as the drawio connection in mcp.json, registers a read-only drawio_canvas_status tool that reports the declaration, preview URL shape and enable steps, and ships the drawio-live-canvas skill describing the drawing order (start_session, then get_diagram, then edit_diagram) and how to use the local preview URL. The canvas tools themselves are registered by the MCP service as mcp__drawio__*; this plugin does not copy or fake them."
         }
       }
-    }
+    },
+    "clientDescriptors": [
+      {
+        "rowId": "ext:@next-ai-drawio/agh/main",
+        "path": "./client/agnes.client.json"
+      }
+    ]
   }
 }
