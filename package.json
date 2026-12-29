@@ -1,0 +1,103 @@
+{
+  "name": "@linxin666/agh-ssh",
+  "version": "0.4.41",
+  "description": "Remote SSH operations for Agnes Harness: a host registry (import from ~/.ssh/config), agent tools for exec / upload / download / local port-forward tunnels / cluster execution, driven by the system OpenSSH client.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    "./locale/en.json": "./locale/en.json",
+    "./locale/zh.json": "./locale/zh.json",
+    ".": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "src",
+    "skills",
+    "README.md",
+    "LICENSE",
+    "icon.svg",
+    "locale",
+    "test"
+  ],
+  "engines": {
+    "node": ">=24.10",
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zhu1090093659/dsh-web.git"
+  },
+  "agnes": {
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "plugins": [
+      {
+        "export": "aghSsh",
+        "id": "ext:linxin666.agh-ssh/main",
+        "runtime": "in-process",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "SSH remote operations",
+          "summary": "Runs commands, transfers files and opens tunnels on configured SSH hosts.",
+          "description": "Host registry with import from the OpenSSH client configuration, plus tools for remote exec, file transfer, local port-forward tunnels and concurrent cluster execution.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "SSH 远程操作",
+              "summary": "在已配置的 SSH 主机上执行命令、传输文件并建立隧道。",
+              "description": "带主机注册表的 SSH 远程操作插件，可从 OpenSSH 客户端配置导入主机，提供远程执行、文件传输、本地端口转发隧道与集群并发执行工具。"
+            }
+          }
+        },
+        "configSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Register the SSH tools and the ssh-remote skill.",
+              "x-locales": {
+                "zh-CN": {
+                  "description": "注册 SSH 工具与 ssh-remote 技能。"
+                }
+              }
+            },
+            "connectTimeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 600000,
+              "default": 15000,
+              "description": "Connection and authentication ceiling for ssh and scp.",
+              "x-locales": {
+                "zh-CN": {
+                  "description": "ssh 与 scp 的连接和认证上限，单位毫秒。"
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "SSH remote operations",
+      "summary": "Runs commands, transfers files and opens tunnels on configured SSH hosts.",
+      "description": "Host registry with import from the OpenSSH client configuration, plus tools for remote exec, file transfer, local port-forward tunnels and concurrent cluster execution.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "SSH 远程操作",
+          "summary": "在已配置的 SSH 主机上执行命令、传输文件并建立隧道。",
+          "description": "带主机注册表的 SSH 远程操作插件，可从 OpenSSH 客户端配置导入主机，提供远程执行、文件传输、本地端口转发隧道与集群并发执行工具。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/plugin.test.mjs"
+  }
+}
