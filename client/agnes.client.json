@@ -1,0 +1,12 @@
+{
+  "client": {
+    "entry": "./index.js",
+    "styles": [],
+    "slots": ["sidebar.action", "tool.card.inline"],
+    "publicConfig": {
+      "title": "Draw.io"
+    },
+    "services": [],
+    "projections": ["canvas"]
+  }
+}

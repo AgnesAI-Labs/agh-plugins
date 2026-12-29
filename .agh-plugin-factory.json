@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@next-ai-drawio/agh",
+  "version": "0.1.2",
+  "canonicalId": "npm:@next-ai-drawio/dsh@0.1.2",
+  "originRepo": "DayuanJiang/next-ai-draw-io",
+  "sourceDigest": "sha256:7d0e4f77ab4f461d5a01f14f2eae9bba5d274262e6113e0e3f70aa28bc562e7c",
+  "candidateDigest": "sha256:8b8550204c1d890421656b778cbc012f869ed6adc08cf525b5ad1a2b923276e1"
+}
