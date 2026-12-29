@@ -1,0 +1,75 @@
+{
+  "name": "@linxin666/agh-remote-bridge",
+  "version": "0.4.41",
+  "description": "Remote bridge host adaptor for protocol v1: one-shot bootstrap pairing with a P-256 challenge-response, a revocable device roster, P-256 ECDH + HKDF AES-256-GCM sealed frames, and the protocol v1 frame surface published on one exact WebSocket route.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "client",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "id": "ext:remote-bridge/main",
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "runtime": "in-process",
+        "inject": [
+          "tools",
+          "skills",
+          "hooks"
+        ],
+        "metadata": {
+          "displayName": "Remote bridge",
+          "summary": "Pair native clients with a one-shot token, keep a revocable device roster, and read protocol v1 frames.",
+          "description": "Host half of the remote bridge: one-shot bootstrap pairing, P-256 challenge-response device tokens, sealed frame codec, and protocol v1 method directory."
+        },
+        "capabilities": {
+          "store": true,
+          "tools": {
+            "names": [
+              "remote_bridge_status",
+              "remote_bridge_protocol",
+              "remote_bridge_serve",
+              "remote_bridge_pair_start",
+              "remote_bridge_pair_complete",
+              "remote_bridge_devices",
+              "remote_bridge_revoke",
+              "ui_present"
+            ],
+            "prefix": "remote_bridge_"
+          },
+          "hooks": [
+            "shutdown"
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Remote bridge",
+      "summary": "Pair native clients with a one-shot token, keep a revocable device roster, and read protocol v1 frames.",
+      "description": "Host half of the remote bridge: one-shot bootstrap pairing, P-256 challenge-response device tokens, sealed frame codec, and protocol v1 method directory."
+    },
+    "provides": [
+      "tool",
+      "skills",
+      "ui"
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:remote-bridge/main",
+        "path": "./client/agnes.client.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "client": {
+    "entry": "./index.js",
+    "styles": [],
+    "slots": [
+      "tool.call.toolview",
+      "settings.section"
+    ],
+    "publicConfig": {
+      "label": "Remote bridge card"
+    },
+    "services": [],
+    "projections": []
+  }
+}
