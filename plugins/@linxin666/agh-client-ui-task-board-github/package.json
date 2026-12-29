@@ -1,0 +1,79 @@
+{
+  "name": "@linxin666/agh-client-ui-task-board-github",
+  "version": "0.4.41",
+  "description": "GitHub issue workflow for Agnes Harness: read issues with the inclusion label, assignee and unassigned channels, render the issue execution prompt, comment, open the pull request and close the issue only after that pull request merged.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": "./index.mjs",
+  "keywords": [
+    "agnes-plugin",
+    "github",
+    "issues",
+    "pull-request",
+    "agent-workflow"
+  ],
+  "files": [
+    "index.mjs",
+    "src",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "githubIssues",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "capabilities": {
+          "tools": {
+            "prefix": "task_board_github_",
+            "names": [
+              "setup",
+              "repositories",
+              "list",
+              "get",
+              "prompt",
+              "comment",
+              "create_pr",
+              "close_issue"
+            ]
+          }
+        },
+        "id": "ext:github-issues/main",
+        "metadata": {
+          "displayName": "GitHub issue 工作流",
+          "summary": "按包含标签、指派人与无人指派三条通道读 issue，生成执行 Prompt，回帖、发起 PR，并且只在 PR 合并后关闭 issue。",
+          "description": "把上游看板提供方扩展里真正独立的那一半搬到 AGH：GitHub 侧的读与写。task_board_github_setup 报告凭据来源（永不返回值）、实际使用的网络代理与仓库条目，action=test 时调用 GitHub 报告登录账号与每个仓库的可达性；task_board_github_repositories 列出、添加、删除仓库条目（存放在宿主插件 store 中，配置行里声明的条目优先）；task_board_github_list 与 task_board_github_get 按包含标签、指派登录（@me 跟随当前账号）与无人指派三条通道判断 issue 是否入选，并给出远端状态标签对应的看板列；task_board_github_prompt 生成六步执行 Prompt（读 issue、读仓库规则、先核对代码、最小改动、跑检查、回帖），Prompt 只链接不内嵌 issue 正文；task_board_github_comment 回帖（1 到 16000 字符，超长拒绝而不是截断）；task_board_github_create_pr 从 issue-<n> 分支向基线分支发起 PR，分支未推送时拒绝；task_board_github_close_issue 只在指定 PR 已合并且确实指向该 issue 时关闭。令牌只从 GITHUB_TOKEN（或 tokenEnv 指定的变量）与 GH_TOKEN 读取，不写入候选包；网络失败、凭据缺失与 GitHub 拒绝都返回可读的修复步骤。上游把 issue 物化成看板卡片的那一半依赖看板插件提供的宿主服务，AGH 当前不暴露该服务，因此本包用本地账本记录远端文本水位与 Prompt 指纹，用来判断陈旧快照与本地改写。"
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "globe",
+    "zh": [
+      "列出 owner/repository 里带 inclusion 标签的 issue 并读取其中一个",
+      "repository: owner/repository，issue_number: 42",
+      "返回该 issue 的标题、正文、标签、指派人与远端状态标签，并说明它属于哪条入选通道"
+    ],
+    "en": [
+      "List the issues of owner/repository that carry the inclusion label, then read one of them",
+      "repository: owner/repository, issue_number: 42",
+      "Returns that issue's title, body, labels, assignees and remote state label, and names the inclusion channel it matched"
+    ]
+  }
+}
