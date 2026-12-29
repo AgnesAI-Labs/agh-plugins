@@ -1,0 +1,81 @@
+{
+  "name": "@next-ai-drawio/mcp-server",
+  "version": "0.4.17",
+  "description": "AGH 社区插件：把 Next AI Draw.io 的 stdio MCP 服务声明为 AGH 连接，并提供本机启动自检与 draw.io 绘图工作流技能。",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "mcp.json",
+    "SETUP.md",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agnes-plugin",
+    "mcp",
+    "mcp-server",
+    "drawio",
+    "draw.io",
+    "diagrams.net",
+    "diagram",
+    "flowchart",
+    "architecture-diagram"
+  ],
+  "homepage": "https://github.com/DayuanJiang/next-ai-draw-io/tree/main/packages/mcp-server#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DayuanJiang/next-ai-draw-io.git",
+    "directory": "packages/mcp-server"
+  },
+  "bugs": {
+    "url": "https://github.com/DayuanJiang/next-ai-draw-io/issues"
+  },
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=18"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Next AI Draw.io 绘图接入",
+          "summary": "把 Next AI Draw.io 的 stdio MCP 服务（浏览器实时预览画布）声明为 AGH 连接，并提供启动自检工具与绘图工作流技能。",
+          "description": "上游 @next-ai-drawio/mcp-server 是一个独立的 stdio MCP 服务：它在本机 127.0.0.1 上起一个 HTTP 预览页（默认端口 6002，占用时顺延到 6020），把 draw.io 画布实时给用户看，并用 16 个工具（start_session、create_new_diagram、edit_diagram、get_diagram、export_diagram、restore_version 等）让模型绘图、改图、导出。本插件用 mcp.json 原样声明上游 README 与 server.json 记录的启动命令（npx -y @next-ai-drawio/mcp-server@0.4.17），工具面由服务端在连接启用后按 tools/list 自己注册；另注册一个只读工具报告启动命令、Node/npx、上游包解析情况、DRAWIO_* 环境变量档位与无图形界面时的预览链接用法，并附带 drawio-diagram-workflow 技能。不需要 URL 与 API Key；服务缺失或启动失败时返回可读的修复步骤而不是抛错。",
+          "locales": {
+            "en": {
+              "displayName": "Next AI Draw.io bridge",
+              "summary": "Declares the Next AI Draw.io stdio MCP server (live browser canvas) as an AGH connection, with a readiness check and a drawing workflow skill.",
+              "description": "The upstream @next-ai-drawio/mcp-server package is a standalone stdio MCP server: it serves a draw.io preview page on 127.0.0.1 (port 6002 by default, up to 6020 when taken) so the user watches the diagram being drawn, and exposes 16 tools (start_session, create_new_diagram, edit_diagram, get_diagram, export_diagram, restore_version and more). This plugin declares that same stdio connection in mcp.json (npx -y @next-ai-drawio/mcp-server@0.4.17, as documented upstream), so the model gets whatever tools the server lists once the connection is enabled; it also registers one read-only tool reporting the declared command, Node/npx availability, local resolution of the upstream package, the DRAWIO_* environment tier and how the preview link works without a display, plus a drawio-diagram-workflow skill. No URL or API key is needed; when the server is missing or fails to start the tool returns readable fix steps instead of throwing."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "mcp"
+    ],
+    "metadata": {
+      "displayName": "Next AI Draw.io 绘图接入",
+      "summary": "把 Next AI Draw.io 的 stdio MCP 服务（浏览器实时预览画布）声明为 AGH 连接，并提供启动自检工具与绘图工作流技能。",
+      "description": "上游 @next-ai-drawio/mcp-server 是一个独立的 stdio MCP 服务：它在本机 127.0.0.1 上起一个 HTTP 预览页（默认端口 6002，占用时顺延到 6020），把 draw.io 画布实时给用户看，并用 16 个工具让模型绘图、改图、导出。本插件用 mcp.json 原样声明上游 README 与 server.json 记录的启动命令（npx -y @next-ai-drawio/mcp-server@0.4.17），工具面由服务端在连接启用后按 tools/list 自己注册；另注册一个只读工具报告启动命令、Node/npx、上游包解析情况、DRAWIO_* 环境变量档位与无图形界面时的预览链接用法，并附带 drawio-diagram-workflow 技能。不需要 URL 与 API Key。",
+      "locales": {
+        "en": {
+          "displayName": "Next AI Draw.io bridge",
+          "summary": "Declares the Next AI Draw.io stdio MCP server (live browser canvas) as an AGH connection, with a readiness check and a drawing workflow skill.",
+          "description": "The upstream @next-ai-drawio/mcp-server package is a standalone stdio MCP server that serves a draw.io preview page on 127.0.0.1 (port 6002 by default, up to 6020 when taken) and exposes 16 diagram tools. This plugin declares that same stdio connection in mcp.json (npx -y @next-ai-drawio/mcp-server@0.4.17 as documented upstream), registers one read-only readiness tool, and ships a drawio-diagram-workflow skill. No URL or API key is needed."
+        }
+      }
+    }
+  }
+}
