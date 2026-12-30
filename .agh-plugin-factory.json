@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@linxin666/agh-agents",
+  "version": "0.4.45",
+  "canonicalId": "npm:@linxin666/dsh-agents@0.4.45",
+  "originRepo": "zhu1090093659/dsh-web",
+  "sourceDigest": "sha256:4103835c1f7a212cb1861a7d6bfc454b17cbb3c7dadd96cbe4eec96dd85fa4d8",
+  "candidateDigest": "sha256:10d918cec20269563627818c444106a4d2cd4f8f65cf94a730db3062b516d889"
+}
