@@ -1,41 +1,82 @@
 {
   "name": "100x-engineer-skill",
-  "version": "0.2.0",
-  "description": "Skill playbooks that plan the work before coding and prove it works before calling it done.",
-  "license": "MIT",
+  "version": "0.2.1",
+  "description": "One sentence in, finished product out. 14 Skills that make a coding agent finish the job and show proof that it works.",
   "type": "module",
   "exports": "./index.mjs",
+  "license": "MIT",
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
   "files": [
     "index.mjs",
     "skills",
-    "LICENSE",
-    "NOTICE.md",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "keywords": [
-    "agh-plugin",
     "agent-skills",
-    "skills",
     "planning",
     "verification",
-    "prototype",
-    "code-review"
+    "formal-verification",
+    "code-review",
+    "workflow"
   ],
-  "engines": {
-    "agh": ">=0.1.0 <0.2.0"
+  "author": "DeadInternetStudios",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DeadInternetStudios/100x-engineer-skill"
   },
   "agnes": {
-    "provides": [
-      "skills"
-    ],
     "plugins": [
       {
         "export": "main",
         "apiRange": "^5.0.0",
         "inject": [
           "skills"
-        ]
+        ],
+        "metadata": {
+          "displayName": "100x Engineer Skill",
+          "summary": "14 Skills that size the job, finish it and show proof it works.",
+          "description": "Bundles the 100x modes as model-invocable Skills: a fix, a feature, a full app build, review and grind, status, report and setup.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "100x 工程师技能包",
+              "summary": "14 个 Skill：先判断任务大小，再做完整，并拿出可核对的证据。",
+              "description": "把 100x 的各个模式打包为可被模型调用的 Skill：修一个问题、加一个功能、做完整产品、评审与打磨、查看状态、生成报告与设置。"
+            }
+          }
+        }
       }
+    ],
+    "metadata": {
+      "displayName": "100x Engineer Skill",
+      "summary": "14 Skills that size the job, finish it and show proof it works.",
+      "description": "Bundles the 100x modes as model-invocable Skills: a fix, a feature, a full app build, review and grind, status, report and setup.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "100x 工程师技能包",
+          "summary": "14 个 Skill：先判断任务大小，再做完整，并拿出可核对的证据。",
+          "description": "把 100x 的各个模式打包为可被模型调用的 Skill：修一个问题、加一个功能、做完整产品、评审与打磨、查看状态、生成报告与设置。"
+        }
+      }
+    },
+    "provides": [
+      "skills"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "code",
+    "zh": [
+      "用 100x 修掉购物车优惠券加钱的问题",
+      "示例输入：SAVE10 让 49.00 的购物车变成 53.90",
+      "预期结果：先复现失败，再修好原因，同一组检查通过后给出回执，同一购物车变成 44.10"
+    ],
+    "en": [
+      "Use 100x to fix the coupon that adds money on the cart page",
+      "Sample input: SAVE10 turns a 49.00 cart into 53.90",
+      "Expected: reproduce the failure, fix the cause, rerun the same check and show a receipt where the cart costs 44.10"
     ]
   }
 }
