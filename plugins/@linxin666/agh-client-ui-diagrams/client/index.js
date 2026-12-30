@@ -44,6 +44,13 @@ const state = {
 
 /* ------------------------------------------------------------------ helpers */
 
+// Upstream also rendered blocks whose label is a localized placeholder (or absent) but whose
+// source starts with a mermaid DSL head, so the fallback is not limited to a literal label.
+const MERMAID_HEAD =
+  /^\s*(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|quadrantChart|requirementDiagram|gitGraph|mindmap|timeline|sankey-beta|xychart-beta|block-beta|packet-beta|architecture-beta|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment)\b/
+
+const NON_LANGUAGE_LABEL = /^(?:code|text|plain|plaintext|snippet|mermaid)$/i
+
 export function fenceLanguage(code) {
   if (!code || typeof code !== 'object') return ''
   const attributes = code.attributes || {}
@@ -54,8 +61,22 @@ export function fenceLanguage(code) {
   return match ? match[1].toLowerCase() : ''
 }
 
-export function shouldRender({ language, state: fenceState, alreadyRendered, pending }) {
-  if (language !== 'mermaid') return false
+// A real language token is never claimed as mermaid; a placeholder label is not a language.
+export function isRealLanguageLabel(label) {
+  const text = String(label || '')
+  if (!/^[A-Za-z0-9+#._-]{1,24}$/.test(text)) return false
+  return !NON_LANGUAGE_LABEL.test(text)
+}
+
+export function isMermaidFence({ language, source }) {
+  const label = String(language || '').toLowerCase()
+  if (label === 'mermaid') return true
+  if (isRealLanguageLabel(label)) return false
+  return MERMAID_HEAD.test(String(source || ''))
+}
+
+export function shouldRender({ language, source, state: fenceState, alreadyRendered, pending }) {
+  if (!isMermaidFence({ language, source })) return false
   if (alreadyRendered || pending) return false
   return fenceState === undefined || fenceState === 'done'
 }
@@ -110,7 +131,9 @@ async function loadRuntime() {
   if (state.runtime) return state.runtime
   if (state.runtimeFailed) throw new Error('runtime_unavailable')
   try {
-    const url = new URL('../assets/mermaid/mermaid.esm.min.mjs', import.meta.url).href
+    // The host serves each plugin revision from the descriptor directory, so the runtime must
+    // stay inside this module's own directory (client/) to be reachable at all.
+    const url = new URL('./assets/mermaid/mermaid.esm.min.mjs', import.meta.url).href
     const module = await import(url)
     const api = module.default || module
     if (!api || typeof api.render !== 'function') throw new Error('runtime_shape')
@@ -190,8 +213,8 @@ async function scan(doc) {
     if (block.hasAttribute(RENDERED) || block.hasAttribute(PENDING)) continue
     const language = fenceLanguage(code)
     const fenceState = code.getAttribute('data-state') ?? undefined
-    if (!shouldRender({ language, state: fenceState, alreadyRendered: false, pending: false })) continue
     const source = code.textContent || ''
+    if (!shouldRender({ language, source, state: fenceState, alreadyRendered: false, pending: false })) continue
     if (!source.trim()) continue
     if (state.failed.get(block) === source) continue
 

@@ -6,7 +6,11 @@ for a session that shows no diagrams.
 
 ## What renders
 
-- Only `mermaid` fences are touched. Other fence languages stay code blocks.
+- Only mermaid content is touched. A fence labelled `mermaid` renders, and so does a fence
+  whose label is a placeholder (localized `代码块` / `Code block` / `plain` / empty) when its
+  source starts with a mermaid DSL head (`flowchart`, `graph`, `sequenceDiagram`, `classDiagram`,
+  `erDiagram`, `gantt`, `pie`, `C4Context`, …). A fence carrying a real language label
+  (`typescript`, `json`, …) is never claimed.
 - A fence is rendered once it is finished (`data-state="done"` on its `code` element), so a
   reply that is still streaming keeps showing the source.
 - Scans are serialised and each fence is claimed before the render is awaited, so one block
@@ -26,8 +30,9 @@ for a session that shows no diagrams.
 
 ## Runtime
 
-The mermaid runtime ships with this package under `assets/mermaid/` and is imported from the
-same origin, so no CDN is contacted and the runtime is never fetched twice. `diagram_runtime_inventory`
+The mermaid runtime ships inside this package's served client directory
+(`client/assets/mermaid/`) and is imported from the same origin, so no CDN is contacted and
+the runtime is never fetched twice. `diagram_runtime_inventory`
 reports the bundled version, file count, total bytes and module list; pass
 `verbose: true` for the complete list.
 

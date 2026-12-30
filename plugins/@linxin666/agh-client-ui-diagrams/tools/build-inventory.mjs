@@ -11,7 +11,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const root = process.cwd()
-const assetRoot = join(root, 'assets', 'mermaid')
+const assetRoot = join(root, 'client', 'assets', 'mermaid')
 const manifest = JSON.parse(readFileSync(join(assetRoot, 'manifest.json'), 'utf8'))
 
 const bytesOf = (rel) => statSync(join(assetRoot, rel)).size

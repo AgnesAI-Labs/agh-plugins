@@ -1,6 +1,6 @@
 {
   "name": "@linxin666/agh-client-ui-diagrams",
-  "version": "0.4.43",
+  "version": "0.4.45",
   "description": "Mermaid diagram rendering for the web client: fenced mermaid blocks in the transcript are rendered in place as SVG from a runtime bundled with this package.",
   "type": "module",
   "license": "Apache-2.0",
@@ -10,7 +10,6 @@
     "index.mjs",
     "lib",
     "client",
-    "assets",
     "skills",
     "README.md",
     "LICENSE"
