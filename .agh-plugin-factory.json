@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@linxin666/agh-agents-kimi-code",
+  "version": "0.4.45",
+  "canonicalId": "npm:@linxin666/dsh-agents-kimi-code@0.4.45",
+  "originRepo": "zhu1090093659/dsh-web",
+  "sourceDigest": "sha256:9199dd245a5e19481d6e44f9f60f8255484541697ae9cae4f2ca22acaff6471f",
+  "candidateDigest": "sha256:438190b5126d5224a23de0e50e6f265ce82ece476ff0e4b56fbbbb179842d2a1"
+}
