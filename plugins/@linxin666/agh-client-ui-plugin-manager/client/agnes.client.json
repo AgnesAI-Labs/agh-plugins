@@ -1,0 +1,26 @@
+{
+  "client": {
+    "entry": "./index.js",
+    "styles": [],
+    "slots": [
+      "plugins.tab",
+      "plugins.detail.section"
+    ],
+    "services": [
+      "pluginManager.list",
+      "pluginManager.check",
+      "pluginManager.update",
+      "pluginManager.restart",
+      "pluginManager.setEnabled"
+    ],
+    "publicConfig": {
+      "label": "Plugin updates",
+      "listService": "pluginManager.list",
+      "checkService": "pluginManager.check",
+      "updateService": "pluginManager.update",
+      "restartService": "pluginManager.restart",
+      "enableService": "pluginManager.setEnabled"
+    },
+    "projections": []
+  }
+}

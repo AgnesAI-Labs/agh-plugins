@@ -1,0 +1,179 @@
+{
+  "name": "@linxin666/agh-client-ui-plugin-manager",
+  "version": "0.4.45",
+  "description": "Plugin lifecycle management for an installed plugin list: reads the installed snapshot, resolves the version each registry source serves, gates each update on the runtime range the release declares, installs or updates through the host CLI with per-row outcomes, and dispatches the restart that applies them.",
+  "type": "module",
+  "main": "index.mjs",
+  "exports": "./index.mjs",
+  "icon": "icon.svg",
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "plugin-manager",
+    "update-check",
+    "semver-gate",
+    "plugin-layer",
+    "release-audit"
+  ],
+  "files": [
+    "index.mjs",
+    "src",
+    "client",
+    "skills",
+    "README.md",
+    "LICENSE",
+    "icon.svg"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:@linxin666/agh-client-ui-plugin-manager/main",
+        "inject": [
+          "tools",
+          "skills",
+          "services"
+        ],
+        "metadata": {
+          "displayName": "Plugin manager update check",
+          "summary": "Decides which installed plugins have a newer release and whether this runtime may take it.",
+          "description": "Reads installed plugin versions, picks the newest version each registry source serves, evaluates the declared runtime range with range ordering, applies exact-version update ignores, and reports the plugin layer diff.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "插件管理器更新检查",
+              "summary": "判断已安装插件是否有新版本，以及当前运行时能否接受该更新。",
+              "description": "读取已安装插件版本，选出仓库提供的最新版本，按版本区间判断运行时是否满足，应用按版本忽略规则，并报告插件层变更。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Plugin manager update check",
+      "summary": "Decides which installed plugins have a newer release and whether this runtime may take it.",
+      "description": "Reads installed plugin versions, picks the newest version each registry source serves, evaluates the declared runtime range with range ordering, applies exact-version update ignores, and reports the plugin layer diff.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "插件管理器更新检查",
+          "summary": "判断已安装插件是否有新版本，以及当前运行时能否接受该更新。",
+          "description": "读取已安装插件版本，选出仓库提供的最新版本，按版本区间判断运行时是否满足，应用按版本忽略规则，并报告插件层变更。"
+        }
+      }
+    },
+    "provides": [
+      "tool",
+      "skills",
+      "ui"
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:@linxin666/agh-client-ui-plugin-manager/main",
+        "path": "./client/agnes.client.json"
+      }
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "file-text",
+    "zh": [
+      "检查三个已安装插件里哪些有新版本，并说明运行时门槛拦截了哪一条",
+      "样例：alpha-notes 1.2.0、beta-clock 0.9.1、gamma-export 2.1.0，运行时 0.1.0",
+      "输出：逐行给出 update、blocked-runtime 或 ignored 判定及所需运行时版本"
+    ],
+    "en": [
+      "Check which of three installed plugins has a newer release and which one the runtime gate blocks",
+      "Sample: alpha-notes 1.2.0, beta-clock 0.9.1, gamma-export 2.1.0 against runtime 0.1.0",
+      "Output: one row per plugin with an update, blocked-runtime or ignored decision and the required runtime"
+    ],
+    "tool": {
+      "name": "plugin_update_check",
+      "input": {
+        "installed": [
+          {
+            "id": "alpha-notes",
+            "version": "1.2.0"
+          },
+          {
+            "id": "beta-clock",
+            "version": "0.9.1"
+          },
+          {
+            "id": "gamma-export",
+            "version": "2.1.0"
+          },
+          {
+            "id": "delta-docs",
+            "version": "1.0.0"
+          }
+        ],
+        "released": [
+          {
+            "id": "alpha-notes",
+            "version": "1.4.0",
+            "requires": ">=0.1.0"
+          },
+          {
+            "id": "beta-clock",
+            "version": "1.0.0",
+            "requires": ">=0.2.0"
+          },
+          {
+            "id": "gamma-export",
+            "version": "2.3.0",
+            "requires": ">=0.1.0"
+          },
+          {
+            "id": "delta-docs",
+            "version": "1.1.0",
+            "requires": ">=0.2.0"
+          }
+        ],
+        "runtime": "0.1.0",
+        "ignored": [
+          {
+            "id": "gamma-export",
+            "version": "2.3.0"
+          }
+        ]
+      }
+    },
+    "services": {
+      "pluginManager.list": {
+        "rows": [
+          {
+            "plugin": "alpha-notes",
+            "installed": "1.2.0",
+            "latest": "1.4.0",
+            "requires": "0.1.0",
+            "decision": "update"
+          },
+          {
+            "plugin": "beta-clock",
+            "installed": "0.9.1",
+            "latest": "1.0.0",
+            "requires": "0.2.0",
+            "decision": "blocked-runtime"
+          },
+          {
+            "plugin": "gamma-export",
+            "installed": "2.1.0",
+            "latest": "2.3.0",
+            "requires": "0.1.0",
+            "decision": "ignored"
+          }
+        ]
+      }
+    },
+    "homeEntries": [
+      {
+        "id": "plugin-updates",
+        "label": "Plugin updates"
+      }
+    ]
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}
