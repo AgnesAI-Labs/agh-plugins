@@ -1,7 +1,7 @@
 {
   "name": "@linxin666/agh-session-archive",
-  "version": "0.4.41",
-  "description": "会话档案管理：集中清单、批量归档/取消归档、族级物理删除、归档台账与可选的自动归档/自动清理策略（默认状态目录 <AGH_HOME>/session-archive）。",
+  "version": "0.4.43",
+  "description": "会话档案管理：AGH 会话清单、调用宿主归档/取消归档、族级物理删除、归档台账与可选的自动归档/自动清理策略（状态目录 <AGH_HOME>/session-archive）。",
   "type": "module",
   "exports": "./index.mjs",
   "license": "Apache-2.0",

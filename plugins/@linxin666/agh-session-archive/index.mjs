@@ -1,533 +1,433 @@
 // AGH 社区插件：会话档案（agh-session-archive）。
 //
-// 源包是上游宿主 Web 客户端的会话归档管理插件：清单面板、批量归档/取消归档、族级物理删除、
-// 归档台账与自动归档/自动清理策略，另有一条同源 HTTP 路由面与一张 React 卡片。
-// AGH 没有该宿主的 workspaceRegistry / sessionPersistence / webServer 服务，也没有页面卡片，
-// 因此这里保留全部可移植的领域规则，把它们落成模型可调用的工具：
-//   - 清单 / 统计 / 删除计划 / 策略读取（只读）
-//   - 归档 / 取消归档 / 策略更新（可逆写入）
+// 源包是上游宿主 Web 客户端的会话归档管理器：集中清单、批量归档/取消归档、族级物理删除、
+// 归档台账与可选的自动归档/自动清理策略（宿主侧另有一组同源 HTTP 路由与 React 卡片）。
+// AGH 的会话存于宿主自己的会话台账（<AGH_HOME>/data/sessions.db 与守护进程会话视图库），
+// 归档/取消归档由宿主协议方法 session.archive 执行，因此本包直接读写宿主会话存储：
+//   - 清单 / 统计 / 删除计划 / 策略读取（只读，绝不写台账）
+//   - 归档 / 取消归档（调用宿主，成功后记台账）/ 策略更新（可逆写入）
 //   - 自动策略一轮（预览优先，真删需 confirm=true）
-//   - 族级物理删除（不可逆，必须 confirm=true，族内有受保护成员则整族拒绝）
-// 归档台账是归档时间的唯一事实源；自动删除只看台账时间，时间未知的归档会话永不自动删除。
+//   - 族级物理删除（不可逆，只按会话 id 删除宿主存储中的该会话行，族内有受保护成员则整族拒绝）
+// 归档台账是归档时间的唯一事实源；台账无条目的归档会话永不自动删除。
 
-import fs from 'node:fs'
-import path from 'node:path'
 import { Type } from './lib/typebox.mjs'
 import {
+  agHome,
   archiveSessions,
-  buildInventory,
-  computeStats,
   deleteSessions,
   filterRows,
   ledgerPath,
+  loadInventory,
   planDelete,
-  projectObservedArchives,
+  protectedReasons,
   readAutoState,
   readConfig,
   readLedger,
-  recordObservedArchives,
   restoreSessions,
   runPolicy,
-  sessionsRoot,
+  sortRows,
   stateRoot,
+  writeAutoState,
   writeConfig,
-} from './lib/store.mjs'
+} from './lib/host.mjs'
 
 const text = (value) => ({ content: [{ type: 'text', text: String(value) }] })
 const failure = (value) => ({ content: [{ type: 'text', text: String(value) }], isError: true })
 
-const ROOT = Type.Optional(Type.String({ description: '会话根目录；缺省取 AGH_SESSION_ARCHIVE_SESSIONS 或 <AGH_HOME>/sessions。' }))
-const STATE_ROOT = Type.Optional(Type.String({ description: '插件状态目录（台账与策略）；缺省 <AGH_HOME>/session-archive。' }))
-const IDS = Type.Array(Type.String({ minLength: 1 }), { minItems: 1, description: '会话 id 列表。' })
+const IDS = Type.Array(Type.String({ minLength: 1 }), { minItems: 1, description: '会话 id 列表（宿主 session_key，例如 agnes:local:…:session:<uuid>）。' })
 const CURRENT = Type.Optional(Type.String({ description: '当前会话 id，视为受保护（current）。' }))
 const STATE = Type.Optional(
-  Type.Union(
-    [Type.Literal('all'), Type.Literal('active'), Type.Literal('archived'), Type.Literal('protected'), Type.Literal('issues')],
-    { description: '状态过滤：all / active / archived / protected / issues。' },
-  ),
+  Type.Union([Type.Literal('all'), Type.Literal('active'), Type.Literal('archived'), Type.Literal('protected')], {
+    description: '状态过滤：all / active / archived / protected。',
+  }),
 )
+const SORT = Type.Optional(
+  Type.Union([Type.Literal('lastActivity'), Type.Literal('archivedAt'), Type.Literal('createdAt'), Type.Literal('title')], {
+    description: '排序键：lastActivity / archivedAt / createdAt / title。',
+  }),
+)
+const DIRECTION = Type.Optional(Type.Union([Type.Literal('asc'), Type.Literal('desc')], { description: '排序方向。' }))
+const LIMIT = Type.Optional(Type.Number({ minimum: 1, maximum: 500, description: '清单最多返回条数，缺省 50。' }))
+const DRY_RUN = Type.Optional(Type.Boolean({ description: '只预览不落盘，缺省 true。' }))
+
+const COMMON = { isConcurrencySafe: false, isOpenWorld: false }
 
 function fmtTime(ms) {
   if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return '未知'
   return new Date(ms).toISOString().slice(0, 16).replace('T', ' ')
 }
 
-function fmtBytes(bytes) {
-  const value = Number.isFinite(bytes) ? bytes : 0
-  if (value < 1024) return `${value} B`
-  if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KiB`
-  if (value < 1024 * 1024 * 1024) return `${(value / 1024 / 1024).toFixed(1)} MiB`
-  return `${(value / 1024 / 1024 / 1024).toFixed(2)} GiB`
+function load(config, root) {
+  const inv = loadInventory({ root })
+  return { inv, config }
 }
 
-function loadContext(args) {
-  const root = stateRoot(args?.stateRoot)
-  const sessions = sessionsRoot(args?.root)
-  const ledger = readLedger(root)
-  const config = readConfig(root)
-  let inventory = buildInventory({ root: sessions, ledger, currentSessionId: args?.currentSessionId })
-  let observed = []
-  // recordManualArchive：每次观察清单时，为缺台账时间的归档会话补记 observed 条目，
-  // 保留期从观察时刻起算；本轮补记的条目不会成为同一轮删除候选。
-  if (!inventory.missing && config.recordManualArchive === true) {
-    observed = recordObservedArchives({ root, ledger, rows: inventory.rows, config })
-    if (observed.length > 0) {
-      const at = ledger.entries[observed[0]]?.archivedAt ?? Date.now()
-      inventory = { ...inventory, rows: projectObservedArchives(inventory.rows, new Set(observed), at) }
-    }
-  }
-  return { root, sessions, ledger, inventory, config, observed }
+function describeRow(row, protections) {
+  const parts = [row.id]
+  parts.push(row.title ? `标题「${row.title}」` : '标题未知')
+  parts.push(row.archived ? `已归档（归档时间 ${fmtTime(row.archivedAt)}，来源 ${row.archivedAtSource ?? 'unknown'}）` : '未归档')
+  parts.push(`最近活动 ${fmtTime(row.lastActivityAt)}`)
+  if (row.pinned) parts.push('已固定')
+  if (protections.has(row.id)) parts.push(`受保护（${protections.get(row.id)}）`)
+  if (row.parentId) parts.push(`父会话 ${row.parentId}`)
+  if (row.cwd) parts.push(`工作区 ${row.cwd}`)
+  return `- ${parts.join('｜')}`
 }
 
-function rowLine(row) {
-  const flags = []
-  flags.push(row.archived ? `归档 ${fmtTime(row.archivedAt)}` : '未归档')
-  if (row.archived && row.archivedAtSource) flags.push(`来源 ${row.archivedAtSource}`)
-  if (row.protectedReason) flags.push(`受保护 ${row.protectedReason}`)
-  if (row.childCount > 0) flags.push(`子会话 ${row.childCount}`)
-  if (row.issues.length > 0) flags.push(`问题 ${row.issues.join(',')}`)
-  const title = row.title ? `${row.title} ` : ''
-  return `- ${row.id}｜${title}最近活动 ${fmtTime(row.lastActivityAt)}｜${fmtBytes(row.sizeBytes)}｜${flags.join('｜')}`
-}
-
-function inventoryHeader(inventory) {
-  if (inventory.missing) {
-    return `归档清单不可用：会话根不存在：${inventory.root}。可用 root 参数或 AGH_SESSION_ARCHIVE_SESSIONS 指定会话目录。`
-  }
-  const lines = [`会话根：${inventory.root}`]
-  if (inventory.issues.length > 0) lines.push(`跳过：${inventory.issues.join('；')}`)
-  return lines.join('\n')
-}
-
-function countsLine(rows) {
+function summaryLine(rows) {
   const archived = rows.filter((row) => row.archived).length
-  return `归档 ${archived} 个，未归档 ${rows.length - archived} 个`
+  return `全库 归档 ${archived} 个，未归档 ${rows.length - archived} 个`
 }
 
-const LIST_PARAMS = Type.Object(
-  {
-    root: ROOT,
-    stateRoot: STATE_ROOT,
-    currentSessionId: CURRENT,
-    state: STATE,
-    query: Type.Optional(Type.String({ description: '在 id、标题与工作目录中做大小写不敏感的子串匹配。' })),
-    workspace: Type.Optional(Type.String({ description: '按工作区标识过滤。' })),
-    sort: Type.Optional(
-      Type.Union(
-        [
-          Type.Literal('activity'),
-          Type.Literal('lastActivity'),
-          Type.Literal('archivedAt'),
-          Type.Literal('createdAt'),
-          Type.Literal('size'),
-          Type.Literal('title'),
-        ],
-        { description: '排序字段，缺省 activity（最近活动）。' },
-      ),
-    ),
-    direction: Type.Optional(Type.Union([Type.Literal('asc'), Type.Literal('desc')], { description: '排序方向，缺省 desc。' })),
-    limit: Type.Optional(Type.Number({ minimum: 1, maximum: 200, description: '最多返回条数，缺省 50。' })),
-  },
-  { additionalProperties: false },
-)
-
-const SIMPLE_PARAMS = Type.Object({ root: ROOT, stateRoot: STATE_ROOT, currentSessionId: CURRENT }, { additionalProperties: false })
-
-const IDS_PARAMS = Type.Object(
-  {
-    root: ROOT,
-    stateRoot: STATE_ROOT,
-    currentSessionId: CURRENT,
-    ids: IDS,
-    dryRun: Type.Optional(Type.Boolean({ description: 'true 只预览，不写台账。' })),
-    force: Type.Optional(Type.Boolean({ description: '归档时允许覆盖受保护判定（只影响归档，不影响删除）。' })),
-  },
-  { additionalProperties: false },
-)
-
-const POLICY_PARAMS = Type.Object(
-  {
-    stateRoot: STATE_ROOT,
-    enabled: Type.Optional(Type.Boolean({ description: '自动策略总开关。' })),
-    autoArchiveEnabled: Type.Optional(Type.Boolean({ description: '启用自动归档。' })),
-    autoArchiveDays: Type.Optional(Type.Number({ minimum: 1, maximum: 3650, description: '最近活动超过该天数即自动归档。' })),
-    autoDeleteEnabled: Type.Optional(Type.Boolean({ description: '启用自动删除。' })),
-    autoDeleteDays: Type.Optional(Type.Number({ minimum: 1, maximum: 3650, description: '归档超过该天数即进入删除候选。' })),
-    recordManualArchive: Type.Optional(Type.Boolean({ description: '为已归档但无台账条目的会话补记 observed 条目。' })),
-    checkIntervalMin: Type.Optional(Type.Number({ minimum: 15, maximum: 1440, description: '策略检查间隔（分钟）。' })),
-  },
-  { additionalProperties: false },
-)
-
-const SWEEP_PARAMS = Type.Object(
-  {
-    root: ROOT,
-    stateRoot: STATE_ROOT,
-    currentSessionId: CURRENT,
-    dryRun: Type.Optional(Type.Boolean({ description: '缺省 true：只给出候选与预览。' })),
-    confirm: Type.Optional(Type.Boolean({ description: '真删必须 true；否则只归档并报告待确认删除。' })),
-  },
-  { additionalProperties: false },
-)
-
-const DELETE_PARAMS = Type.Object(
-  {
-    root: ROOT,
-    stateRoot: STATE_ROOT,
-    currentSessionId: CURRENT,
-    ids: IDS,
-    confirm: Type.Boolean({ description: '物理删除必须 true。' }),
-    dryRun: Type.Optional(Type.Boolean({ description: 'true 只返回删除计划。' })),
-  },
-  { additionalProperties: false },
-)
-
-function meta(isReadOnly, isDestructive, isOpenWorld = false) {
-  return { isReadOnly, isDestructive, isConcurrencySafe: isReadOnly, isOpenWorld }
-}
-
-function buildTools() {
-  return [
-    {
-      name: 'session_archive_list',
-      description: '列出会话档案清单（id、标题、归档时间与来源、最近活动、大小、受保护原因、父子关系、数据问题），支持状态过滤、检索与排序。只读。',
-      parameters: LIST_PARAMS,
-      meta: meta(true, false),
-      async execute(args) {
-        try {
-          const { inventory, observed } = loadContext(args)
-          const header = inventoryHeader(inventory)
-          if (inventory.missing) return text(header)
-          const sort = args?.sort ?? 'activity'
-          const direction = args?.direction ?? 'desc'
-          const filtered = filterRows(inventory.rows, {
-            state: args?.state ?? 'all',
-            query: args?.query,
-            workspace: args?.workspace,
-            sort,
-            direction,
-            limit: args?.limit ?? 50,
-          })
-          const lines = [
-            header,
-            `共 ${filtered.total} 个会话，显示 ${filtered.rows.length} 个（排序 ${sort} ${direction}）；全库 ${countsLine(inventory.rows)}：`,
-          ]
-          if (observed.length > 0) lines.push(`本次补记观察归档：${observed.join('、')}`)
-          for (const row of filtered.rows) lines.push(rowLine(row))
-          if (filtered.truncated) lines.push(`（已截断，可用 limit 或查询条件收窄）`)
-          return text(lines.join('\n'))
-        } catch (err) {
-          return failure(`读取会话清单失败：${(err && err.message) || err}`)
-        }
-      },
-    },
-    {
-      name: 'session_archive_stats',
-      description: '汇总会话档案：总数、活跃/归档数、归档时间未知数、受保护数、问题数、占用空间与最早归档时间，并回显当前策略与上次巡检时间。只读。',
-      parameters: SIMPLE_PARAMS,
-      meta: meta(true, false),
-      async execute(args) {
-        try {
-          const { root, sessions, inventory, config, observed } = loadContext(args)
-          const header = inventoryHeader(inventory)
-          if (inventory.missing) {
-            return text(
-              [
-                header,
-                '归档 0 个，未归档 0 个（无会话可统计）',
-                `状态目录：${root}`,
-                `策略：${config.enabled ? '开' : '关'}，自动归档 ${config.autoArchiveEnabled ? `${config.autoArchiveDays} 天` : '关'}，自动删除 ${config.autoDeleteEnabled ? `${config.autoDeleteDays} 天` : '关'}，间隔 ${config.checkIntervalMin} 分钟`,
-              ].join('\n'),
-            )
-          }
-          const stats = computeStats(inventory.rows)
-          const auto = readAutoState(root)
-          const lines = [
-            header,
-            `会话：${stats.total} 个（活跃 ${stats.active}，归档 ${stats.archived}）`,
-            `归档时间未知：${stats.archivedWithoutTime} 个（永不自动删除）`,
-            `受保护：${stats.protected} 个；数据问题：${stats.issues} 个`,
-            `占用：${fmtBytes(stats.bytes)}（其中归档 ${fmtBytes(stats.archivedBytes)}）`,
-            `最早归档：${fmtTime(stats.oldestArchiveAt)}`,
-            `台账：${ledgerPath(root)}`,
-            observed.length > 0 ? `本次观察补记：${observed.length} 个（recordManualArchive 开启）` : '',
-            `策略：${config.enabled ? '开' : '关'}，自动归档 ${config.autoArchiveEnabled ? `${config.autoArchiveDays} 天` : '关'}，自动删除 ${config.autoDeleteEnabled ? `${config.autoDeleteDays} 天` : '关'}，间隔 ${config.checkIntervalMin} 分钟`,
-            `上次巡检：${auto.lastRunAt ? fmtTime(auto.lastRunAt) : '未运行'}；下次计划：${auto.nextCheckAt ? fmtTime(auto.nextCheckAt) : '未安排'}`,
-          ]
-          return text(lines.filter(Boolean).join('\n'))
-        } catch (err) {
-          return failure(`汇总会话档案失败：${(err && err.message) || err}`)
-        }
-      },
-    },
-    {
-      name: 'session_archive_plan',
-      description: '给出族级删除计划：直接选中的 id 加上全部后代为一族，族内任一成员受保护（running/attached/current/in-flight）则整族跳过并说明原因。只读，不删除任何文件。',
-      parameters: Type.Object(
-        {
-          root: ROOT,
-          stateRoot: STATE_ROOT,
-          currentSessionId: CURRENT,
-          ids: IDS,
-        },
-        { additionalProperties: false },
-      ),
-      meta: meta(true, false),
-      async execute(args) {
-        try {
-          const { inventory, ledger } = loadContext(args)
-          if (inventory.missing) {
-            return text(`${inventoryHeader(inventory)}\n删除计划：目标 0 个归档会话（无会话可规划）。`)
-          }
-          const protections = new Map()
-          for (const row of inventory.rows) {
-            if (row.protectedReason) protections.set(row.id, row.protectedReason)
-          }
-          const plan = planDelete(inventory.rows, args?.ids ?? [], protections)
-          const lines = [
-            `删除计划：目标 ${plan.targets.length} 个会话，预计释放 ${fmtBytes(plan.totalBytes)}（全库 ${countsLine(inventory.rows)}）`,
-          ]
-          if (plan.direct.length) lines.push(`直接选中：${plan.direct.join('、')}`)
-          if (plan.descendants.length) lines.push(`族内后代：${plan.descendants.join('、')}`)
-          if (plan.skipped.length) {
-            lines.push('跳过：')
-            for (const entry of plan.skipped) {
-              lines.push(`- ${entry.id}｜${entry.reason}${entry.detail ? `｜${entry.detail}` : ''}`)
-            }
-          }
-          const withoutTime = plan.targets.filter((id) => !ledger.entries[id])
-          if (withoutTime.length) lines.push(`提示：${withoutTime.join('、')} 无台账归档时间。`)
-          lines.push('确认后调用 session_archive_delete（confirm=true）执行。')
-          return text(lines.join('\n'))
-        } catch (err) {
-          return failure(`生成删除计划失败：${(err && err.message) || err}`)
-        }
-      },
-    },
-    {
-      name: 'session_archive_policy_get',
-      description: '读取自动归档/自动删除策略与上次巡检结果。只读。',
-      parameters: SIMPLE_PARAMS,
-      meta: meta(true, false),
-      async execute(args) {
-        try {
-          const root = stateRoot(args?.stateRoot)
-          const config = readConfig(root)
-          const auto = readAutoState(root)
-          return text(
-            [
-              `状态目录：${root}`,
-              `策略：${JSON.stringify(config)}`,
-              `上次巡检：${auto.lastRunAt ? fmtTime(auto.lastRunAt) : '未运行'}`,
-              `上次归档 ${auto.lastArchiveRun ?? 0} 个，删除 ${auto.lastDeleteRun ?? 0} 个；下次计划 ${auto.nextCheckAt ? fmtTime(auto.nextCheckAt) : '未安排'}`,
-            ].join('\n'),
-          )
-        } catch (err) {
-          return failure(`读取策略失败：${(err && err.message) || err}`)
-        }
-      },
-    },
-    {
-      name: 'session_archive_archive',
-      description: '把一个或多个会话标记为归档，写入归档台账（归档时间的唯一事实源）。可逆：用 session_archive_restore 撤销。dryRun 可预览。',
-      parameters: IDS_PARAMS,
-      meta: meta(false, false),
-      async execute(args) {
-        try {
-          const root = stateRoot(args?.stateRoot)
-          const sessions = sessionsRoot(args?.root)
-          const ledger = readLedger(root)
-          const inventory = buildInventory({ root: sessions, ledger, currentSessionId: args?.currentSessionId })
-          if (inventory.missing) return failure(inventoryHeader(inventory))
-          const result = archiveSessions({
-            root,
-            ledger,
-            rows: inventory.rows,
-            ids: args?.ids ?? [],
-            dryRun: args?.dryRun === true,
-            force: args?.force === true,
-          })
-          return text(
-            [
-              `归档${result.dryRun ? '预览' : '完成'}：${result.count} 个会话`,
-              result.ids.map((id) => `- ${id}`).join('\n'),
-              result.alreadyArchived.length ? `此前已归档：${result.alreadyArchived.join('、')}` : '',
-              result.protected.length ? `受保护跳过：${result.protected.join('、')}` : '',
-              result.unknown.length ? `未找到：${result.unknown.join('、')}` : '',
-            ]
-              .filter(Boolean)
-              .join('\n'),
-          )
-        } catch (err) {
-          return failure(`归档失败：${(err && err.message) || err}`)
-        }
-      },
-    },
-    {
-      name: 'session_archive_restore',
-      description: '取消归档：从台账移除条目，使会话回到活跃状态。可逆，不删除任何会话数据。',
-      parameters: IDS_PARAMS,
-      meta: meta(false, false),
-      async execute(args) {
-        try {
-          const root = stateRoot(args?.stateRoot)
-          const sessions = sessionsRoot(args?.root)
-          const ledger = readLedger(root)
-          const inventory = buildInventory({ root: sessions, ledger, currentSessionId: args?.currentSessionId })
-          if (inventory.missing) return failure(inventoryHeader(inventory))
-          const result = restoreSessions({
-            root,
-            ledger,
-            rows: inventory.rows,
-            ids: args?.ids ?? [],
-            dryRun: args?.dryRun === true,
-          })
-          return text(
-            [
-              `取消归档${result.dryRun ? '预览' : '完成'}：${result.count} 个会话`,
-              result.ids.map((id) => `- ${id}`).join('\n'),
-              result.notArchived.length ? `本未归档：${result.notArchived.join('、')}` : '',
-              result.unknown.length ? `未找到：${result.unknown.join('、')}` : '',
-            ]
-              .filter(Boolean)
-              .join('\n'),
-          )
-        } catch (err) {
-          return failure(`取消归档失败：${(err && err.message) || err}`)
-        }
-      },
-    },
-    {
-      name: 'session_archive_policy_set',
-      description: '更新自动归档/自动删除策略，数值校验后钳制到合法区间并原子写入策略文件。不触碰会话数据。',
-      parameters: POLICY_PARAMS,
-      meta: meta(false, false),
-      async execute(args) {
-        try {
-          const root = stateRoot(args?.stateRoot)
-          const next = writeConfig(root, args ?? {})
-          return text(`策略已更新（状态目录 ${root}）：\n${JSON.stringify(next, null, 2)}`)
-        } catch (err) {
-          return failure(`更新策略失败：${(err && err.message) || err}`)
-        }
-      },
-    },
-    {
-      name: 'session_archive_sweep',
-      description: '按策略执行一轮自动归档与自动清理。dryRun 缺省 true 只给候选；真删还要求 confirm=true，未确认时只归档并报告待确认目标。族内有受保护成员则整族跳过。',
-      parameters: SWEEP_PARAMS,
-      meta: meta(false, false),
-      async execute(args) {
-        try {
-          const root = stateRoot(args?.stateRoot)
-          const sessions = sessionsRoot(args?.root)
-          const loaded = loadContext(args)
-          let ledger = loaded.ledger
-          const config = loaded.config
-          const inventory = loaded.inventory
-          if (inventory.missing) return failure(inventoryHeader(inventory))
-          const report = runPolicy({
-            root,
-            sessions,
-            rows: inventory.rows,
-            ledger,
-            config,
-            dryRun: args?.dryRun !== false,
-            confirm: args?.confirm === true,
-          })
-          const lines = [
-            `策略巡检${report.dryRun ? '（预览）' : '（执行）'}：自动归档候选 ${report.archiveCandidates.length} 个，删除候选 ${report.deleteCandidates.length} 个`,
-            (report.observed.length > 0 ? report.observed : loaded.observed).length
-              ? `补记观察归档：${(report.observed.length > 0 ? report.observed : loaded.observed).join('、')}（本轮不参与删除）`
-              : '',
-            report.archived.length ? `已归档：${report.archived.join('、')}` : '',
-            report.deleted.length ? `已删除：${report.deleted.join('、')}，释放 ${fmtBytes(report.releasedBytes)}` : '',
-            report.failed.length ? `删除失败：${report.failed.map((entry) => `${entry.id}（${entry.detail}）`).join('、')}` : '',
-            report.skippedFamilies.length
-              ? `整族跳过：${report.skippedFamilies.map((entry) => `${entry.id}（${entry.reason}）`).join('、')}`
-              : '',
-            report.needsConfirm ? '存在删除候选但未确认：补 confirm=true 才会物理删除。' : '',
-            `下次计划：${fmtTime(report.nextCheckAt)}`,
-          ]
-          return text(lines.filter(Boolean).join('\n'))
-        } catch (err) {
-          return failure(`策略巡检失败：${(err && err.message) || err}`)
-        }
-      },
-    },
-    {
-      name: 'session_archive_delete',
-      description: '物理删除会话：按族展开、整族保护校验、realpath 围栏后删除目录，删除后复核目录消失才移除台账条目。不可逆，必须 confirm=true。',
-      parameters: DELETE_PARAMS,
-      meta: meta(false, true),
-      async execute(args) {
-        try {
-          const root = stateRoot(args?.stateRoot)
-          const sessions = sessionsRoot(args?.root)
-          const loaded = loadContext(args)
-          const ledger = loaded.ledger
-          const inventory = loaded.inventory
-          if (inventory.missing) return failure(inventoryHeader(inventory))
-          if (args?.confirm !== true) {
-            return failure('物理删除不可逆（会连同归档台账条目一起移除），需要 confirm=true 才执行；可先用 session_archive_plan 查看族级删除计划，或用 session_archive_list 浏览归档清单。')
-          }
-          const protections = new Map()
-          for (const row of inventory.rows) if (row.protectedReason) protections.set(row.id, row.protectedReason)
-          const plan = planDelete(inventory.rows, args?.ids ?? [], protections)
-          const skipped = plan.skipped
-          if (plan.targets.length === 0) {
-            return text(
-              ['没有可删除的目标（全部被跳过）。', ...skipped.map((entry) => `- ${entry.id}｜${entry.reason}${entry.detail ? `｜${entry.detail}` : ''}`)].join('\n'),
-            )
-          }
-          const result = deleteSessions({
-            root,
-            sessions,
-            ledger,
-            rows: inventory.rows,
-            ids: plan.targets,
-            dryRun: args?.dryRun === true,
-          })
-          const lines = [
-            `删除${result.dryRun ? '预览' : '完成'}：${result.deleted.length} 个会话，释放 ${fmtBytes(result.releasedBytes)}`,
-            ...result.deleted.map((entry) => `- ${entry.id}（${fmtBytes(entry.bytes)}）`),
-            result.failed.length ? `失败（台账保留，可重试）：${result.failed.map((entry) => `${entry.id}：${entry.detail}`).join('、')}` : '',
-            skipped.length ? `跳过：${skipped.map((entry) => `${entry.id}（${entry.reason}）`).join('、')}` : '',
-            result.unknown.length ? `未找到：${result.unknown.join('、')}` : '',
-          ]
-          return text(lines.filter(Boolean).join('\n'))
-        } catch (err) {
-          return failure(`物理删除失败：${(err && err.message) || err}`)
-        }
-      },
-    },
-  ]
+function inventoryText(inv) {
+  return `归档清单不可用：${inv.reason}。请先确认 AGH_HOME 指向真实宿主目录。`
 }
 
 export function apply(ctx) {
-  for (const tool of buildTools()) {
-    ctx.tools.register(tool)
-  }
+  const reg = (name, def) => ctx.tools.register({ name, ...def })
 
-  // 状态行：只陈述台账规模与策略状态，任何读取失败都降级为可读文本。
   try {
     ctx.slots.register('status.line', () => {
       try {
-        const root = stateRoot()
-        const config = readConfig(root)
-        const ledger = readLedger(root)
-        const archived = Object.keys(ledger.entries).length
-        const policy = config.enabled
-          ? `${config.autoArchiveEnabled ? `自动归档 ${config.autoArchiveDays} 天` : '自动归档关'}/${config.autoDeleteEnabled ? `自动删除 ${config.autoDeleteDays} 天` : '自动删除关'}`
-          : '策略关闭'
-        return { text: `会话档案：归档 ${archived} 个 · ${policy}`, level: 'info' }
+        const config = readConfig()
+        const inv = loadInventory({})
+        if (!inv.ok) return `会话档案：归档清单不可用（${config.enabled ? '总开关开启' : '总开关关闭'}）`
+        const archived = inv.rows.filter((row) => row.archived).length
+        return `会话档案：归档 ${archived} 个 / 共 ${inv.rows.length} 个会话，自动归档 ${config.autoArchiveEnabled ? '开' : '关'}，自动清理 ${config.autoDeleteEnabled ? '开' : '关'}`
       } catch {
-        return { text: '会话档案：台账不可读', level: 'warn' }
+        return '会话档案：状态不可读'
       }
     })
   } catch {
-    /* 没有状态行槽位的宿主仍保留全部工具。 */
+    // 状态行是可选展示面，注册失败不影响工具面。
   }
+
+  reg(
+    'session_archive_list',
+    {
+      title: '会话归档清单',
+      description: '列出 AGH 宿主会话的归档清单（id、标题、归档时间与来源、最近活动、工作区、父子关系、受保护原因），支持状态过滤、搜索、排序与条数上限。只读，不写台账。',
+      parameters: Type.Object({
+        state: STATE,
+        query: Type.Optional(Type.String({ description: '按 id、标题或工作区搜索。' })),
+        sort: SORT,
+        direction: DIRECTION,
+        limit: LIMIT,
+        currentSessionId: CURRENT,
+      }),
+      meta: { isReadOnly: true, isDestructive: false, isConcurrencySafe: true, isOpenWorld: false },
+      async execute(args = {}) {
+        try {
+          const config = readConfig()
+          const inv = loadInventory({})
+          if (!inv.ok) return text(inventoryText(inv))
+          const protections = protectedReasons(inv.rows, args.currentSessionId)
+          const filtered = filterRows(inv.rows, {
+            state: args.state ?? 'all',
+            query: args.query,
+            protect: protections,
+            limit: Number.isFinite(args.limit) ? Math.max(1, Math.min(500, Math.round(args.limit))) : 50,
+          })
+          const sorted = sortRows(filtered, { sort: args.sort ?? 'lastActivity', direction: args.direction ?? 'desc' })
+          const header = `会话归档清单：共 ${sorted.length} 个会话（${summaryLine(inv.rows)}）${config.enabled ? '' : '；注意：总开关已关闭，策略不会自动执行'}`
+          const body = sorted.length === 0 ? '（当前过滤条件下没有会话）' : sorted.map((row) => describeRow(row, protections)).join('\n')
+          return text(`${header}\n${body}`)
+        } catch (err) {
+          return failure(`读取会话归档清单失败：${err.message}`)
+        }
+      },
+    },
+  )
+
+  reg(
+    'session_archive_stats',
+    {
+      title: '会话归档统计',
+      description: '汇总 AGH 会话总数、已归档/未归档数量、归档时间未知数量与策略状态。只读。',
+      parameters: Type.Object({ currentSessionId: CURRENT }),
+      meta: { isReadOnly: true, isDestructive: false, isConcurrencySafe: true, isOpenWorld: false },
+      async execute(args = {}) {
+        try {
+          const config = readConfig()
+          const inv = loadInventory({})
+          if (!inv.ok) return text(`归档统计不可用：${inv.reason}。归档 0 个，未归档 0 个（无会话可统计）。`)
+          const protections = protectedReasons(inv.rows, args.currentSessionId)
+          const archived = inv.rows.filter((row) => row.archived)
+          const unknown = archived.filter((row) => typeof row.archivedAt !== 'number')
+          const pinned = inv.rows.filter((row) => row.pinned)
+          const protectedCount = inv.rows.filter((row) => protections.has(row.id)).length
+          const state = readAutoState()
+          return text(
+            [
+              `会话归档统计：共 ${inv.rows.length} 个会话，归档 ${archived.length} 个，未归档 ${inv.rows.length - archived.length} 个。`,
+              `归档时间未知 ${unknown.length} 个（不在台账中的归档会话永不自动删除），固定 ${pinned.length} 个，受保护 ${protectedCount} 个。`,
+              `策略：总开关 ${config.enabled ? '开' : '关'}，自动归档 ${config.autoArchiveEnabled ? `开（${config.autoArchiveDays} 天）` : '关'}，自动清理 ${config.autoDeleteEnabled ? `开（${config.autoDeleteDays} 天）` : '关'}，巡检间隔 ${config.checkIntervalMin} 分钟。`,
+              `台账：${ledgerPath()}`,
+              `上次巡检：${state.ranAt ? `${fmtTime(Date.parse(state.ranAt))}（归档 ${state.archives ?? 0}，删除 ${state.deletes ?? 0}）` : '尚未运行'}`,
+            ].join('\n'),
+          )
+        } catch (err) {
+          return failure(`统计会话档案失败：${err.message}`)
+        }
+      },
+    },
+  )
+
+  reg(
+    'session_archive_plan',
+    {
+      title: '会话删除计划',
+      description: '预览族级删除计划：直接选中的会话加上它的全部后代为一族；族内任一成员受保护（运行中/当前会话）则整族跳过。只读，不删除。',
+      parameters: Type.Object({ ids: IDS, currentSessionId: CURRENT }),
+      meta: { isReadOnly: true, isDestructive: false, isConcurrencySafe: true, isOpenWorld: false },
+      async execute(args = {}) {
+        try {
+          const inv = loadInventory({})
+          if (!inv.ok) return text(`删除计划不可用：${inv.reason}。目标 0 个归档会话。`)
+          const protections = protectedReasons(inv.rows, args.currentSessionId)
+          const plan = planDelete(inv.rows, args.ids ?? [], protections)
+          const lines = [`删除计划：${plan.families.length} 个会话族，共 ${plan.targets.length} 个会话可删除，跳过 ${plan.skipped.length} 项。`]
+          for (const family of plan.families) {
+            lines.push(`- 会话族（${family.length} 个）：${family.join(', ')}`)
+          }
+          for (const skip of plan.skipped) lines.push(`- 跳过 ${skip.id}：${skip.reason}`)
+          lines.push('注意：执行 session_archive_delete 会连同宿主会话台账、事件与会话视图一起移除，不可恢复。')
+          return text(lines.join('\n'))
+        } catch (err) {
+          return failure(`生成删除计划失败：${err.message}`)
+        }
+      },
+    },
+  )
+
+  reg(
+    'session_archive_policy_get',
+    {
+      title: '读取归档策略',
+      description: '读取自动归档/自动清理策略与上次巡检结果。只读。',
+      parameters: Type.Object({}),
+      meta: { isReadOnly: true, isDestructive: false, isConcurrencySafe: true, isOpenWorld: false },
+      async execute() {
+        try {
+          const config = readConfig()
+          const state = readAutoState()
+          return text(
+            [
+              `归档策略：总开关 ${config.enabled ? '开' : '关'}；自动归档 ${config.autoArchiveEnabled ? '开' : '关'}（最近活动超过 ${config.autoArchiveDays} 天）；自动清理 ${config.autoDeleteEnabled ? '开' : '关'}（归档超过 ${config.autoDeleteDays} 天）；补记归档时间 ${config.recordManualArchive ? '开' : '关'}；巡检间隔 ${config.checkIntervalMin} 分钟。`,
+              `上次巡检：${state.ranAt ? `${fmtTime(Date.parse(state.ranAt))}（归档 ${state.archives ?? 0}，删除 ${state.deletes ?? 0}）` : '尚未运行'}。`,
+              `说明：归档时间只来自台账 ${ledgerPath()}，不在台账中的归档会话永不自动删除。`,
+            ].join('\n'),
+          )
+        } catch (err) {
+          return failure(`读取归档策略失败：${err.message}`)
+        }
+      },
+    },
+  )
+
+  reg(
+    'session_archive_archive',
+    {
+      title: '归档会话',
+      description: '调用宿主把指定会话移出活动清单（宿主协议 session.archive），并在归档台账中记录归档时间。dryRun=true 时只预览。',
+      parameters: Type.Object({ ids: IDS, dryRun: DRY_RUN }),
+      meta: { isReadOnly: false, isDestructive: false, isConcurrencySafe: false, isOpenWorld: false },
+      async execute(args = {}) {
+        try {
+          const config = readConfig()
+          if (!config.enabled) return text('总开关已关闭（enabled=false），未执行任何归档。可在 session_archive_policy_set 中重新开启。')
+          const inv = loadInventory({})
+          if (!inv.ok) return text(`无法归档：${inv.reason}`)
+          const results = archiveSessions(inv.rows, args.ids ?? [], { dryRun: args.dryRun === true })
+          const report = formatResults('归档', results)
+          return results.length > 0 && results.every((row) => row.status === 'failed') ? failure(report) : text(report)
+        } catch (err) {
+          return failure(`归档会话失败：${err.message}`)
+        }
+      },
+    },
+  )
+
+  reg(
+    'session_archive_restore',
+    {
+      title: '取消归档',
+      description: '调用宿主把指定会话恢复到活动清单（宿主协议 session.archive archived=false），并移除其台账归档时间。dryRun=true 时只预览。',
+      parameters: Type.Object({ ids: IDS, dryRun: DRY_RUN }),
+      meta: { isReadOnly: false, isDestructive: false, isConcurrencySafe: false, isOpenWorld: false },
+      async execute(args = {}) {
+        try {
+          const config = readConfig()
+          if (!config.enabled) return text('总开关已关闭（enabled=false），未执行任何取消归档。')
+          const inv = loadInventory({})
+          if (!inv.ok) return text(`无法取消归档：${inv.reason}`)
+          const results = restoreSessions(inv.rows, args.ids ?? [], { dryRun: args.dryRun === true })
+          const report = formatResults('取消归档', results)
+          return results.length > 0 && results.every((row) => row.status === 'failed') ? failure(report) : text(report)
+        } catch (err) {
+          return failure(`取消归档失败：${err.message}`)
+        }
+      },
+    },
+  )
+
+  reg(
+    'session_archive_policy_set',
+    {
+      title: '更新归档策略',
+      description: '校验并写入自动归档/自动清理策略；天数 1–3650、巡检间隔 15–1440 分钟，越界值被拒绝并沿用旧值。',
+      parameters: Type.Object({
+        enabled: Type.Optional(Type.Boolean({ description: '总开关。' })),
+        autoArchiveEnabled: Type.Optional(Type.Boolean({ description: '自动归档开关。' })),
+        autoArchiveDays: Type.Optional(Type.Number({ minimum: 1, maximum: 3650, description: '最近活动超过多少天自动归档。' })),
+        autoDeleteEnabled: Type.Optional(Type.Boolean({ description: '自动清理开关。' })),
+        autoDeleteDays: Type.Optional(Type.Number({ minimum: 1, maximum: 3650, description: '归档超过多少天自动删除。' })),
+        recordManualArchive: Type.Optional(Type.Boolean({ description: '为已归档但无台账时间的会话补记 observed 条目（仅巡检时写入）。' })),
+        checkIntervalMin: Type.Optional(Type.Number({ minimum: 15, maximum: 1440, description: '巡检间隔（分钟）。' })),
+      }),
+      meta: { isReadOnly: false, isDestructive: false, isConcurrencySafe: false, isOpenWorld: false },
+      async execute(args = {}) {
+        try {
+          const { config, rejected } = writeConfig(undefined, args)
+          const lines = [
+            `归档策略已更新：总开关 ${config.enabled ? '开' : '关'}；自动归档 ${config.autoArchiveEnabled ? '开' : '关'}（${config.autoArchiveDays} 天）；自动清理 ${config.autoDeleteEnabled ? '开' : '关'}（${config.autoDeleteDays} 天）；补记 ${config.recordManualArchive ? '开' : '关'}；巡检间隔 ${config.checkIntervalMin} 分钟。`,
+          ]
+          if (rejected.length > 0) lines.push(`已拒绝：${rejected.join('；')}`)
+          return text(lines.join('\n'))
+        } catch (err) {
+          return failure(`更新归档策略失败：${err.message}`)
+        }
+      },
+    },
+  )
+
+  reg(
+    'session_archive_sweep',
+    {
+      title: '按策略巡检一轮',
+      description: '按当前策略执行一轮：自动归档超过阈值的非固定会话，可选删除归档超过保留期的会话。缺省只预览；confirm=true 才会真正删除。总开关关闭时整轮不动作。',
+      parameters: Type.Object({
+        dryRun: Type.Optional(Type.Boolean({ description: '缺省 true：只预览。' })),
+        confirm: Type.Optional(Type.Boolean({ description: 'true 时允许真正的物理删除。' })),
+        currentSessionId: CURRENT,
+      }),
+      meta: { isReadOnly: false, isDestructive: true, isConcurrencySafe: false, isOpenWorld: false },
+      async execute(args = {}) {
+        try {
+          const config = readConfig()
+          const inv = loadInventory({})
+          if (!inv.ok) return text(`巡检不可用：${inv.reason}`)
+          const dryRun = args.dryRun !== false
+          const result = runPolicy(inv.rows, {
+            config,
+            now: Date.now(),
+            dryRun,
+            confirm: args.confirm === true && dryRun === false,
+            currentSessionId: args.currentSessionId,
+          })
+          if (result.ran === false) return text(result.reason)
+          writeAutoState({
+            ranAt: new Date().toISOString(),
+            archives: result.archives.filter((row) => row.status === 'archived').length,
+            deletes: result.deletes.filter((row) => row.status === 'deleted').length,
+            dryRun,
+          })
+          const lines = [
+            `巡检${dryRun ? '（预览）' : ''}：归档 ${result.archives.length} 个（${result.archives.filter((row) => row.status === 'archived').length} 个已归档），删除 ${result.deletes.length} 个（${result.deletes.filter((row) => row.status === 'deleted').length} 个已删除），补记 ${result.observed.length} 个。`,
+          ]
+          for (const row of result.archives) lines.push(`- 归档 ${row.id}：${row.status}${row.detail ? `（${row.detail}）` : ''}`)
+          for (const row of result.deletes) lines.push(`- 删除 ${row.id}：${row.status}`)
+          if (result.observed.length > 0) lines.push(`- 补记：${result.observed.join(', ')}`)
+          if (dryRun) lines.push('预览模式：未改动任何会话，也未写入台账；确认后传 dryRun=false 与 confirm=true 才会真正删除。')
+          return text(lines.join('\n'))
+        } catch (err) {
+          return failure(`巡检失败：${err.message}`)
+        }
+      },
+    },
+  )
+
+  reg(
+    'session_archive_delete',
+    {
+      title: '物理删除会话',
+      description: '按会话 id 物理删除宿主存储中的会话（台账、事件、会话视图），父会话会连同全部后代整族删除；族内任一成员受保护则整族跳过。不可恢复，必须 confirm=true。',
+      parameters: Type.Object({ ids: IDS, confirm: Type.Boolean({ description: '必须为 true 才会真正删除。' }), currentSessionId: CURRENT }),
+      meta: { isReadOnly: false, isDestructive: true, isConcurrencySafe: false, isOpenWorld: false },
+      async execute(args = {}) {
+        try {
+          const config = readConfig()
+          if (!config.enabled) return text('总开关已关闭（enabled=false），未删除任何会话。')
+          if (args.confirm !== true) return text('拒绝删除：必须显式传 confirm=true。')
+          const inv = loadInventory({})
+          if (!inv.ok) return text(`无法删除：${inv.reason}`)
+          const plan = planDelete(inv.rows, args.ids ?? [], protectedReasons(inv.rows, args.currentSessionId))
+          if (plan.targets.length === 0) {
+            const detail = plan.skipped.map((row) => `${row.id}（${row.reason}）`).join('；')
+            return text(`没有可删除的会话：${detail || '未提供有效 id'}。`)
+          }
+          const outcome = deleteSessions(inv.rows, args.ids ?? [], { currentSessionId: args.currentSessionId })
+          const report = formatResults('物理删除', outcome.results)
+          return outcome.deleted.length === 0 ? failure(report) : text(report)
+        } catch (err) {
+          return failure(`物理删除失败：${err.message}`)
+        }
+      },
+    },
+  )
+  // 自动维护执行器：按 checkIntervalMin 定时跑策略，与源包的 armScheduler 对应。
+  // 总开关关闭或两个自动开关都关时不动作；每轮只在真正执行后更新巡检状态。
+  const armScheduler = () => {
+    let timer
+    const tick = () => {
+      try {
+        const config = readConfig()
+        if (!config.enabled) return
+        if (!config.autoArchiveEnabled && !config.autoDeleteEnabled) return
+        const inv = loadInventory({})
+        if (!inv.ok) return
+        const result = runPolicy(inv.rows, { config, dryRun: false, confirm: true })
+        if (result.ran === false) return
+        writeAutoState({
+          ranAt: new Date().toISOString(),
+          archives: result.archives.filter((row) => row.status === 'archived').length,
+          deletes: result.deletes.filter((row) => row.status === 'deleted').length,
+          dryRun: false,
+        })
+      } catch {
+        // 定时巡检失败不影响宿主；下一轮继续尝试。
+      }
+    }
+    const periodMin = Math.max(15, Math.min(1440, readConfig().checkIntervalMin || 60))
+    timer = setInterval(tick, periodMin * 60_000)
+    timer.unref?.()
+    return () => clearInterval(timer)
+  }
+  if (typeof ctx.effect === 'function') {
+    try {
+      ctx.effect(() => armScheduler(), 'agh-session-archive: scheduler')
+    } catch {
+      armScheduler()
+    }
+  } else {
+    armScheduler()
+  }
+
+}
+
+function formatResults(action, results) {
+  if (results.length === 0) return `${action}：没有目标会话。`
+  const counts = { archived: 0, restored: 0, deleted: 0, planned: 0, skipped: 0, failed: 0 }
+  const lines = []
+  for (const row of results) {
+    if (counts[row.status] !== undefined) counts[row.status] += 1
+    lines.push(`- ${row.id}：${row.status}${row.reason ? `（${row.reason}）` : ''}${row.detail ? ` ${row.detail}` : ''}`)
+  }
+  return `${action}结果：${Object.entries(counts)
+    .filter(([, value]) => value > 0)
+    .map(([key, value]) => `${key} ${value}`)
+    .join('，')}\n${lines.join('\n')}`
+
 }
 
 export const name = 'agh-session-archive'

@@ -1,9 +1,9 @@
 {
   "managedBy": "agh-plugin-factory",
   "packageName": "@linxin666/agh-session-archive",
-  "version": "0.4.41",
-  "canonicalId": "npm:@linxin666/dsh-session-archive@0.4.41",
+  "version": "0.4.43",
+  "canonicalId": "npm:@linxin666/dsh-session-archive@0.4.43",
   "originRepo": "zhu1090093659/dsh-web",
-  "sourceDigest": "sha256:05758cadfafd96dde9cde76ff5e881ca26955329d41ef1e0d41b1e0d895de34e",
-  "candidateDigest": "sha256:ef2af4273df3077d0a9e2cdd9893f382ddef50d8c97b9257dd634fce48e6613f"
+  "sourceDigest": "sha256:62f839f9ee026fcfb65ac46147bf560540cfc544c68aa3c6d93f6fdf5c6a3b34",
+  "candidateDigest": "sha256:d4b302237301e0d01f8975b92f52e99e03692a90b3841b8ccaaf0bfabb7fe6e8"
 }
