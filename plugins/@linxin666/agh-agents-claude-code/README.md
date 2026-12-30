@@ -1,60 +1,44 @@
 # @linxin666/agh-agents-claude-code
 
-English | [中文](README.zh.md)
+[中文](README.zh.md)
 
-Runs the Claude Code CLI in headless print mode for Agnes Harness: it previews the exact launch command, runs one prompt per call, and reads the CLI JSON result envelope so the answer, session id and error text are visible to the agent.
+Claude Code delegation for AGH. Build the exact headless command line, run an unattended print-mode task, and read the JSON result envelope the CLI prints.
 
-## What it provides
+The upstream package registered a Claude Code adapter into a host agent-harness service that AGH does not provide. The adapter's real behaviour — argv construction for the one-shot and `claude-stream-json` paths, plus envelope interpretation — is preserved here as four tools, so the package works without any host service, browser half or settings card.
 
-- `claude_code_plan` (read-only): returns the argv the adapter would use, for both the one-shot print mode and the persistent `claude-stream-json` launch, including permission, model, effort, agent, settings and extra-argument flags. It also always reports a `manualPermissionMode` block: the one-shot entry is refused because print mode cannot ask for permissions, and the persistent entry shows the manual permission flags. Nothing is started.
-- `claude_code_run` (write): builds the same one-shot argv, writes the prompt to standard input, waits for the process with a timeout and reports the parsed envelope.
-- Skill `claude-code-delegation`: when to hand work to the CLI, how to fill the fields, how to read the result and which limits to state.
+## Tools
 
-## Install
+- `claude_code_launch_plan` (read-only, local): returns the argv for one headless run without starting a process. `mode=one-shot` builds the print-mode command whose prompt travels on standard input; `mode=stream-json` builds the persistent protocol command `claude -p --output-format stream-json --verbose --input-format stream-json --include-partial-messages`.
+- `claude_code_result` (read-only, local): reads a `{"type":"result"}` envelope and answers with `ok`, the result text, the error text and the session id.
+- `claude_code_doctor` (read-only, local): runs the configured executable with `--version` and reports the version or a readable not-installed message.
+- `claude_code_run` (unattended run): sends one prompt on standard input, runs the CLI, and returns the result text. Reports a non-zero exit, a timeout, a missing executable or missing envelope as readable error text.
 
-```sh
-agh plugins add ./linxin666-agh-agents-claude-code-0.4.43.tgz
-```
+## Command line rules
 
-Claude Code must already be installed and resolvable through the `command` field or the session PATH; this package bundles no CLI and installs no runtime dependency.
+- `command` defaults to `claude`; surrounding whitespace is trimmed and an empty value falls back to the default.
+- `model` becomes `--model <model>`, `reasoningEffort` becomes `--effort <level>` and `agent` becomes `--agent <name>` in both paths when non-empty.
+- `settingsJson` is a JSON object serialized and passed as `--settings <json>`; it wins over `settingsPath`, which is passed as `--settings <path>` only when no inline object is given.
+- `permissions` defaults to `auto` and adds `--dangerously-skip-permissions`. `manual` adds `--permission-prompt-tool=stdio --permission-mode default` on the streaming path and refuses the one-shot path, because a one-shot run has no channel to ask for approval.
+- `args` entries are appended after the fixed flags, one argv value per entry, with no shell quoting.
+- Flags appear in the fixed order: command, protocol flags, permission flags, `--model`, `--effort`, `--agent`, `--settings`, then profile args.
 
-## Parameters
+## Result envelope
 
-- `command`: executable to run; blank uses `claude`, surrounding whitespace is trimmed.
-- `model`: passed as `--model <model>` when non-empty; blank keeps the CLI default.
-- `reasoningEffort`: passed as `--effort <level>` when trimmed non-empty (Claude Code levels include `low`, `medium`, `high`, `xhigh`, `max`); blank omits the flag.
-- `agent`: passed as `--agent <name>` when trimmed non-empty, selecting a sub-agent; blank omits the flag.
-- `settings`: a JSON object serialized with `JSON.stringify` and passed as `--settings <json>`; it takes precedence over `settingsPath`, and inline settings outrank the user settings file.
-- `settingsPath`: used only when `settings` is not an object; the trimmed non-empty path is passed as `--settings <path>`.
-- `args`: appended after the adapter flags, one argv item per entry, without shell quoting.
-- `permissions`: `auto` (the default) passes `--dangerously-skip-permissions`; `manual` passes `--permission-prompt-tool=stdio --permission-mode default` on the persistent launch line and refuses the one-shot run, which cannot ask for permissions.
-- `cwd` and `env`: applied to the CLI process; `env` entries add to the inherited environment.
-- `timeoutMs`: stops an overlong run (default five minutes, maximum thirty minutes).
-
-## Result
-
-`claude_code_plan` prints JSON with `adapter`, `command`, `permissions`, `oneShot`, `persistent`, `manualPermissionMode` and `notes`. `manualPermissionMode.oneShot.refused` carries the manual refusal text, and `manualPermissionMode.persistent.argv` the manual launch line, for every request regardless of the requested permission mode.
-
-`claude_code_run` prints a JSON object: `ok`, `text`, `sessionId` when the CLI reports one, `error` on failure, `exitCode` and the command name. A success envelope becomes `ok: true` with the `result` string. `is_error: true` becomes a failure whose error is the `result` text or the reported subtype. Output that is not a result envelope fails with the first stderr line or a fixed message. A non-zero exit code alone is not the verdict; the envelope decides.
+The one-shot output must be one JSON object with `type: "result"`. A success becomes the `result` text; `is_error: true` becomes a failure whose error is the `result` text or the reported subtype; `session_id` is reported as the session id. Output that is not a result envelope fails with the first standard-error line or a fixed message instead of being guessed.
 
 ## Security model
 
-- In the default `auto` mode every run passes `--dangerously-skip-permissions`: the CLI may read and write files and run commands inside `cwd` without confirmation prompts, so pass a directory scoped to the task.
-- In `manual` mode the persistent launch line asks for permissions over the stream-json protocol, but this package cannot serve that protocol; the one-shot path is refused before a process starts.
-- `settings` and `settingsPath` are passed straight to the CLI and can change its hooks and permission rules; only point them at content you trust.
-- The plugin builds argv and parses output only. It adds no network route, no credential storage and no settings surface.
+- Permission handling follows `permissions`; the default `auto` mode runs Claude Code without confirmation prompts, so scope the working directory to the tree the agent may change.
+- `settingsJson` and `settingsPath` are passed to Claude Code unchanged and can alter its hooks or permission rules; `agent` selects a sub-agent definition.
+- The plugin builds argv and parses output only. It adds no shell, no HTTP route, no credential store and no settings surface.
+- `claude_code_run` asks for approval before every call and reports `isOpenWorld: true`, because results come from an external agent.
 
 ## Known limitations
 
-- Headless print mode only: no login flow, no slash commands, no interactive follow-ups and no partial message streaming.
-- One prompt per call. Continuing a conversation means sending the earlier exchange inside the new prompt.
-- The persistent `claude-stream-json` session needs a session host that holds one long-lived process and multiplexes follow-up messages; this package only reports that launch plan.
-- The one-shot path expects standard output to be one JSON result envelope. Warnings mixed into stdout or a changed envelope shape fail the run instead of being guessed.
-- Each `args` entry is one argv value; shell syntax is never interpreted.
-
-## Conversion notes
-
-This package is the Agnes Harness conversion of the upstream Claude Code adapter bundle (`@linxin666` scope, version 0.4.43, Apache-2.0). The upstream bundle registered a `claude-code` adapter into an agents-harness service owned by another host plugin and shipped no tool surface of its own. The argv construction, permission modes, envelope interpretation and session-id reporting are preserved verbatim; the registration hook is replaced by two tools plus a skill, because the harness exposes tools and skills to plugins and has no adapter-registration service to attach to. No CLI flag, wire format, environment variable or protocol value was renamed.
+- Claude Code must already be installed and resolvable through `command` or `PATH`; this package bundles no CLI and installs no runtime dependency.
+- Only headless runs are supported: login flows and slash commands are unavailable, and permission prompts exist only on the streaming path.
+- Remote transport is out of scope: run the CLI on the host that owns the workspace.
+- `args` are never shell-quoted, so each entry must already be one complete argv value.
 
 ## License
 
