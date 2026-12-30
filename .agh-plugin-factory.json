@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@agh-harness-remote/protocol",
+  "version": "0.5.21",
+  "canonicalId": "npm:@ds-harness-remote/protocol@0.5.21",
+  "originRepo": "liguobao/ds-harness-remote",
+  "sourceDigest": "sha256:83022f704fd0520da98c6383c784a1cd3c345bdd3cacfa620f487010434f0d0f",
+  "candidateDigest": "sha256:52e2ad88faa45b766f869954bdb6c3137860e4028dd98220c34acc8a2a1c7eb2"
+}
