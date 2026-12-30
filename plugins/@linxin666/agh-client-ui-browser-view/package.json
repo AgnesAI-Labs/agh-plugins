@@ -1,6 +1,6 @@
 {
   "name": "@linxin666/agh-client-ui-browser-view",
-  "version": "0.4.43",
+  "version": "0.4.45",
   "description": "Live browser view for AGH: agent-driven CDP browser with page snapshot, ref-targeted actions, console/network readback and screenshots returned as image blocks.",
   "type": "module",
   "main": "index.mjs",

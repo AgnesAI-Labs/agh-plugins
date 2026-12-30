@@ -3,7 +3,7 @@
 把上游 Web GUI 插件的“实时浏览器视图”落到 AGH 的插件面上：agent 直接驱动一个 Chromium
 （Chrome DevTools Protocol）做页面验证，而不是靠截图猜。
 
-上游包（`0.4.43`，BSD-3-Clause）由两半组成：宿主半侧持有 CDP 连接、标签注册、WebSocket 推流和
+上游包（`0.4.45`，BSD-3-Clause）由两半组成：宿主半侧持有 CDP 连接、标签注册、WebSocket 推流和
 十六个 agent 工具；浏览器半侧把 screencast 帧画进右侧栏标签页。AGH 宿主没有同源的内置 web 路由
 面和前端插槽，所以这个包里**只有能在 AGH 面上跑通的那一半**：
 
@@ -90,7 +90,7 @@ Chrome 136 起，默认数据目录忽略 `--remote-debugging-port`，所以附�
 ## 安装
 
 ```sh
-agh plugins add ./browser-view-0.4.43.tgz --yes
+agh plugins add ./browser-view-0.4.45.tgz --yes
 agh tools --json | grep browser_
 ```
 
