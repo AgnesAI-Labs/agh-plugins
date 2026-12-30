@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@linxin666/agh-ssh",
+  "version": "0.4.45",
+  "canonicalId": "npm:@linxin666/dsh-ssh@0.4.45",
+  "originRepo": "zhu1090093659/dsh-web",
+  "sourceDigest": "sha256:2c1fa6fa5131832ec93616b41415b26b1b0db5796b6c514d1be7cc89b10313a3",
+  "candidateDigest": "sha256:96980eb84633f561e502b052730f76cc862041fdf49dc93204dcef753cff462f"
+}
