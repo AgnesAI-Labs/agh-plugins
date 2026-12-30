@@ -1,609 +1,333 @@
-import { chmodSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import os from 'node:os'
+import fs from 'node:fs'
 import path from 'node:path'
-import { connectionFor, getHost, listHosts, loadRegistry, publicRow, registryPath, removeHost, sshConfigDiagnostics, upsertHost } from './src/hosts.mjs'
-import { INLINE_MAX_BYTES, renderExec, runRemoteCommand, runTransfer, setConnectTimeoutMs, shellQuote, sshFailureHint, tailBoundUtf8 } from './src/run.mjs'
-import { listTunnels, startTunnel, stopAllTunnels, stopTunnel } from './src/tunnels.mjs'
-import { deleteSecret, listSecrets, setSecret } from './src/vault.mjs'
+import { fileURLToPath } from 'node:url'
+import { aghHome, loadHosts, publicHost, queryHosts } from './src/config.mjs'
+import { SshEngine } from './src/engine.mjs'
 
 const Kind = Symbol.for('TypeBox.Kind')
-const Optional = Symbol.for('TypeBox.Optional')
+const OptionalKind = Symbol.for('TypeBox.Optional')
 
-const obj = (properties, required = []) => ({
+const string = (extra = {}) => ({ [Kind]: 'String', type: 'string', ...extra })
+const integer = (extra = {}) => ({ [Kind]: 'Integer', type: 'integer', ...extra })
+const boolean = (extra = {}) => ({ [Kind]: 'Boolean', type: 'boolean', ...extra })
+const optional = (schema) => ({ ...schema, [OptionalKind]: 'Optional' })
+const array = (items, extra = {}) => ({ [Kind]: 'Array', type: 'array', items, ...extra })
+const object = (properties, required = []) => ({
   [Kind]: 'Object',
   type: 'object',
-  additionalProperties: false,
   properties,
-  ...(required.length > 0 ? { required } : {}),
+  ...(required.length ? { required } : {}),
+  additionalProperties: false
 })
-const str = (extra = {}) => ({ [Kind]: 'String', type: 'string', ...extra })
-const optStr = (extra = {}) => ({ ...str(extra), [Optional]: 'Optional' })
-const int = (extra = {}) => ({ [Kind]: 'Integer', type: 'integer', ...extra })
-const optInt = (extra = {}) => ({ ...int(extra), [Optional]: 'Optional' })
-const strList = (extra = {}) => ({ [Kind]: 'Array', type: 'array', items: str(), ...extra })
-const optStrList = (extra = {}) => ({ ...strList(extra), [Optional]: 'Optional' })
-const pick = (...values) => ({ [Kind]: 'Union', anyOf: values.map((value) => ({ [Kind]: 'Literal', type: 'string', const: value })) })
+const literals = (...values) => ({
+  [Kind]: 'Union',
+  anyOf: values.map((value) => ({ [Kind]: 'Literal', type: 'string', const: value }))
+})
 
-const text = (value) => ({ content: [{ type: 'text', text: value }] })
-const failed = (value) => ({ content: [{ type: 'text', text: value }], isError: true })
-const message = (error) => (error instanceof Error ? error.message : String(error))
+const READ_ONLY_META = Object.freeze({
+  isReadOnly: true,
+  isDestructive: false,
+  isConcurrencySafe: true,
+  isOpenWorld: false,
+  replay: 'safe',
+  requiresApproval: 'never'
+})
 
-function renderHosts(hosts) {
-  if (hosts.length === 0) {
-    return 'no hosts configured; import a host from the OpenSSH client configuration or add one to the host registry (~/.config/agh-ssh/hosts.json)'
-  }
-  const rows = hosts.map((host) =>
-    [
-      host.alias,
-      host.host,
-      String(host.port),
-      host.user,
-      host.auth,
-      host.proxyJump.length > 0 ? 'jump:' + host.proxyJump.join(',') : host.proxyCommandConfigured ? 'proxy-command' : '-',
-      host.forwardAgent ? 'yes' : '-',
-      host.environment ?? '-',
-      host.tags.length > 0 ? host.tags.join(',') : '-',
-      host.description ?? '',
-    ].join(' | '),
-  )
-  return ['alias | host | port | user | auth | proxy | forward | environment | tags | description', '--- | --- | --- | --- | --- | --- | --- | --- | --- | ---', ...rows].join('\n')
+const REMOTE_READ_META = Object.freeze({
+  isReadOnly: false,
+  isDestructive: true,
+  isConcurrencySafe: false,
+  isOpenWorld: true,
+  replay: 'never',
+  requiresApproval: 'always'
+})
+
+const LOCAL_WRITE_META = Object.freeze({
+  isReadOnly: false,
+  isDestructive: true,
+  isConcurrencySafe: false,
+  isOpenWorld: true,
+  replay: 'never',
+  requiresApproval: 'always'
+})
+
+const TUNNEL_META = Object.freeze({
+  isReadOnly: false,
+  isDestructive: false,
+  isConcurrencySafe: false,
+  isOpenWorld: true,
+  replay: 'never',
+  requiresApproval: 'always'
+})
+
+const MAX_INLINE_BYTES = 64 * 1024
+
+function text(value) {
+  return { content: [{ type: 'text', text: value }] }
 }
 
-/** Long output is kept in a private 0600 file so the model can ask for the full text later. */
+function failure(value) {
+  return { content: [{ type: 'text', text: value }], isError: true }
+}
+
+function messageOf(error) {
+  return error instanceof Error ? error.message : String(error)
+}
+
+function tailBytes(value, limit) {
+  const textValue = typeof value === 'string' ? value : ''
+  if (Buffer.byteLength(textValue, 'utf8') <= limit) return { text: textValue, truncated: false }
+  let out = textValue
+  while (Buffer.byteLength(out, 'utf8') > limit) out = out.slice(0, Math.max(0, out.length - Math.max(1, Math.ceil(out.length / 8))))
+  return { text: out, truncated: true }
+}
+
+function overflowDirectory() {
+  return path.join(aghHome(), 'agh-ssh-overflow')
+}
+
 function saveOverflow(label, body) {
   try {
-    const dir = path.join(os.tmpdir(), 'agh-ssh-overflow')
-    mkdirSync(dir, { recursive: true, mode: 0o700 })
-    const file = path.join(dir, `${label.replace(/[^a-zA-Z0-9._-]/g, '_')}-${Date.now()}.log`)
-    writeFileSync(file, body, { mode: 0o600 })
-    chmodSync(file, 0o600)
+    const dir = overflowDirectory()
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
+    try { fs.chmodSync(dir, 0o700) } catch {}
+    const safe = String(label).replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 80)
+    const file = path.join(dir, `${Date.now()}-${safe}-${Math.random().toString(16).slice(2, 8)}.log`)
+    fs.writeFileSync(file, body, { mode: 0o600 })
     return file
   } catch {
     return undefined
   }
 }
 
+function renderHosts(hosts) {
+  if (hosts.length === 0) return 'no SSH hosts configured; add Host blocks to ~/.ssh/config or a hosts array to agh-ssh.json'
+  const rows = hosts.map((host) => [
+    host.alias,
+    host.host,
+    String(host.port),
+    host.user,
+    host.auth,
+    host.proxyJump?.length ? `jump:${host.proxyJump.join(',')}` : host.proxyCommandConfigured ? 'proxy-command' : '-',
+    host.forwardAgent ? 'yes' : '-',
+    host.environment || '-',
+    host.tags?.length ? host.tags.join(',') : '-',
+    host.description || ''
+  ].join(' | '))
+  return [
+    'alias | host | port | user | auth | proxy | forward | environment | tags | description',
+    '--- | --- | --- | --- | --- | --- | --- | --- | --- | ---',
+    ...rows
+  ].join('\n')
+}
+
+function renderExec(result) {
+  const marker = result.timedOut ? '[timed out]' : `[exit code: ${result.exitCode ?? 'null'}]`
+  const parts = [marker]
+  if (result.stdout) parts.push('stdout:\n' + result.stdout)
+  if (result.stderr) parts.push('stderr:\n' + result.stderr)
+  if (result.truncated) {
+    parts.push(result.overflowPath
+      ? `[output truncated; full captured output saved on the AGH host: ${result.overflowPath}]`
+      : '[output truncated; overflow file unavailable]')
+  }
+  if (result.engineTruncated) parts.push('[capture cap reached; later bytes were not retained]')
+  if (result.error) parts.push('error: ' + result.error)
+  parts.push(`duration: ${result.durationMs ?? 0} ms`)
+  return parts.join('\n')
+}
+
 function renderTunnel(tunnel) {
   return `${tunnel.id} ${tunnel.alias} 127.0.0.1:${tunnel.localPort} -> ${tunnel.remoteHost}:${tunnel.remotePort} [${tunnel.state}]`
 }
 
-function hasSelector(args) {
-  return (
-    (Array.isArray(args.aliases) && args.aliases.length > 0) ||
-    (typeof args.environment === 'string' && args.environment !== '') ||
-    (Array.isArray(args.tags) && args.tags.length > 0)
-  )
-}
-
-async function execOn(host, command, timeoutMs, signal, maxBytes) {
-  return runRemoteCommand(host, command, { timeoutMs, signal, maxBytes, connection: connectionFor(host) })
-}
-
-function hostListTool() {
-  return {
-    name: 'ssh_list',
-    description:
-      'List configured SSH hosts (alias, host, user, auth, agent forwarding, environment, tags, description). Hosts come from the plugin registry and from the OpenSSH client configuration. Use the alias with ssh_exec, ssh_upload, ssh_download, ssh_tunnel and ssh_cluster.',
-    parameters: obj({ query: optStr({ description: 'Optional fuzzy match against alias, description, host, environment and tags.' }) }),
-    meta: {
-      isReadOnly: true,
-      isDestructive: false,
-      isConcurrencySafe: true,
-      isOpenWorld: false,
-      replay: 'safe',
-      deferLoading: true,
-      discoveryGroup: 'SSH remote',
-    },
-    async execute(args) {
-      try {
-        const hosts = listHosts(args?.query).map(publicRow)
-        const parts = [renderHosts(hosts), `registry: ${registryPath()}`]
-        const skipped = sshConfigDiagnostics()
-        if (skipped.length > 0) {
-          const reasons = [...new Set(skipped.map((entry) => entry.reason))]
-          parts.push(`skipped OpenSSH configuration blocks: ${reasons.join(', ')} (${skipped.length}); the source reported these rather than dropping them silently`)
-        }
-        return text(parts.join('\n'))
-      } catch (error) {
-        return failed(`could not read SSH hosts: ${message(error)}`)
-      }
-    },
+function readSkillBody() {
+  try {
+    return fs.readFileSync(new URL('./SKILL.md', import.meta.url), 'utf8')
+  } catch {
+    return '# SSH remote operations\n\nThe bundled skill text is missing; reinstall the plugin.'
   }
 }
 
-function execTool() {
-  return {
-    name: 'ssh_exec',
-    description:
-      'Execute a shell command on a configured REMOTE SSH host by alias. The command runs on the remote host, never on this machine; use the local bash tool for local commands. Combine independent read-only queries into one command. Long output is tail-truncated for the model. Authentication uses keys or the SSH agent, never an interactive prompt.',
-    parameters: obj(
-      {
-        alias: str({ description: 'Host alias from ssh_list.' }),
-        command: str({ description: 'Shell command to run on the remote host.' }),
-        timeoutMs: optInt({ minimum: 1000, maximum: 900000, description: 'Remote command timeout in milliseconds (default 60000).' }),
-      },
-      ['alias', 'command'],
-    ),
-    meta: {
-      isReadOnly: false,
-      isDestructive: true,
-      isConcurrencySafe: false,
-      isOpenWorld: true,
-      replay: 'never',
-      commandArg: 'command',
-    },
-    async execute(args, context) {
-      try {
-        const host = getHost(args.alias)
-        const result = await execOn(host, args.command, args.timeoutMs ?? 60_000, context?.signal, 4 * 1024 * 1024)
-        const stdout = tailBoundUtf8(result.stdout, INLINE_MAX_BYTES)
-        const stderr = tailBoundUtf8(result.stderr, INLINE_MAX_BYTES)
-        const truncated = result.truncated || stdout.truncated || stderr.truncated
-        const overflowPath = truncated
-          ? saveOverflow('ssh-exec-' + host.alias, `--- stdout ---\n${result.stdout}\n--- stderr ---\n${result.stderr}\n`)
-          : undefined
-        const rendered = renderExec({ ...result, stdout: stdout.text, stderr: stderr.text, truncated })
-        const parts = [rendered]
-        if (overflowPath !== undefined) parts.push(`[full captured output saved on the Agnes host: ${overflowPath}]`)
-        const hint = sshFailureHint(result.stderr) ?? (result.error !== undefined ? String(result.error) : undefined)
-        if (hint !== undefined) parts.push(`hint: ${hint}`)
-        return text(parts.join('\n'))
-      } catch (error) {
-        return failed(`ssh_exec failed: ${message(error)}`)
-      }
-    },
-  }
-}
-
-function transferTool(name, direction) {
-  const upload = direction === 'upload'
-  return {
-    name,
-    description: upload
-      ? 'Transfer a file FROM this machine TO a remote SSH host with the system OpenSSH client. Use it only when the file must reach the remote host; files that stay on this machine use the local file tools. Missing remote parent directories are created. Remote paths must be absolute.'
-      : 'Copy a remote FILE from a configured SSH host to this machine. Use it only when the source is on the remote host; files already here use the local file tools. Directory download is not supported — download files individually. Missing local parent directories are created and remote paths must be absolute.',
-    parameters: obj(
-      upload
-        ? {
-            alias: str({ description: 'Host alias from ssh_list.' }),
-            localPath: str({ description: 'Absolute path of the source file on THIS machine.' }),
-            remotePath: str({ description: 'Absolute destination path on the remote SSH host.' }),
-          }
-        : {
-            alias: str({ description: 'Host alias from ssh_list.' }),
-            remotePath: str({ description: 'Absolute path of the source file on the remote SSH host.' }),
-            localPath: str({ description: 'Absolute destination path on THIS machine.' }),
-          },
-      ['alias', 'localPath', 'remotePath'],
-    ),
-    meta: {
-      isReadOnly: false,
-      isDestructive: upload,
-      isConcurrencySafe: false,
-      isOpenWorld: true,
-      replay: 'never',
-    },
-    async execute(args, context) {
-      try {
-        const host = getHost(args.alias)
-        const result = await runTransfer(host, connectionFor(host), {
-          localPath: args.localPath,
-          remotePath: args.remotePath,
-          direction,
-          signal: context?.signal,
-          timeoutMs: 180_000,
-        })
-        if (result.timedOut) return failed(`${name} timed out after 180000 ms${result.stderr.trim() !== '' ? `\n${result.stderr.trim()}` : ''}`)
-        if (result.exitCode !== 0 || result.error !== undefined) {
-          const hint = sshFailureHint(result.stderr) ?? result.error
-          return failed(`${name} failed${hint !== undefined ? `: ${hint}` : ''}${result.stderr.trim() !== '' ? `\n${result.stderr.trim()}` : ''}`)
-        }
-        return text(upload ? `uploaded ${args.localPath} -> ${host.alias}:${args.remotePath}` : `downloaded ${host.alias}:${args.remotePath} -> ${args.localPath}`)
-      } catch (error) {
-        return failed(`${name} failed: ${message(error)}`)
-      }
-    },
-  }
-}
-
-function tunnelTool() {
-  return {
-    name: 'ssh_tunnel',
-    description:
-      'Manage local port-forward tunnels to a configured SSH host: start a forward so a remote internal service (database, web UI, API) is reachable on 127.0.0.1 on this machine, then list or stop tunnels. Tunnels live until stopped or the plugin unloads.',
-    parameters: obj(
-      {
-        action: pick('start', 'list', 'stop', 'stop-all'),
-        alias: optStr({ description: 'Host alias (required for start, optional for stop-all).' }),
-        remotePort: optInt({ minimum: 1, maximum: 65535, description: 'Port on the remote side (required for start).' }),
-        remoteHost: optStr({ description: 'Remote host to forward to (default 127.0.0.1 — the server itself).' }),
-        localPort: optInt({ minimum: 1, maximum: 65535, description: 'Local listening port (default: auto-assigned).' }),
-        tunnelId: optStr({ description: 'Tunnel id (required for stop).' }),
-      },
-      ['action'],
-    ),
-    meta: {
-      isReadOnly: false,
-      isDestructive: false,
-      isConcurrencySafe: false,
-      isOpenWorld: true,
-      replay: 'never',
-    },
-    async execute(args) {
-      try {
-        if (args.action === 'list') {
-          const tunnels = listTunnels()
-          return text(tunnels.length === 0 ? 'no active tunnels' : tunnels.map(renderTunnel).join('\n'))
-        }
-        if (args.action === 'start') {
-          if (args.alias === undefined || args.remotePort === undefined) return failed('alias and remotePort are required for start')
-          const tunnel = await startTunnel(getHost(args.alias), {
-            remotePort: args.remotePort,
-            remoteHost: args.remoteHost,
-            localPort: args.localPort,
-          })
-          if (tunnel.state === 'failed') return failed(`tunnel failed: ${tunnel.error ?? 'unknown error'}`)
-          return text(`tunnel started: ${renderTunnel(tunnel)}`)
-        }
-        if (args.action === 'stop') {
-          if (args.tunnelId === undefined) return failed('tunnelId is required for stop')
-          return stopTunnel(args.tunnelId) ? text('stopped 1 tunnel(s)') : failed(`tunnel '${args.tunnelId}' not found`)
-        }
-        if (args.action === 'stop-all') return text(`stopped ${stopAllTunnels(args.alias)} tunnel(s)`)
-        return failed(`unknown action '${String(args.action)}'`)
-      } catch (error) {
-        return failed(`ssh_tunnel failed: ${message(error)}`)
-      }
-    },
-  }
-}
-
-function clusterTool() {
-  return {
-    name: 'ssh_cluster',
-    description:
-      'Run one command concurrently across selected SSH hosts. At least one of aliases, environment or tags is required so the target set is always explicit. Per-host output is summarized with exit codes; failures are reported per host.',
-    parameters: obj(
-      {
-        command: str({ description: 'Shell command to run on every matched host.' }),
-        aliases: optStrList({ description: 'Alias filter; at least one of aliases, environment or tags is required.' }),
-        environment: optStr({ description: 'Environment filter; at least one selector is required.' }),
-        tags: optStrList({ description: 'ALL-tags filter; at least one selector is required.' }),
-        timeoutMs: optInt({ minimum: 1000, maximum: 900000, description: 'Per-host timeout in milliseconds (default 60000).' }),
-        maxWorkers: optInt({ minimum: 1, maximum: 32, description: 'Concurrency cap (default 8).' }),
-      },
-      ['command'],
-    ),
-    meta: {
-      isReadOnly: false,
-      isDestructive: true,
-      isConcurrencySafe: false,
-      isOpenWorld: true,
-      replay: 'never',
-      commandArg: 'command',
-    },
-    async execute(args, context) {
-      try {
-        if (!hasSelector(args)) return failed('ssh_cluster requires aliases, environment, or tags to limit the target set')
-        const hosts = listHosts().filter((host) => {
-          if (Array.isArray(args.aliases) && args.aliases.length > 0 && !args.aliases.includes(host.alias)) return false
-          if (typeof args.environment === 'string' && args.environment !== '' && host.environment !== args.environment) return false
-          if (Array.isArray(args.tags) && args.tags.length > 0 && !args.tags.every((tag) => host.tags.includes(tag))) return false
-          return true
-        })
-        if (hosts.length === 0) return text('no hosts matched')
-        const limit = Math.max(1, Math.min(32, args.maxWorkers ?? 8))
-        const timeoutMs = args.timeoutMs ?? 60_000
-        const results = new Array(hosts.length)
-        let next = 0
-        const worker = async () => {
-          while (next < hosts.length) {
-            const index = next++
-            const host = hosts[index]
-            try {
-              const result = await execOn(host, args.command, timeoutMs, context?.signal, 256 * 1024)
-              const status = result.timedOut ? 'timed out' : result.exitCode === 0 ? 'ok' : 'failed'
-              const stdout = tailBoundUtf8(result.stdout, 4096).text.trim()
-              const stderr = tailBoundUtf8(result.stderr, 2048).text.trim()
-              results[index] = [
-                `${host.alias}: ${status} [exit code: ${result.exitCode ?? 'null'}]${result.error !== undefined ? ` (${result.error})` : ''}`,
-                stdout !== '' ? `stdout:\n${stdout}` : '',
-                stderr !== '' ? `stderr:\n${stderr}` : '',
-              ]
-                .filter((part) => part !== '')
-                .join('\n')
-            } catch (error) {
-              results[index] = `${host.alias}: failed [exit code: null] (${message(error)})`
-            }
-          }
-        }
-        await Promise.all(Array.from({ length: Math.min(limit, hosts.length) }, () => worker()))
-        return text(results.join('\n'))
-      } catch (error) {
-        return failed(`ssh_cluster failed: ${message(error)}`)
-      }
-    },
-  }
-}
-
-
-function lsTool() {
-  return {
-    name: 'ssh_ls',
-    description:
-      'List a directory on a configured SSH host (long format, one entry per line). Use it to inspect a remote tree before deciding on exec, upload or download; it does not change the remote host.',
-    parameters: obj(
-      {
-        alias: str({ description: 'Host alias from ssh_list.' }),
-        path: optStr({ description: 'Absolute remote directory (default: the remote home directory).' }),
-        all: { [Kind]: 'Boolean', type: 'boolean', [Optional]: 'Optional', description: 'Include hidden entries (default false).' },
-      },
-      ['alias'],
-    ),
-    meta: {
-      isReadOnly: true,
-      isDestructive: false,
-      isConcurrencySafe: true,
-      isOpenWorld: true,
-      replay: 'safe',
-    },
-    async execute(args, context) {
-      try {
-        const host = getHost(args.alias)
-        const target = typeof args.path === 'string' && args.path !== '' ? args.path : '.'
-        if (/[\n\r]/.test(target)) return failed('path must not contain a newline')
-        const command = `ls -l${args.all === true ? 'a' : ''} -- ${shellQuote(target)}`
-        const result = await execOn(host, command, 30_000, context?.signal, 512 * 1024)
-        if (result.exitCode !== 0 || result.error !== undefined) {
-          const hint = sshFailureHint(result.stderr) ?? result.error
-          return failed(`ssh_ls failed${hint !== undefined ? `: ${hint}` : ''}${result.stderr.trim() !== '' ? `\n${result.stderr.trim()}` : ''}`)
-        }
-        const listing = tailBoundUtf8(result.stdout, INLINE_MAX_BYTES)
-        return text(`${host.alias}:${target}\n${listing.text}${listing.truncated ? '\n[truncated; narrow the path]' : ''}`)
-      } catch (error) {
-        return failed(`ssh_ls failed: ${message(error)}`)
-      }
-    },
-  }
-}
-
-
-function testTool() {
-  return {
-    name: 'ssh_test',
-    description:
-      'Check that a configured host is reachable and that authentication succeeds, without running a command on it. Reports exit status, duration and a readable reason on failure. Use it before a batch of ssh_exec or ssh_cluster calls.',
-    parameters: obj(
-      {
-        alias: str({ description: 'Host alias from ssh_list.' }),
-        timeoutMs: optInt({ minimum: 1000, maximum: 60000, description: 'Connection timeout in milliseconds (default 15000).' }),
-      },
-      ['alias'],
-    ),
-    meta: {
-      isReadOnly: true,
-      isDestructive: false,
-      isConcurrencySafe: true,
-      isOpenWorld: true,
-      replay: 'safe',
-    },
-    async execute(args, context) {
-      try {
-        const host = getHost(args.alias)
-        const result = await execOn(host, 'true', args.timeoutMs ?? 15_000, context?.signal, 32 * 1024)
-        if (result.exitCode === 0 && result.error === undefined) {
-          return text(`ok: ${host.alias} reachable in ${result.durationMs} ms`)
-        }
-        const hint = sshFailureHint(result.stderr) ?? result.error ?? `exit code ${result.exitCode}`
-        return failed(`ssh_test failed for '${host.alias}': ${hint}${result.stderr.trim() !== '' ? `\n${result.stderr.trim().slice(-400)}` : ''}`)
-      } catch (error) {
-        return failed(`ssh_test failed: ${message(error)}`)
-      }
-    },
-  }
-}
-
-function keysTool() {
-  return {
-    name: 'ssh_keys',
-    description:
-      'List the public keys available on this machine for SSH authentication (files ending in .pub plus keys declared in the OpenSSH client configuration). Read-only: private key material is never read or returned. Use it to see which key a key-auth host can use.',
-    parameters: obj({
-      query: optStr({ description: 'Optional fuzzy match against file name or comment.' }),
-    }),
-    meta: {
-      isReadOnly: true,
-      isDestructive: false,
-      isConcurrencySafe: true,
-      isOpenWorld: false,
-      replay: 'safe',
-    },
-    async execute(args) {
-      try {
-        const sshDir = path.join(os.homedir(), '.ssh')
-        let names = []
+export function createTools(engine) {
+  return [
+    {
+      name: 'ssh_list',
+      description: 'List SSH hosts from the OpenSSH client config and the optional AGH host file. The table shows alias, address, port, user, authentication kind, jump or proxy command presence, agent forwarding, environment, tags and description. Host aliases are what ssh_exec, ssh_upload, ssh_download and ssh_tunnel accept. No credentials are returned.',
+      parameters: object({
+        query: optional(string({ description: 'Optional fuzzy match against alias, address, description, environment and tags.', maxLength: 256 }))
+      }),
+      meta: READ_ONLY_META,
+      async execute(args) {
         try {
-          names = readdirSync(sshDir).filter((name) => name.endsWith('.pub'))
-        } catch {
-          names = []
+          return text(renderHosts(queryHosts(args?.query).map(publicHost)))
+        } catch (error) {
+          return failure(`ssh_list failed: ${messageOf(error)}`)
         }
-        const rows = names.sort().map((name) => {
-          const file = path.join(sshDir, name)
-          let type = 'unknown'
-          let comment = ''
-          try {
-            const [kind, , tail] = readFileSync(file, 'utf8').trim().split(/\s+/)
-            type = kind ?? 'unknown'
-            comment = tail ?? ''
-          } catch {}
-          return { file, type, comment }
-        })
-        const needle = typeof args?.query === 'string' ? args.query.trim().toLowerCase() : ''
-        const filtered = needle === '' ? rows : rows.filter((row) => `${row.file} ${row.comment}`.toLowerCase().includes(needle))
-        const declared = listHosts()
-          .map((host) => host.identityFile)
-          .filter((value) => typeof value === 'string')
-        const lines = filtered.length === 0
-          ? ['no public keys found in ~/.ssh']
-          : ['file | type | comment', '--- | --- | ---', ...filtered.map((row) => `${row.file} | ${row.type} | ${row.comment}`)]
-        if (declared.length > 0) lines.push('declared identity files: ' + [...new Set(declared)].join(', '))
-        return text(lines.join('\n'))
-      } catch (error) {
-        return failed(`ssh_keys failed: ${message(error)}`)
       }
     },
-  }
-}
-
-
-function hostAdminTool() {
-  return {
-    name: 'ssh_hosts',
-    description:
-      'Manage the SSH host registry: add, update, remove or import a host, or list them. proxyCommand and proxyJump are deliberately not accepted — those stay a user decision in the registry file, so this tool cannot redirect connections through an arbitrary command.',
-    parameters: obj(
-      {
-        action: pick('list', 'add', 'update', 'remove', 'import'),
-        alias: optStr({ description: 'Host alias (required for add, update, remove).' }),
-        host: optStr({ description: 'Host name or address.' }),
-        port: optInt({ minimum: 1, maximum: 65535, description: 'SSH port (default 22).' }),
-        user: optStr({ description: 'Remote user.' }),
-        auth: { [Kind]: 'Union', anyOf: ['key', 'password', 'agent'].map((value) => ({ [Kind]: 'Literal', type: 'string', const: value })), [Optional]: 'Optional' },
-        identityFile: optStr({ description: 'Private key path for key authentication.' }),
-        forwardAgent: { [Kind]: 'Boolean', type: 'boolean', [Optional]: 'Optional' },
-        description: optStr({ description: 'Free-form note.' }),
-        environment: optStr({ description: 'Environment label used by ssh_cluster filters.' }),
-        tags: optStrList({ description: 'Tags used by ssh_cluster filters.' }),
-        location: optStr({ description: 'Location label.' }),
-        passwordEnv: optStr({ description: 'Environment variable holding the password for password auth.' }),
-        passphraseEnv: optStr({ description: 'Environment variable holding the passphrase of a protected key.' }),
-        secretRef: optStr({ description: 'Name of a stored secret in the encrypted vault.' }),
-      },
-      ['action'],
-    ),
-    meta: {
-      isReadOnly: false,
-      isDestructive: true,
-      isConcurrencySafe: false,
-      isOpenWorld: false,
-      replay: 'never',
-      requiresApproval: 'always',
-    },
-    async execute(args) {
-      try {
-        if (args.action === 'list') {
-          return text(renderHosts(listHosts(args.alias).map(publicRow)) + `\nregistry: ${registryPath()}`)
-        }
-        if (args.action === 'import') {
-          const existing = new Set(loadRegistry().hosts.map((host) => host.alias))
-          const imported = listHosts().filter((host) => host.origin === 'ssh-config' && !existing.has(host.alias))
-          for (const host of imported) {
-            upsertHost({
-              alias: host.alias,
-              host: host.host,
-              port: host.port,
-              user: host.user,
-              auth: host.auth,
-              identityFile: host.identityFile,
-              description: host.description,
-              environment: host.environment,
-              tags: host.tags,
-              location: host.location,
-              forwardAgent: host.forwardAgent,
-            })
+    {
+      name: 'ssh_exec',
+      description: 'Run a shell command on a REMOTE SSH host by alias. The command runs on the remote host, never on this machine; use the local shell tool for local commands. Long output is tail-truncated with the full capture saved to an overflow file on the AGH host. Close over independent read-only queries in one command when possible.',
+      parameters: object({
+        alias: string({ description: 'Host alias from ssh_list.', maxLength: 128 }),
+        command: string({ description: 'Shell command to run on the remote host.', maxLength: 65536 }),
+        timeoutMs: optional(integer({ description: 'Remote command timeout in milliseconds; default 60000 and it starts after the connection is ready.', minimum: 1, maximum: 3600000 }))
+      }, ['alias', 'command']),
+      meta: REMOTE_READ_META,
+      async execute(args, context) {
+        try {
+          const result = await engine.exec(args.alias, args.command, args.timeoutMs ?? 60_000, context?.signal)
+          const stdout = tailBytes(result.stdout || '', MAX_INLINE_BYTES)
+          const stderr = tailBytes(result.stderr || '', MAX_INLINE_BYTES)
+          const truncated = stdout.truncated || stderr.truncated || result.engineTruncated === true
+          let overflowPath
+          if (truncated) {
+            const full = '--- stdout ---\n' + (result.stdout || '') + '\n--- stderr ---\n' + (result.stderr || '') + '\n'
+            overflowPath = saveOverflow(`ssh-exec-${args.alias}`, full)
           }
-          return text(imported.length === 0
-            ? 'nothing to import: every OpenSSH configuration host is already in the registry'
-            : `imported ${imported.length} host(s): ${imported.map((host) => host.alias).join(', ')}`)
+          return text(renderExec({ ...result, stdout: stdout.text, stderr: stderr.text, truncated, overflowPath }))
+        } catch (error) {
+          return failure(`ssh_exec failed: ${messageOf(error)}`)
         }
-        if (args.alias === undefined || args.alias.trim() === '') return failed(`alias is required for ${args.action}`)
-        if (args.action === 'remove') {
-          return removeHost(args.alias)
-            ? text(`removed host '${args.alias}'`)
-            : failed(`host '${args.alias}' is not in the registry; imported OpenSSH entries are read-only until imported`)
-        }
-        const patch = { alias: args.alias }
-        for (const field of ['host', 'port', 'user', 'auth', 'identityFile', 'forwardAgent', 'description', 'environment', 'tags', 'location', 'passwordEnv', 'passphraseEnv', 'secretRef']) {
-          if (args[field] !== undefined) patch[field] = args[field]
-        }
-        const saved = upsertHost(patch)
-        return text(`${args.action === 'add' ? 'added' : 'updated'} host '${saved.alias}' (${saved.user}@${saved.host}:${saved.port}, auth ${saved.auth})`)
-      } catch (error) {
-        return failed(`ssh_hosts failed: ${message(error)}`)
       }
     },
-  }
-}
-
-
-function secretTool() {
-  return {
-    name: 'ssh_secret',
-    description:
-      'Store, remove or list SSH secrets (a password or key passphrase) in the encrypted store beside the registry: AES-256-GCM under a 32-byte master key that is either AGH_SSH_MASTER_KEY or a 0600 key file. A host references a stored secret by secretRef; the value is never written to the registry, argv or tool output.',
-    parameters: obj(
-      {
-        action: pick('set', 'remove', 'list'),
-        name: optStr({ description: 'Secret name (letters, digits, dot, dash, underscore).' }),
-        value: optStr({ description: 'Secret value; required for set and never echoed back.' }),
-      },
-      ['action'],
-    ),
-    meta: {
-      isReadOnly: false,
-      isDestructive: true,
-      isConcurrencySafe: false,
-      isOpenWorld: false,
-      replay: 'never',
-      requiresApproval: 'always',
-    },
-    async execute(args) {
-      try {
-        if (args.action === 'list') {
-          const rows = listSecrets()
-          return text(rows.length === 0 ? 'no stored secrets' : rows.map((row) => `${row.name} (updated ${new Date(row.updatedAt).toISOString()})`).join('\n'))
+    {
+      name: 'ssh_upload',
+      description: 'Copy one local file from this AGH host to a remote SSH host over SFTP. The local path is on this machine; the remote path is on the selected host and its parent directories are created. Files that stay local are handled with the local file tools, never this tool.',
+      parameters: object({
+        alias: string({ description: 'Host alias from ssh_list.', maxLength: 128 }),
+        localPath: string({ description: 'Absolute path of the source file on this AGH host.', maxLength: 4096 }),
+        remotePath: string({ description: 'Absolute destination file path on the remote host.', maxLength: 4096 })
+      }, ['alias', 'localPath', 'remotePath']),
+      meta: LOCAL_WRITE_META,
+      async execute(args) {
+        try {
+          const outcome = await engine.upload(args.alias, args.localPath, args.remotePath)
+          return text(`uploaded ${outcome.files} file(s), ${outcome.bytes} bytes`)
+        } catch (error) {
+          return failure(`upload failed: ${messageOf(error)}`)
         }
-        if (args.name === undefined || args.name === '') return failed(`name is required for ${args.action}`)
-        if (args.action === 'remove') {
-          return deleteSecret(args.name) ? text(`removed secret '${args.name}'`) : failed(`secret '${args.name}' not found`)
-        }
-        if (args.value === undefined || args.value === '') return failed('value is required for set')
-        setSecret(args.name, args.value)
-        return text(`stored secret '${args.name}'`)
-      } catch (error) {
-        return failed(`ssh_secret failed: ${message(error)}`)
       }
     },
-  }
+    {
+      name: 'ssh_download',
+      description: 'Copy one remote file from a configured SSH host to this AGH host over SFTP. Directory download is not supported; download files individually. Files already on this machine are read with the local file tools, never this tool.',
+      parameters: object({
+        alias: string({ description: 'Host alias from ssh_list.', maxLength: 128 }),
+        remotePath: string({ description: 'Absolute source file path on the remote host.', maxLength: 4096 }),
+        localPath: string({ description: 'Absolute destination file path on this AGH host.', maxLength: 4096 })
+      }, ['alias', 'remotePath', 'localPath']),
+      meta: LOCAL_WRITE_META,
+      async execute(args) {
+        try {
+          const outcome = await engine.download(args.alias, args.remotePath, args.localPath)
+          return text(`downloaded ${outcome.bytes} bytes`)
+        } catch (error) {
+          return failure(`download failed: ${messageOf(error)}`)
+        }
+      }
+    },
+    {
+      name: 'ssh_tunnel',
+      description: 'Manage local port-forward tunnels to a configured SSH host. Start a listener on 127.0.0.1 that reaches a remote internal service (database, web UI, API) through the SSH connection; list active tunnels, stop one by id, or stop all tunnels for an alias. Tunnels only listen on loopback.',
+      parameters: object({
+        action: literals('start', 'list', 'stop', 'stop-all'),
+        alias: optional(string({ description: 'Host alias; required for start, optional for stop-all.', maxLength: 128 })),
+        remotePort: optional(integer({ description: 'Port on the remote side; required for start.', minimum: 1, maximum: 65535 })),
+        remoteHost: optional(string({ description: 'Remote address to forward to; default 127.0.0.1, meaning the SSH server itself.', maxLength: 253 })),
+        localPort: optional(integer({ description: 'Local listening port; default is an automatically assigned free port.', minimum: 1, maximum: 65535 })),
+        tunnelId: optional(string({ description: 'Tunnel id; required for stop.', maxLength: 64 }))
+      }, ['action']),
+      meta: TUNNEL_META,
+      async execute(args) {
+        try {
+          if (args.action === 'list') {
+            const tunnels = engine.listTunnels()
+            return text(tunnels.length === 0 ? 'no active tunnels' : tunnels.map(renderTunnel).join('\n'))
+          }
+          if (args.action === 'start') {
+            if (!args.alias || !args.remotePort) return failure('ssh_tunnel start requires alias and remotePort')
+            const tunnel = await engine.startTunnel(args.alias, {
+              remotePort: args.remotePort,
+              remoteHost: args.remoteHost,
+              localPort: args.localPort
+            })
+            return tunnel.state === 'failed'
+              ? failure(`tunnel failed: ${tunnel.error || 'unknown error'}`)
+              : text(`tunnel started: ${renderTunnel(tunnel)}`)
+          }
+          if (args.action === 'stop') {
+            if (!args.tunnelId) return failure('ssh_tunnel stop requires tunnelId')
+            return engine.stopTunnel(args.tunnelId)
+              ? text(`stopped ${args.tunnelId}`)
+              : failure(`tunnel "${args.tunnelId}" not found`)
+          }
+          if (args.action === 'stop-all') {
+            return text(`stopped ${engine.stopAllTunnels(args.alias)} tunnel(s)`)
+          }
+          return failure(`unknown action "${String(args.action)}"`)
+        } catch (error) {
+          return failure(`tunnel error: ${messageOf(error)}`)
+        }
+      }
+    },
+    {
+      name: 'ssh_cluster',
+      description: 'Run one command concurrently across selected SSH hosts. At least one of aliases, environment or tags must limit the target set; tags match all listed tags. Per-host output is tail-truncated and every failure is reported separately.',
+      parameters: object({
+        command: string({ description: 'Shell command to run on every matched host.', maxLength: 65536 }),
+        aliases: optional(array(string({ maxLength: 128 }), { description: 'Alias filter; at least one selector is required.', maxItems: 64 })),
+        environment: optional(string({ description: 'Environment filter; at least one selector is required.', maxLength: 64 })),
+        tags: optional(array(string({ maxLength: 64 }), { description: 'ALL-tags filter; at least one selector is required.', maxItems: 16 })),
+        timeoutMs: optional(integer({ description: 'Per-host command timeout in milliseconds; default 60000.', minimum: 1, maximum: 3600000 })),
+        maxWorkers: optional(integer({ description: 'Concurrency cap; default 8.', minimum: 1, maximum: 32 }))
+      }, ['command']),
+      meta: REMOTE_READ_META,
+      async execute(args, context) {
+        try {
+          const hasSelector = (args.aliases?.length || 0) > 0 || Boolean(args.environment) || (args.tags?.length || 0) > 0
+          if (!hasSelector) return failure('ssh_cluster requires aliases, environment, or tags to limit the target set')
+          const results = await engine.cluster({
+            command: args.command,
+            aliases: args.aliases,
+            environment: args.environment,
+            tags: args.tags,
+            timeoutMs: args.timeoutMs ?? 60_000,
+            maxWorkers: args.maxWorkers,
+            signal: context?.signal
+          })
+          if (results.length === 0) return text('no hosts matched')
+          const lines = results.map((result) => {
+            const status = result.ok ? 'ok' : result.timedOut ? 'timed out' : 'failed'
+            const header = `${result.alias}: ${status} [exit code: ${result.exitCode ?? 'null'}]${result.error ? ` (${result.error})` : ''}`
+            const out = tailBytes(result.stdout || '', 4096)
+            const err = tailBytes(result.stderr || '', 2048)
+            const detail = [out.text ? `stdout:\n${out.text}` : '', err.text ? `stderr:\n${err.text}` : ''].filter(Boolean).join('\n')
+            return detail ? `${header}\n${detail}` : header
+          })
+          return text(lines.join('\n'))
+        } catch (error) {
+          return failure(`ssh_cluster failed: ${messageOf(error)}`)
+        }
+      }
+    }
+  ]
 }
 
-export const aghSsh = {
+export const main = {
+  name: 'agh-ssh',
   inject: ['tools', 'skills'],
-  apply(ctx, config) {
-    const settings = config && typeof config === 'object' ? config : {}
-    if (settings.enabled === false) return
-    setConnectTimeoutMs(settings.connectTimeoutMs)
-    ctx.tools.register(hostListTool())
-    ctx.tools.register(hostAdminTool())
-    ctx.tools.register(secretTool())
-    ctx.tools.register(lsTool())
-    ctx.tools.register(testTool())
-    ctx.tools.register(keysTool())
-    ctx.tools.register(execTool())
-    ctx.tools.register(transferTool('ssh_upload', 'upload'))
-    ctx.tools.register(transferTool('ssh_download', 'download'))
-    ctx.tools.register(tunnelTool())
-    ctx.tools.register(clusterTool())
-    const teardown = () => stopAllTunnels()
-    if (typeof ctx.effect === 'function') ctx.effect(() => teardown)
-    process.once('exit', teardown)
+  apply(ctx, config = {}) {
+    const engine = new SshEngine({ connectTimeoutMs: config?.connectTimeoutMs })
+    ctx.effect?.(() => () => engine.dispose(), 'agh-ssh: connection pool')
+    for (const tool of createTools(engine)) ctx.tools.register(tool)
     ctx.skills.register({
-      name: 'ssh-remote',
-      description:
-        'Use when a task must run commands, transfer files or open tunnels on a remote machine over SSH. Covers host discovery, the registry format, key-based authentication limits and tool selection.',
-      body: readFileSync(new URL('./skills/ssh-remote/SKILL.md', import.meta.url), 'utf8'),
+      name: 'ssh-operations',
+      description: 'Choose a host, run remote commands safely, transfer files, open loopback tunnels and roll one command across a host group.',
+      body: readSkillBody()
     })
-  },
+  }
 }
 
-export default aghSsh
+export default main

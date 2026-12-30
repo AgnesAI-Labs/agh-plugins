@@ -1,42 +1,35 @@
 {
   "name": "@linxin666/agh-ssh",
-  "version": "0.4.41",
-  "description": "Remote SSH operations for Agnes Harness: a host registry (import from ~/.ssh/config), agent tools for exec / upload / download / local port-forward tunnels / cluster execution, driven by the system OpenSSH client.",
+  "version": "0.4.45",
+  "description": "Remote SSH operations for AGH: a host inventory imported from the OpenSSH client config, a persistent connection pool, remote command execution, SFTP transfers, local port-forward tunnels and cluster execution, exposed as six agent tools plus an operations skill.",
   "type": "module",
   "license": "Apache-2.0",
-  "exports": {
-    "./locale/en.json": "./locale/en.json",
-    "./locale/zh.json": "./locale/zh.json",
-    ".": "./index.mjs"
-  },
+  "exports": "./index.mjs",
   "files": [
     "index.mjs",
     "src",
-    "skills",
+    "vendor",
+    "SKILL.md",
     "README.md",
     "LICENSE",
-    "icon.svg",
-    "locale",
-    "test"
+    "THIRD-PARTY-NOTICES.md"
   ],
   "engines": {
-    "node": ">=24.10",
-    "agh": ">=0.1.0 <0.2.0"
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=24.10"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/zhu1090093659/dsh-web.git"
-  },
+  "keywords": [
+    "agnes-plugin",
+    "ssh",
+    "remote-operations",
+    "sftp",
+    "tunnel",
+    "cluster"
+  ],
   "agnes": {
-    "provides": [
-      "tool",
-      "skills"
-    ],
     "plugins": [
       {
-        "export": "aghSsh",
-        "id": "ext:linxin666.agh-ssh/main",
-        "runtime": "in-process",
+        "export": "main",
         "apiRange": "^5.0.0",
         "inject": [
           "tools",
@@ -44,60 +37,56 @@
         ],
         "metadata": {
           "displayName": "SSH remote operations",
-          "summary": "Runs commands, transfers files and opens tunnels on configured SSH hosts.",
-          "description": "Host registry with import from the OpenSSH client configuration, plus tools for remote exec, file transfer, local port-forward tunnels and concurrent cluster execution.",
+          "summary": "Host inventory, pooled remote execution, SFTP transfer, local tunnels and cluster runs.",
+          "description": "Reads the OpenSSH client config (and an optional AGH host file) into one inventory, reuses a persistent SSH connection per host, and exposes ssh_list, ssh_exec, ssh_upload, ssh_download, ssh_tunnel and ssh_cluster. Credentials stay in the operating system's SSH agent or environment; the host file stores only paths and variable names.",
           "locales": {
             "zh-CN": {
-              "displayName": "SSH 远程操作",
-              "summary": "在已配置的 SSH 主机上执行命令、传输文件并建立隧道。",
-              "description": "带主机注册表的 SSH 远程操作插件，可从 OpenSSH 客户端配置导入主机，提供远程执行、文件传输、本地端口转发隧道与集群并发执行工具。"
-            }
-          }
-        },
-        "configSchema": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "enabled": {
-              "type": "boolean",
-              "default": true,
-              "description": "Register the SSH tools and the ssh-remote skill.",
-              "x-locales": {
-                "zh-CN": {
-                  "description": "注册 SSH 工具与 ssh-remote 技能。"
-                }
-              }
+              "displayName": "SSH 远程运维",
+              "summary": "主机清单、连接池远程执行、SFTP 传输、本地端口转发与集群执行。",
+              "description": "从 OpenSSH 客户端配置与可选的主机文件读取主机清单，按主机复用持久连接，提供 ssh_list、ssh_exec、ssh_upload、ssh_download、ssh_tunnel、ssh_cluster 六个工具。凭据留在系统 SSH agent 或环境变量中，主机文件只保存路径与变量名。"
             },
-            "connectTimeoutMs": {
-              "type": "integer",
-              "minimum": 1000,
-              "maximum": 600000,
-              "default": 15000,
-              "description": "Connection and authentication ceiling for ssh and scp.",
-              "x-locales": {
-                "zh-CN": {
-                  "description": "ssh 与 scp 的连接和认证上限，单位毫秒。"
-                }
-              }
+            "en": {
+              "displayName": "SSH remote operations",
+              "summary": "Host inventory, pooled remote execution, SFTP transfer, local tunnels and cluster runs.",
+              "description": "Reads the OpenSSH client config and an optional host file into one inventory, reuses one persistent connection per host, and exposes six SSH tools. Credentials stay in the SSH agent or environment variables."
             }
           }
         }
       }
     ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
     "metadata": {
       "displayName": "SSH remote operations",
-      "summary": "Runs commands, transfers files and opens tunnels on configured SSH hosts.",
-      "description": "Host registry with import from the OpenSSH client configuration, plus tools for remote exec, file transfer, local port-forward tunnels and concurrent cluster execution.",
+      "summary": "Host inventory, pooled remote execution, SFTP transfer, local tunnels and cluster runs.",
+      "description": "Six SSH tools over a persistent connection pool, with the host inventory read from the OpenSSH client config and an optional AGH host file.",
       "locales": {
         "zh-CN": {
-          "displayName": "SSH 远程操作",
-          "summary": "在已配置的 SSH 主机上执行命令、传输文件并建立隧道。",
-          "description": "带主机注册表的 SSH 远程操作插件，可从 OpenSSH 客户端配置导入主机，提供远程执行、文件传输、本地端口转发隧道与集群并发执行工具。"
+          "displayName": "SSH 远程运维",
+          "summary": "主机清单、连接池远程执行、SFTP 传输、本地端口转发与集群执行。",
+          "description": "六个 SSH 工具共用一个持久连接池；主机清单来自 OpenSSH 客户端配置与可选的 AGH 主机文件。"
+        },
+        "en": {
+          "displayName": "SSH remote operations",
+          "summary": "Host inventory, pooled remote execution, SFTP transfer, local tunnels and cluster runs.",
+          "description": "Six SSH tools over one persistent connection pool, with hosts read from the OpenSSH client config and an optional AGH host file."
         }
       }
     }
   },
-  "scripts": {
-    "test": "node --test test/plugin.test.mjs"
+  "aghMarketExample": {
+    "icon": "globe",
+    "zh": [
+      "列出手头可用的 SSH 主机，并说明每台主机的认证方式",
+      "运行 ssh_list，查询留空",
+      "返回主机别名、地址、端口、用户和认证方式的表格"
+    ],
+    "en": [
+      "List the SSH hosts that are available and show how each one authenticates",
+      "Run ssh_list with an empty query",
+      "Returns a table of alias, address, port, user and authentication kind"
+    ]
   }
 }
