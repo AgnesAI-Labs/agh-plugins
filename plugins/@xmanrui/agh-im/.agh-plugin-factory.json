@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@xmanrui/agh-im",
+  "version": "5.16.1",
+  "canonicalId": "npm:@xmanrui/dsh-im@5.16.3",
+  "originRepo": "xmanrui/dsh-im",
+  "sourceDigest": "sha256:0e6e904505e3551647338b66f1768a0ba10ed5cae975adcf1ce5d80a52afcb9a",
+  "candidateDigest": "sha256:053dbb8676c83a81cdd816f94cf9764f87f662a0253f67dd31672e0dcb49e23c"
+}
