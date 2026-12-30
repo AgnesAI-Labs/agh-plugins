@@ -1,0 +1,90 @@
+{
+  "name": "@linxin666/agh-agents-antigravity",
+  "version": "0.4.45",
+  "description": "Antigravity CLI adapter for Agnes Harness: renders the exact agy launch for one-shot and acp profiles, runs the one-shot form without a shell, and reads the JSON result envelope.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./index.mjs",
+  "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "antigravity",
+    "agy",
+    "acp",
+    "harness-adapter",
+    "headless-cli"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "export": "antigravityAdapter",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Antigravity CLI",
+          "summary": "Render and run the Antigravity CLI launch for a harness profile, and read its JSON result envelope.",
+          "description": "Owns the protocol between a harness profile and the Antigravity headless CLI: the one-shot argv with the prompt as one token, the acp launch a persistent session drives, the settings, model, effort, agent and app-data-directory placement each shape requires, and the envelope reading that turns stdout into a verdict with a session id.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "Antigravity 命令行",
+              "summary": "渲染并执行 harness 配置的 Antigravity 启动参数，并解析其 JSON 结果信封。",
+              "description": "负责 harness 配置与 Antigravity 无头命令行之间的协议：一次性启动的完整参数（提示词作为单个参数）、由常驻会话驱动的 acp 启动、两种形态各自要求的 settings、model、effort、agent 与数据目录位置，以及把标准输出解析为结论与会话 id 的信封读取规则。"
+            }
+          }
+        },
+        "id": "ext:agh-agents-antigravity/main",
+        "runtime": "in-process"
+      }
+    ],
+    "metadata": {
+      "displayName": "Antigravity CLI",
+      "summary": "Render and run the Antigravity CLI launch for a harness profile, and read its JSON result envelope.",
+      "description": "Renders the exact agy launch for a one-shot or acp profile, runs the one-shot form without a shell, and reads the JSON result envelope into a verdict with a session id.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "Antigravity 命令行",
+          "summary": "渲染并执行 harness 配置的 Antigravity 启动参数，并解析其 JSON 结果信封。",
+          "description": "为一次性或 acp 配置渲染精确的 agy 启动参数，不经 shell 执行一次性形态，并把 JSON 结果信封解析为结论与会话 id。"
+        }
+      }
+    },
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "code",
+    "zh": [
+      "用 Antigravity 跑一次一次性任务，先看清启动参数再执行",
+      "antigravity_plan prompt=Summarise the repository README in five bullet points.",
+      "返回按顺序排列的参数表：agy、--prompt=<prompt>、--output-format json、--dangerously-skip-permissions，可交给 antigravity_run 执行"
+    ],
+    "en": [
+      "Run one Antigravity task in the one-shot form, checking the launch before paying for a process",
+      "antigravity_plan prompt=Summarise the repository README in five bullet points.",
+      "Returns the ordered argv table — agy, --prompt=<prompt>, --output-format json, --dangerously-skip-permissions — which antigravity_run then executes"
+    ],
+    "tool": {
+      "name": "antigravity_plan",
+      "input": {
+        "prompt": "Summarise the repository README in five bullet points."
+      }
+    }
+  }
+}
