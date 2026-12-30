@@ -1,0 +1,93 @@
+{
+  "name": "agh-liangshen",
+  "version": "0.4.45",
+  "description": "梁神模式（Anchored Standard）：把「锚定工作纪律 + 派发规则 R0–R9 + 事实台账 + 工作上下文」搬进 Agnes 插件面。三条本地工具承载事实台账与派发简报，一条工作上下文行投影随时可见。",
+  "keywords": [
+    "agnes-plugin",
+    "liangshen",
+    "anchored-standard",
+    "fact-ledger",
+    "dispatch-brief",
+    "working-context"
+  ],
+  "icon": "icon.svg",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "SKILL.md",
+    "dispatcher-rules.txt",
+    "README.md",
+    "LICENSE",
+    "icon.svg"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills",
+          "projections"
+        ],
+        "metadata": {
+          "displayName": "梁神模式",
+          "summary": "锚定工作纪律：事实台账、派发简报、一行工作上下文，配 R0–R9 派发规则技能。",
+          "description": "上游是宿主预设：它把最小人格、派发规则、工具分页、事实台账与工作上下文注入宿主提示，并提供客户端拨杆。本插件把这些语义映射到 Agnes 社区插件面——事实台账（liangshen_fact_register / liangshen_fact_list）、一行工作上下文（liangshen_working_context）与 R5 派发简报（liangshen_dispatch_brief）作为真实工具落盘在本机，预设配置（presentation、dispatcher、planApprovalGate 等）由 liangshen_settings 读写，纪律与派发规则原文打包为 liangshen-anchored-standard 技能。",
+          "locales": {
+            "en": {
+              "displayName": "LiangShen mode",
+              "summary": "Anchored working discipline: fact ledger, dispatch brief and a one-line working context, with the R0–R9 dispatch rules as a skill.",
+              "description": "Upstream is a host preset: it injects a minimal persona, dispatch rules, tool paging, a fact ledger and a working-context line into the host prompt and adds a client lever. This plugin maps those semantics onto the Agnes community plugin surfaces — the fact ledger (liangshen_fact_register / liangshen_fact_list), a one-line working context (liangshen_working_context) and the R5 dispatch brief (liangshen_dispatch_brief) as real tools persisted locally, the preset switches (presentation, dispatcher, planApprovalGate and friends) read and written by liangshen_settings, and the discipline plus dispatch rules shipped verbatim as the liangshen-anchored-standard skill."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "梁神模式",
+      "summary": "锚定工作纪律：事实台账、派发简报、一行工作上下文，配 R0–R9 派发规则技能。",
+      "description": "上游是宿主预设：它把最小人格、派发规则、工具分页、事实台账与工作上下文注入宿主提示，并提供客户端拨杆。本插件把这些语义映射到 Agnes 社区插件面——事实台账（liangshen_fact_register / liangshen_fact_list）、一行工作上下文（liangshen_working_context）与 R5 派发简报（liangshen_dispatch_brief）作为真实工具落盘在本机，预设配置（presentation、dispatcher、planApprovalGate 等）由 liangshen_settings 读写，纪律与派发规则原文打包为 liangshen-anchored-standard 技能。",
+      "locales": {
+        "en": {
+          "displayName": "LiangShen mode",
+          "summary": "Anchored working discipline: fact ledger, dispatch brief and a one-line working context, with the R0–R9 dispatch rules as a skill.",
+          "description": "Upstream is a host preset: it injects a minimal persona, dispatch rules, tool paging, a fact ledger and a working-context line into the host prompt and adds a client lever. This plugin maps those semantics onto the Agnes community plugin surfaces — the fact ledger (liangshen_fact_register / liangshen_fact_list), a one-line working context (liangshen_working_context) and the R5 dispatch brief (liangshen_dispatch_brief) as real tools persisted locally, the preset switches (presentation, dispatcher, planApprovalGate and friends) read and written by liangshen_settings, and the discipline plus dispatch rules shipped verbatim as the liangshen-anchored-standard skill."
+        }
+      }
+    }
+  },
+  "aghMarketExample": {
+    "icon": "sparkles",
+    "zh": [
+      "切到梁神模式，用锚定纪律跑一个长任务：先钉住硬约束，再按 R5 写派发简报。",
+      "liangshen_dispatch_brief：goal=补齐登录限流,boundary=仅 src/auth/**,acceptance=300 次/分钟限流并有单测",
+      "返回一份可直接发给子 agent 的紧凑增量简报：目标、改动边界、验收标准与证据栏各就各位，缺项会被明确指出。"
+    ],
+    "en": [
+      "Switch to LiangShen mode and run a long task with the anchored standard: pin the hard constraints first, then write the R5 dispatch brief.",
+      "liangshen_dispatch_brief: goal=add login rate limiting, boundary=src/auth/** only, acceptance=300 req/min plus a unit test",
+      "Returns a compact delta brief ready to hand to a subagent, with goal, boundary, acceptance criteria and evidence slots filled in and missing fields named."
+    ],
+    "tool": {
+      "name": "liangshen_dispatch_brief",
+      "input": {
+        "goal": "Add login rate limiting to the auth service",
+        "boundary": "src/auth/** only; no schema or API contract changes",
+        "constraints": "Keep the existing 429 response body; no new dependency",
+        "acceptance": "300 requests per minute per IP, a unit test covers the rejection path",
+        "evidence": "Test output plus a curl trace showing the 429"
+      }
+    }
+  }
+}
