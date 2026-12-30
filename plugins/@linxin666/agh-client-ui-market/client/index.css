@@ -214,3 +214,77 @@
   opacity: 0.6;
   cursor: progress;
 }
+
+.market-desc {
+  margin: 2px 0 0;
+  color: #52627a;
+  font-size: 13px;
+}
+
+.market-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  color: #40536d;
+  font-size: 12px;
+}
+
+.market-like {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #cdd7e6;
+  background: #fff;
+  color: #7d5a86;
+  cursor: pointer;
+}
+
+.market-like-on {
+  border-color: #b4648f;
+  background: #fdeef5;
+  color: #9c2f66;
+}
+
+.market-link {
+  color: #2f5fa8;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.market-link:hover {
+  text-decoration: underline;
+}
+
+.market-call {
+  display: block;
+  margin-top: 8px;
+  padding: 6px 8px;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: #eef2f8;
+  color: #2c3a52;
+  font-size: 12px;
+  white-space: pre;
+}
+
+.market-bulk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.market-hint {
+  color: #52627a;
+  font-size: 12px;
+}
+
+.market-name {
+  color: #17263a;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.market-name:hover {
+  text-decoration: underline;
+}

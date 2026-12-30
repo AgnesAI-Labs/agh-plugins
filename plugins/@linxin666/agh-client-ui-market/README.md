@@ -28,13 +28,29 @@ This package converts the upstream workshop browser card and its loopback instal
 
 `market.provenance.json` 记录 `version`、`source`、`kind`、`id`、`installedAt` 与每个文件的 sha256。
 
+## 页面能力 / Page behaviour
+
+- 打开页面即并行读取四类清单（皮肤、宠物、插件、预设）、`/manifest/editor-picks.json`、`/api/stats` 与 `/api/npm-downloads`，「刷新目录」重复同一组读取；清单不可达时显示空状态与重试提示。
+- 字段沿用上游清单契约：`id`、`name`/`nameEn`/`displayName`、`description`/`descriptionEn`、`rank`、`version`、`preview {light,dark}`、`previews`、`spritesheet`、`category`/`subcategory`、`npm`、`repo`、`tags`。
+- 统计沿用上游响应：`/api/stats` 为 `{skin,pet,plugin,preset,installs:{kind:{id:count}}}`，每张卡显示 `赞 <votes>` 与 `安装 <count>`；`/api/npm-downloads` 为 `{downloads:{包名:次数}}`，按清单里的 `npm` 包名取数并显示为 `npm 近 30 天 <n>`。
+- 排序与站点一致：先按票数降序，再按清单 `rank`（缺省排后）；分类词表沿用 `categories.ts`。
+- 点赞按设备计：以匿名设备指纹提交 `POST /api/like`（`kind`、`asset_id`、`device_fp`），先乐观加一，成功用响应里的 `votes` 覆盖，失败恢复原值并在状态行说明；同一设备不重复计票。
+- 卡片标题在清单给出 `repo` 时链接到源码仓库（皮肤与插件另显示「源码仓库」）；每张卡片都有「预览」动作：皮肤打开 `preview.html?skin=<id>&theme=light&chrome=0` 试穿器，其余类型打开工坊站点；清单提供的相对预览图（`preview.light`/`preview.dark`/`previews`/`spritesheet`，如 `a.png`、`idle.gif`）按集市源解析为绝对地址。
+- 计数标签随语言切换：中文 `安装 N` / `npm 近 30 天 N` / `赞 N`，英文 `N installs` / `npm N last 30d` / `Like N`；安装数大于 0 时才显示，npm 下载数只在清单给出 `npm` 包名时显示。
+- 页面不设置客户端请求超时：发布清单约 190 KiB、慢链路实测 68.5 秒，固定 8 秒截止会把健康站点显示成离线（上游 #1941）；失败由网络层自行报错并显示离线状态。
+- 「复制全部安装指令」一次写出当前屏幕内所有条目的安装调用；每张卡片的复制结果直接渲染在卡片上。
+
 ## 已知边界 / Known limits
 
-- 社区插件（`plugin` 标签）由 npm 规格安装，属于插件管理器的职责；本包提供目录浏览、`market_plugin_resolve` 规格校验与卡片上的 spec 展示，安装步骤由宿主插件管理器执行。
-- 页面模块没有文件写入能力，故每张卡片的安装动作会校验条目并把完整的工具调用复制到状态行，供操作者在会话中执行；本包不声明无法兑现的客户端服务。
-- 「刷新目录」按当前标签取清单：资产标签只替换该标签自己的条目，其余标签保留；「精选」清单是 `{ kind, id }` 引用，页面把它们解析到已有条目上，仅当引用的条目尚未出现时补一张卡片，解析不出合法引用时保持现有目录不动。集市不可达时屏幕上的目录保持不变。
-- 插件卡片显示目录里的真实 npm spec，不合成版本号；插件没有文件清单，因此不产生计划行，规格由 `market_plugin_resolve` 校验。
+- 页面无法访问宿主文件系统或工具面（作者参考明确：浏览器没有 `ctx.tools.invoke`），因此安装动作是把校验过的完整 `market_install` / `market_plugin_resolve` 调用交给会话执行，按钮如实标为「复制安装指令」，不声称已经写入。
+- 社区插件（`plugin` 标签）由 npm 规格安装，属于宿主插件管理器的职责；本包提供目录浏览与 `market_plugin_resolve` 规格校验，安装与启用由操作者在宿主插件管理页完成。
 - 资产落盘目录完全由 `market_install` 的 `root` 参数决定，本包不假设主机上的资产扫描路径。
+- 两个网络工具的 `timeoutSec` 默认 120 秒、范围 30 – 600，`market_catalog` 默认重试 2 次，与上游安装策略一致（清单实测 68.5 秒）。
+- 站点统计与点赞数取自公开接口；接口不可达时卡片只显示能读到的字段。
+
+## 市场预览 / Market preview
+
+页面仅在带 `agh-market-preview=sample` 查询串时渲染固定的公开示例目录（并标记 `data-agh-market-preview="sample"`）；普通安装始终从实时清单开始。
 
 ## 许可
 

@@ -76,7 +76,10 @@ const PLAN_PROPERTIES = {
 const CATALOG_PROPERTIES = {
   kind: CATALOG_KIND_SCHEMA,
   limit: num({ default: 20, description: '最多返回多少条，1 – 200。' }),
-  timeoutSec: num({ default: 5, description: '单次请求超时秒数，1 – 120。' }),
+  timeoutSec: num({
+    default: FETCH_TIMEOUT_MS / 1000,
+    description: '单次请求超时秒数，30 – 600；默认 120 秒，与上游发布清单在慢链路上实测 68.5 秒一致。',
+  }),
 }
 
 const INSTALL_PROPERTIES = {
@@ -84,7 +87,10 @@ const INSTALL_PROPERTIES = {
   id: str({ default: 'aurora-dawn', description: '集市资产 id。' }),
   root: str({ default: '/tmp/agh-market-assets', description: '资产根目录，必须是调用方给出的绝对路径。' }),
   force: bool({ default: false, description: '目标目录已存在时是否先删除再替换。' }),
-  timeoutSec: num({ default: 60, description: '单次请求超时秒数，5 – 300。' }),
+  timeoutSec: num({
+    default: FETCH_TIMEOUT_MS / 1000,
+    description: '单次请求超时秒数，30 – 600；默认 120 秒，与上游安装策略一致。',
+  }),
   retries: num({ default: 2, description: '失败重试次数，0 – 4。' }),
 }
 
@@ -104,7 +110,7 @@ function assetsRoot(root) {
 }
 
 function vaultNote() {
-  return '本包只校验规格；安装由宿主插件管理器完成，页面把这条 spec 交给操作者执行。'
+  return '本包只校验规格，不调用插件管理器；页面把这条 spec 交给操作者和宿主的插件管理页执行。'
 }
 
 function describeError(err) {
@@ -164,7 +170,7 @@ const MARKET_TOOLS = [
   {
     name: 'market_plugin_resolve',
     description:
-      '校验社区插件的安装规格（npm 名称加可选版本），返回规范化后的 spec、包名与版本，交回宿主的插件管理器执行。纯本地计算，不联网、不写盘。',
+      '校验社区插件的安装规格（npm 名称加可选版本），返回规范化后的 spec、包名与版本。纯本地计算，不联网、不写盘；实际安装由宿主插件管理器执行，本工具只产出可交给它的规格。',
     parameters: obj(
       {
         spec: str({ default: 'sample-pet-runner@0.6.1', description: '目录里的插件规格，如 @sample/market-peek@0.3.2。' }),
@@ -176,17 +182,16 @@ const MARKET_TOOLS = [
       const spec = typeof args.spec === 'string' && args.spec.trim() !== '' ? args.spec.trim() : 'sample-pet-runner@0.6.1'
       if (!PLUGIN_SPEC_RE.test(spec)) return failure(`插件规格不合法：${spec}`)
       const at = spec.lastIndexOf('@')
-      const scoped = spec.startsWith('@')
-      const cut = scoped ? at > 0 : at > 0
-      const name = cut ? spec.slice(0, at) : spec
-      const version = cut ? spec.slice(at + 1) : ''
+      const named = at > 0
+      const name = named ? spec.slice(0, at) : spec
+      const version = named ? spec.slice(at + 1) : ''
       return text(
         JSON.stringify(
           {
             spec,
             name,
             version: version === '' ? 'latest' : version,
-            install: 'host plugin manager',
+            install: 'host plugin manager (operator runs it)',
             note: vaultNote(),
           },
           null,
@@ -224,18 +229,29 @@ const MARKET_TOOLS = [
       const kind = args.kind ?? 'skin'
       if (!isCatalogKind(kind)) return failure(`未知目录视图：${String(kind)}`)
       const limit = Math.min(200, Math.max(1, Math.floor(Number(args.limit) || 20)))
-      const timeoutSec = Math.min(120, Math.max(1, Number(args.timeoutSec) || 5))
+      const timeoutSec = Math.min(600, Math.max(30, Number(args.timeoutSec) || FETCH_TIMEOUT_MS / 1000))
       try {
-        const manifest = await fetchManifest(kind, { timeoutMs: timeoutSec * 1000, retries: 1 })
-        const items = manifest.items.slice(0, limit).map((item) => ({
-          id: String(item.id ?? ''),
-          version: typeof item.version === 'string' ? item.version : '',
-          files: Array.isArray(item.files) ? item.files.length : 0,
-          /* Community entries install by spec; asset entries install by file list. */
-          spec: typeof item.spec === 'string' && item.spec !== '' ? item.spec : typeof item.id === 'string' ? item.id : '',
-          author: typeof item.author === 'string' ? item.author : '',
-          downloads: Number.isFinite(Number(item.downloads)) ? Number(item.downloads) : 0,
-        }))
+        const manifest = await fetchManifest(kind, { timeoutMs: timeoutSec * 1000, retries: DEFAULT_INSTALL_RETRIES })
+        const items = manifest.items.slice(0, limit).map((item) => {
+          const id = String(item.id ?? '')
+          const npm = typeof item.npm === 'string' ? item.npm : ''
+          const repo = typeof item.repo === 'string' ? item.repo : ''
+          return {
+            id,
+            name: typeof item.name === 'string' ? item.name : '',
+            version: typeof item.version === 'string' ? item.version : '',
+            rank: Number.isFinite(Number(item.rank)) ? Number(item.rank) : null,
+            category: typeof item.category === 'string' ? item.category : '',
+            subcategory: typeof item.subcategory === 'string' ? item.subcategory : '',
+            files: Array.isArray(item.files) ? item.files.length : 0,
+            author: typeof item.author === 'string' ? item.author : '',
+            npm,
+            repo,
+            /* Community entries install by the npm name the manifest publishes, a
+               plain https repository URL otherwise, and only then by id. */
+            spec: npm || repo || id,
+          }
+        })
         return text(JSON.stringify(items, null, 2))
       } catch (err) {
         return failure(`${describeError(err)}\n集市源：${MARKET_ORIGIN}（可在市场页手动刷新，或在网络恢复后重试）`)
@@ -254,7 +270,7 @@ const MARKET_TOOLS = [
       const kind = args.kind ?? 'skin'
       const id = args.id ?? 'aurora-dawn'
       if (!isKind(kind)) return failure(`未知资产类型：${String(kind)}`)
-      const timeoutSec = Math.min(300, Math.max(5, Number(args.timeoutSec) || 60))
+      const timeoutSec = Math.min(600, Math.max(30, Number(args.timeoutSec) || FETCH_TIMEOUT_MS / 1000))
       const retries = Math.min(4, Math.max(0, Math.floor(Number(args.retries ?? DEFAULT_INSTALL_RETRIES))))
       const timeoutMs = timeoutSec * 1000
       let plan

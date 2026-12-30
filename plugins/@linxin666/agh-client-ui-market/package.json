@@ -1,6 +1,6 @@
 {
   "name": "@linxin666/agh-client-ui-market",
-  "version": "0.4.43",
+  "version": "0.4.45",
   "description": "Market workshop for Agnes Harness: a profile page that browses skins, pets and presets, plus host tools that build a validated download plan, read the public catalog and install an asset atomically with a provenance file.",
   "keywords": [
     "agh-plugin",
