@@ -1,0 +1,79 @@
+{
+  "name": "@linxin666/agh-client-ui-task-board",
+  "version": "0.4.45",
+  "description": "Host-authoritative task board ledger for AGH: eight task_board_* agent tools over one atomic JSON store, with columns, subtask trees, permission gating, real execution records and timezone-aware cron scheduling.",
+  "type": "module",
+  "exports": "./index.mjs",
+  "license": "Apache-2.0",
+  "keywords": [
+    "agnes-plugin",
+    "task-board",
+    "kanban",
+    "task-management",
+    "cron",
+    "subtask"
+  ],
+  "homepage": "https://github.com/zhu1090093659/dsh-web",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhu1090093659/dsh-web.git"
+  },
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "agnes": {
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "任务看板账本",
+          "summary": "八个 task_board_* 工具管理的本机任务看板，含子任务、执行记录与定时计划。",
+          "description": "把上游 Web GUI 任务看板的宿主侧能力收敛成一个 AGH 插件：一份原子写入的 JSON 账本，加上 list/get/create/update/set_parent/run/manage/schedule 八个工具与一个 task-board 技能。卡片有列、父链接、标签、权限与执行记录；子任务层数可配（默认 1，最多 3）；定时计划支持 5 段 cron 与一次性触发、IANA 时区，并按读取时求值、错过不补跑。AGH 没有宿主级会话启动器与看板界面：run 只领取卡片并返回 prompt，由当前会话或其子 agent 执行，再用 record-outcome 写回结论；高于会话默认的权限只能由部署方调整，工具不会替人确认。"
+        },
+        "id": "ext:@linxin666/agh-client-ui-task-board/main"
+      }
+    ],
+    "metadata": {
+      "displayName": "任务看板账本",
+      "summary": "八个 task_board_* 工具管理的本机任务看板，含子任务、执行记录与定时计划。",
+      "description": "把上游 Web GUI 任务看板的宿主侧能力收敛成一个 AGH 插件：一份原子写入的 JSON 账本，加上 list/get/create/update/set_parent/run/manage/schedule 八个工具与一个 task-board 技能。卡片有列、父链接、标签、权限与执行记录；子任务层数可配（默认 1，最多 3）；定时计划支持 5 段 cron 与一次性触发、IANA 时区，并按读取时求值、错过不补跑。AGH 没有宿主级会话启动器与看板界面：run 只领取卡片并返回 prompt，由当前会话或其子 agent 执行，再用 record-outcome 写回结论；高于会话默认的权限只能由部署方调整，工具不会替人确认。",
+      "locales": {
+        "en": {
+          "displayName": "Task board ledger",
+          "summary": "A local task board with columns, subtasks, execution records and cron schedules, driven by eight task_board_* tools.",
+          "description": "The host-side part of the upstream Web GUI task board, brought into AGH as one plugin: an atomically written JSON ledger plus list/get/create/update/set_parent/run/manage/schedule tools and a task-board skill. Cards carry a column, a parent link, labels, a permission pin and execution records; the subtask depth limit is configurable (default one level, maximum three); schedules accept 5-field cron and one-shot instants in an IANA zone and are evaluated when the board is read, with missed occurrences skipped. AGH has no host session launcher and no board UI: run claims the card and returns its prompt for the calling session or its subagent to execute, and the outcome comes back through record-outcome; a permission above the deployment default can only be changed by the operator, never confirmed by a tool."
+        }
+      }
+    }
+  },
+  "aghMarketExample": {
+    "icon": "file-text",
+    "zh": [
+      "用任务看板把这周的三个交付拆成父卡和子任务，逐个执行并记下结论。",
+      "输入：task_board_create title=发布 0.4.45，再建两个 parentId 指向它的子卡",
+      "结果：todo 列出现一张父卡与两张子卡，run 后各自留下执行记录"
+    ],
+    "en": [
+      "Break this week's three deliverables into a parent card and subtasks on the task board, then execute them one by one and record each outcome.",
+      "Input: task_board_create title=Release 0.4.45, then two child cards with that parentId",
+      "Outcome: the todo column holds one parent card and two subtasks, each with its own execution record after run"
+    ]
+  }
+}
