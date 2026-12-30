@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Antigravity CLI 智能体",
+    "description": "把 Antigravity 无头 CLI 注册为子智能体 provider。"
+  }
+}

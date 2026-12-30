@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Antigravity CLI Agent",
+    "description": "Registers the Antigravity headless CLI as a child-agent provider."
+  }
+}
