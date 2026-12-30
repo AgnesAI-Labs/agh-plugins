@@ -1,0 +1,62 @@
+{
+  "name": "@linxin666/agh-agents-kimi-code",
+  "version": "0.4.43",
+  "description": "Kimi Code CLI harness adapter for AGH: plans the one-shot and ACP command lines, runs the CLI, and interprets its stream-json event stream.",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "skills",
+    "README.md",
+    "LICENSE",
+    "icon.svg"
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "kimi-code",
+    "harness-adapter",
+    "acp",
+    "agh-plugin"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "agnes": {
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ]
+      }
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "code",
+    "tool": {
+      "name": "kimi_code_invocation",
+      "input": {
+        "prompt": "Summarize the build steps of this repository",
+        "mode": "oneshot",
+        "model": "kimi-k2"
+      }
+    },
+    "zh": [
+      "为 Kimi Code 规划一次性命令行，确认 prompt 是单个参数而不是标准输入",
+      "prompt=Summarize the build steps of this repository，model=kimi-k2，mode=oneshot",
+      "返回 kimi --prompt=Summarize the build steps of this repository --output-format stream-json --model kimi-k2，stdin 为 none"
+    ],
+    "en": [
+      "Plan the Kimi Code one-shot command line and confirm the prompt travels as one argument, not as stdin",
+      "prompt=Summarize the build steps of this repository, model=kimi-k2, mode=oneshot",
+      "Returns kimi --prompt=Summarize the build steps of this repository --output-format stream-json --model kimi-k2 with stdin none"
+    ]
+  }
+}
