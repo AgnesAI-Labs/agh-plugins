@@ -1,0 +1,21 @@
+{
+  "client": {
+    "id": "agent-squads",
+    "entry": "./client.js",
+    "lifetime": "profile",
+    "homeEntries": [
+      {
+        "id": "agent-squads",
+        "placement": "primary",
+        "navigation": {
+          "title": "Agent squads",
+          "order": 63,
+          "icon": "plugin"
+        }
+      }
+    ],
+    "services": [
+      "agents.squads"
+    ]
+  }
+}
