@@ -1,14 +1,14 @@
 // AGH 社区插件：梁神工作纪律与关键事实登记（上游 liangshen 预设的 AGH 转换）。
 //
 // 上游是绑定宿主进程内部的 agent 预设：预设注册表、工具呈现（ptc/原生）、
-// 按需工具族分页、Web 杠杆与设置面板、预测与改写路由都在宿主内部面里。
-// 社区插件只能表达 tools / skills / hooks 等公开面，所以本包移植其中不依赖
-// 宿主内部的两部分：
+// 按需工具族分页、Web 杠杆与设置面板、工具调用注记、预测与改写路由都在宿主
+// 内部面里。社区插件只能表达 tools / skills / hooks 等公开面，所以本包移植
+// 其中不依赖宿主内部的两部分：
 //   - liangshen-mode 技能：精简工作纪律（先查现状、保留结果、验证结果、
 //     如实报告未完成项；重试副作用前先核对当前状态）；
 //   - liangshen_fact_register 工具：会话级关键事实登记，最多 12 条、每条
 //     不超过 160 字符，可按标签或原文撤销；context 钩子把登记内容作为
-//     `[Working Context: ...]` 行注入最新消息旁，抵消长会话遗忘。
+//     `[Working Context: key facts: ...]` 行注入最新消息旁，抵消长会话遗忘。
 //
 // 任何失败都以 { content: [{ type: 'text', text }], isError: true } 返回可读
 // 说明，绝不抛出未捕获异常。
@@ -18,7 +18,6 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const Kind = Symbol.for('TypeBox.Kind')
-const Optional = Symbol.for('TypeBox.Optional')
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
@@ -48,8 +47,15 @@ function ledgerFor(key) {
   return facts
 }
 
+/** 事实是单行锚点：折叠换行与连续空白，再按上限截断。 */
 function trimFact(value, limit) {
-  return typeof value === 'string' ? value.trim().slice(0, limit) : ''
+  if (typeof value !== 'string') return ''
+  return value.replace(/\s+/g, ' ').trim().slice(0, limit)
+}
+
+function readArguments(raw) {
+  if (raw === null || typeof raw !== 'object') return {}
+  return raw
 }
 
 function renderLedger(facts) {
@@ -122,8 +128,10 @@ const parameters = {
 }
 
 export async function apply(ctx) {
-  const disposers = []
+  // 技能正文在 apply 内读取：技能目录缺失时只让这次注册失败，
+  // 不会连整体 import 一起打断。
   const skillBody = readFileSync(SKILL_PATH, 'utf8')
+  const disposers = []
   try {
     disposers.push(
       ctx.tools.register({
@@ -145,7 +153,7 @@ export async function apply(ctx) {
         async execute(args, context) {
           try {
             const facts = ledgerFor(ledgerKey(context))
-            const input = args !== null && typeof args === 'object' ? args : {}
+            const input = readArguments(args)
             const revoke = trimFact(input.revoke, MAX_FACT_CHARS)
             if (revoke !== '') {
               const outcome = revokeFact(facts, revoke)

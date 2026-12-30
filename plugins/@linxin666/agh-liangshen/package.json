@@ -1,13 +1,15 @@
 {
   "name": "@linxin666/agh-liangshen",
-  "version": "0.4.41",
+  "version": "0.4.43",
   "description": "LiangShen (梁神) working discipline for AGH: a compact long-task skill plus a session key-fact register whose entries ride the working-context line next to the newest message.",
   "license": "Apache-2.0",
+  "icon": "icon.svg",
   "type": "module",
   "exports": "./index.mjs",
   "files": [
     "index.mjs",
     "skills",
+    "icon.svg",
     "README.md",
     "LICENSE"
   ],
@@ -28,12 +30,12 @@
         "metadata": {
           "displayName": "梁神模式",
           "summary": "长任务的精简工作纪律：会话级关键事实登记，并把它们挂在最新消息旁边的工作上下文行里。",
-          "description": "把上游梁神预设中可移植的两部分带到 AGH：一份精简工作纪律技能（先查现状、保留结果、验证请求的结果、如实报告未完成项；重试副作用前先核对当前状态），以及一个会话级关键事实登记工具 liangshen_fact_register。登记的事实最多十二条、每条不超过 160 字符，按标签或原文撤销；插件通过 context 钩子把它们作为工作上下文行注入到最新消息旁，避免长会话遗忘硬约束、已确认决策和已失败路径。上游的预设注册表、工具呈现（ptc / 原生）、按需工具族分页、Web 杠杆与设置面板、预测与改写能力依赖宿主进程内部面，不在社区插件可表达范围内，故不包含在本包中。",
+          "description": "把上游梁神预设中可移植的两部分带到 AGH：一份精简工作纪律技能（先查现状、保留结果、验证请求的结果、如实报告未完成项；重试副作用前先核对当前状态），以及一个会话级关键事实登记工具 liangshen_fact_register。登记的事实最多十二条、每条不超过 160 字符，按标签或原文撤销；插件通过 context 钩子把它们作为工作上下文行注入到最新消息旁，避免长会话遗忘硬约束、已确认决策和已失败路径。上游的预设注册表、工具呈现（ptc / 原生）、按需工具族分页、Web 杠杆与设置面板、工具调用注记、预测与改写能力依赖宿主进程内部面，不在社区插件可表达范围内，故不包含在本包中。",
           "locales": {
             "en": {
               "displayName": "LiangShen mode",
               "summary": "A compact long-task working discipline: a session key-fact register whose entries ride the working-context line beside the newest message.",
-              "description": "Brings the portable half of the upstream LiangShen preset to AGH: a compact working-discipline skill (check current state first, preserve useful results, verify the requested outcome, report unresolved work, re-check state before retrying side effects) and a session key-fact register tool, liangshen_fact_register. At most twelve facts of up to 160 characters each, revoked by tag or exact text; a context hook projects them as the working-context line beside the newest message so long sessions keep hard constraints, confirmed decisions and failed paths. The upstream preset registry, tool presentation (ptc/native), on-demand tool-family paging, web lever and settings panel, and prediction/enhancement routes depend on host-process internals and are not part of this package."
+              "description": "Brings the portable half of the upstream LiangShen preset to AGH: a compact working-discipline skill (check current state first, preserve useful results, verify the requested outcome, report unresolved work, re-check state before retrying side effects) and a session key-fact register tool, liangshen_fact_register. At most twelve facts of up to 160 characters each, revoked by tag or exact text; a context hook projects them as the working-context line beside the newest message so long sessions keep hard constraints, confirmed decisions and failed paths. The upstream preset registry, tool presentation (ptc/native), on-demand tool-family paging, web lever and settings panel, tool-call annotation, and prediction/enhancement routes depend on host-process internals and are not part of this package."
             }
           }
         },
@@ -56,6 +58,19 @@
         }
       }
     }
+  },
+  "aghMarketExample": {
+    "icon": "sparkles",
+    "zh": [
+      "开一个长任务前，把不能丢的硬约束钉进工作上下文",
+      "调用 liangshen_fact_register，参数 { \"fact\": \"只改 src/，不动 dist/ 与生成物\", \"tag\": \"constraints\" }",
+      "返回已钉住的确认与当前登记列表，这条约束从下一步起随最新消息一起出现"
+    ],
+    "en": [
+      "Pin the hard constraints a long task must not lose before starting it",
+      "Call liangshen_fact_register with { \"fact\": \"Edit only src/; never touch dist/ or generated files\", \"tag\": \"constraints\" }",
+      "The tool confirms the pin and returns the current register; the constraint rides beside the newest message from the next step on"
+    ]
   },
   "keywords": [
     "agnes-plugin",
