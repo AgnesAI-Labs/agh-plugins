@@ -1,6 +1,6 @@
 {
   "name": "@linxin666/agh-agents-claude-code",
-  "version": "0.4.44",
+  "version": "0.4.45",
   "description": "Claude Code CLI delegation for AGH: build headless argv for one-shot or stream-json runs, run print-mode tasks, and read JSON result envelopes.",
   "icon": "icon.svg",
   "type": "module",
