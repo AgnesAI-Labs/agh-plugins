@@ -13,13 +13,14 @@
  *   - member startup text, so a delegated teammate opens with its brief verbatim;
  *   - the four formation presets as deterministic plans, including the heterogeneous reviewer rule.
  *
- * A harness profile is executed for real, one-shot, by lib/exec.mjs. A host session cannot be
- * started by this plugin API, so a host member, host Lead or host delegation records its launch
- * contract and is settled with `squads_settle_run` once the caller reports the outcome.
+ * Launching a session or a CLI harness needs a host session runtime this plugin API does not
+ * expose, so `squads_delegation_plan` emits the exact delegation instead of pretending to run it.
  */
 
 import fs from 'node:fs'
-import { ledgerPath, ledgerStatus, nextId, readLedger, writeLedger } from './lib/ledger.mjs'
+import { ledgerDir, ledgerPath, ledgerStatus, nextId, readLedger, writeLedger } from './lib/ledger.mjs'
+import path from 'node:path'
+import os from 'node:os'
 import {
   LIMITS,
   PERMISSION_HINTS,
@@ -39,37 +40,10 @@ import {
   sortSquads,
   squadSummary,
 } from './lib/squads.mjs'
-import {
-  DEFAULT_MAX_REWORK,
-  DEFAULT_TIMEOUT_MS,
-  FORMATIONS,
-  FORMATION_IDS,
-  FORMATION_MAX_REWORK_LIMIT,
-  MAX_TIMEOUT_MS,
-  planFormation,
-} from './lib/formation.mjs'
-import {
-  applyBriefingGo,
-  applyFinish,
-  applyPause,
-  claimDispatch,
-  createSnapshot,
-  dispatchableTasks,
-  evaluateObjectives,
-  isTerminal,
-  reportTasks,
-} from './lib/machine.mjs'
-import { runObjectives } from './lib/objectives.mjs'
-import { runHarnessProfile } from './lib/exec.mjs'
-import {
-  HARNESS_ADAPTERS,
-  HARNESS_PERMISSIONS,
-  HarnessError,
-  MAX_PROFILES,
-  normalizeProfile,
-  requireEnabledHarness,
-  resolveProfile,
-} from './lib/harness.mjs'
+import { FORMATIONS, FORMATION_IDS, planFormation } from './lib/formation.mjs'
+import { HARNESS_ADAPTERS, checkHarnessReference, harnessCatalog, readHarnesses, resolveHarness } from './lib/harness.mjs'
+import { runHarnessTurn, startHarnessTurn } from './lib/harness-run.mjs'
+import { answerBriefing, createOperation, debriefOperation, stepOperation } from './lib/formation-machine.mjs'
 
 const Kind = Symbol.for('TypeBox.Kind')
 const Optional = Symbol.for('TypeBox.Optional')
@@ -78,6 +52,7 @@ const str = (description, extra = {}) => ({ [Kind]: 'String', type: 'string', de
 const optStr = (description, extra = {}) => ({ ...str(description, extra), [Optional]: 'Optional' })
 const nullableStr = (description) => ({ ...str(`${description} Pass null to clear it.`), [Optional]: 'Optional', anyOf: [{ [Kind]: 'String', type: 'string' }, { [Kind]: 'Literal', type: 'null', const: null }] })
 const bool = (description) => ({ [Kind]: 'Boolean', type: 'boolean', description })
+const number = (description) => ({ [Kind]: 'Number', type: 'number', description })
 const optBool = (description) => ({ ...bool(description), [Optional]: 'Optional' })
 const enumeration = (values, description) => ({
   [Kind]: 'Union',
@@ -103,6 +78,9 @@ const fail = (value) => ({ content: [{ type: 'text', text: String(value) }], isE
 
 function describeError(error) {
   if (error instanceof SquadError) return `${error.code}: ${error.message}`
+  if (error && typeof error === 'object' && typeof error.code === 'string' && error.code.includes('-')) {
+    return `${error.code}: ${error.message ?? String(error)}`
+  }
   return error instanceof Error ? error.message : String(error)
 }
 
@@ -146,6 +124,68 @@ function memberDraft(input) {
   }
 }
 
+/** A harness reference is only accepted when the optional harness ledger really serves it. */
+/** Deployment catalog: an optional local override, then the profile AGH itself publishes. */
+function readCatalog() {
+  const file = path.join(ledgerDir(), 'catalog.json')
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
+    if (parsed === null || typeof parsed !== 'object') return undefined
+    return {
+      path: file,
+      presets: Array.isArray(parsed.presets) ? parsed.presets.filter((entry) => typeof entry === 'string') : [],
+      models: Array.isArray(parsed.models)
+        ? parsed.models.filter((entry) => entry && typeof entry.model === 'string').map((entry) => ({
+            provider: typeof entry.provider === 'string' ? entry.provider : 'host',
+            model: entry.model,
+            ...(Array.isArray(entry.efforts) ? { efforts: entry.efforts.filter((effort) => typeof effort === 'string') } : {}),
+          }))
+        : [],
+      workspaces: Array.isArray(parsed.workspaces)
+        ? parsed.workspaces.filter((entry) => entry && typeof entry.id === 'string').map((entry) => ({ id: entry.id, ...(typeof entry.path === 'string' ? { path: entry.path } : {}) }))
+        : [],
+    }
+  } catch {
+    return undefined
+  }
+}
+
+/** A pin is checked only against a catalog that actually publishes that list. */
+function assertPresetPin(reference, label) {
+  if (reference === undefined || reference === null || reference === '') return
+  const catalog = readCatalog()
+  if (catalog === undefined || catalog.presets.length === 0) return
+  if (!catalog.presets.includes(reference)) throw new SquadError('preset-unknown', `${label} "${reference}" is not offered; offered presets: ${catalog.presets.join(', ')}`)
+}
+
+function assertModelPin(reference, label) {
+  if (reference === undefined || reference === null || reference === '') return
+  const catalog = readCatalog()
+  if (catalog === undefined || catalog.models.length === 0) return
+  const ids = catalog.models.map((entry) => entry.model)
+  if (!ids.includes(reference) && !ids.includes(reference.split('/').pop())) {
+    throw new SquadError('model-unknown', `${label} "${reference}" is not offered; offered models: ${ids.join(', ')}`)
+  }
+}
+
+function assertWorkspacePin(reference) {
+  const catalog = readCatalog()
+  if (catalog === undefined || catalog.workspaces.length === 0) return
+  if (!catalog.workspaces.some((entry) => entry.id === reference || entry.path === reference)) {
+    throw new SquadError('workspace-unknown', `workspace "${reference}" is not offered; offered: ${catalog.workspaces.map((entry) => entry.id).join(', ')}`)
+  }
+}
+
+function assertHarness(reference, label) {
+  if (reference === undefined || reference === null) return
+  const problem = checkHarnessReference(readHarnesses(), reference, label)
+  if (problem !== undefined) throw new SquadError('harness-invalid', problem)
+}
+
+function assertMemberHarness(member) {
+  if (member.harness !== undefined || runtimeOf(member) === 'harness') assertHarness(member.harness, 'harness')
+}
+
 const catalogTool = {
   name: 'squads_catalog',
   description:
@@ -155,7 +195,6 @@ const catalogTool = {
   execute: guarded('squads_catalog', async () => {
     const status = ledgerStatus()
     let counts = { squads: 0, members: 0, operations: 0 }
-    let harnessCount = 0
     let readable = true
     try {
       const ledger = readLedger()
@@ -164,32 +203,24 @@ const catalogTool = {
         members: ledger.squads.reduce((total, squad) => total + (Array.isArray(squad.members) ? squad.members.length : 0), 0),
         operations: ledger.operations.length,
       }
-      harnessCount = harnessProfilesOf(ledger).length
     } catch {
       readable = false
     }
     return json({
-      ledger: { ...status, readable, ...counts, harnessProfiles: harnessCount },
+      ledger: { ...status, readable, ...counts },
       permissions: PERMISSION_HINTS,
-      harnessPermissions: HARNESS_PERMISSIONS,
-      adapters: HARNESS_ADAPTERS,
-      formations: FORMATIONS.map((entry) => ({
-        id: entry.id,
-        label: entry.label,
-        defaultEngineerCount: entry.defaultEngineerCount,
-        play: entry.play,
-      })),
-      harnessProfiles: harnessProfilesOf(ledgerSnapshot()).map((profile) => ({
-        id: profile.id,
-        name: profile.name,
-        adapter: profile.adapter,
-        transport: profile.transport,
-        enabled: profile.enabled,
-      })),
+      formations: FORMATIONS,
       limits: LIMITS,
+      harness: harnessCatalog(),
+      catalog: (() => {
+        const catalog = readCatalog()
+        if (catalog === undefined) return { available: false, note: 'no host catalog published; presets, model routes and workspaces are omitted and pins are not verified' }
+        return catalog
+      })(),
       runtime: {
         sessionLauncher: false,
-        note: 'This plugin API serves tools and skills only. It records squads and composes delegation text; the harness subagent tools start the members.',
+        harnessLauncher: false,
+        note: 'This plugin API serves tools and skills only. It records squads, validates harness profiles and composes the exact delegation; the harness subagent tools start the work.',
       },
     })
   }),
@@ -282,15 +313,20 @@ const createTool = {
       leadPreset: pickText(args, 'leadPreset', 200),
       leadHarness: pickText(args, 'leadHarness', 200),
     }
-    if (draft.leadHarness !== undefined) validateHarnessRef(ledger, draft.leadHarness, 'leadHarness')
+    assertPresetPin(draft.leadPreset, 'leadPreset')
+    if (draft.workspace !== undefined) assertWorkspacePin(draft.workspace)
     const squad = createSquad(draft, now, nextId('sq', now))
+    if (squad.leadHarness !== undefined) assertHarness(squad.leadHarness, 'leadHarness')
     const members = Array.isArray(args.members) ? args.members : []
     for (const entry of members) {
       if (squad.members.length >= LIMITS.membersPerSquad) {
         throw new SquadError('too-many-members', `a squad holds at most ${LIMITS.membersPerSquad} members`)
       }
-      if (entry?.harness !== undefined && entry.harness !== null) validateHarnessRef(ledger, entry.harness, `member ${String(entry?.name ?? '')}`)
-      squad.members.push(createMember(memberDraft(entry ?? {}), squad.id, now, nextId('mb', now)))
+      const member = createMember(memberDraft(entry ?? {}), squad.id, now, nextId('mb', now))
+      assertMemberHarness(member)
+      assertPresetPin(member.preset, 'preset')
+      assertModelPin(member.model, 'model')
+      squad.members.push(member)
     }
     ledger.squads.push(squad)
     persist(ledger)
@@ -320,7 +356,6 @@ const updateTool = {
       if (args[key] !== undefined) patch[key] = args[key]
     }
     if (Object.keys(patch).length === 0) throw new SquadError('empty-patch', 'pass at least one field to change')
-    if (typeof patch.leadHarness === 'string') validateHarnessRef(ledger, patch.leadHarness, 'leadHarness')
     const next = applySquadEdit(squad, patch, Date.now())
     ledger.squads = ledger.squads.map((entry) => (entry.id === squad.id ? next : entry))
     persist(ledger)
@@ -370,8 +405,10 @@ const memberAddTool = {
     if (squad.members.length >= LIMITS.membersPerSquad) {
       throw new SquadError('too-many-members', `a squad holds at most ${LIMITS.membersPerSquad} members`)
     }
-    if (args.harness !== undefined) validateHarnessRef(ledger, args.harness, 'member harness')
     const member = createMember(memberDraft(args), squad.id, now, nextId('mb', now))
+    assertMemberHarness(member)
+    assertPresetPin(member.preset, 'preset')
+    assertModelPin(member.model, 'model')
     const next = { ...squad, members: [...squad.members, member], updatedAt: now }
     ledger.squads = ledger.squads.map((entry) => (entry.id === squad.id ? next : entry))
     persist(ledger)
@@ -407,8 +444,10 @@ const memberUpdateTool = {
     }
     if (Object.keys(patch).length === 0) throw new SquadError('empty-patch', 'pass at least one field to change')
     const now = Date.now()
-    if (typeof patch.harness === 'string') validateHarnessRef(ledger, patch.harness, 'member harness')
     const nextMember = applyMemberEdit(member, patch, now)
+    assertMemberHarness(nextMember)
+    assertPresetPin(nextMember.preset, 'preset')
+    assertModelPin(nextMember.model, 'model')
     const nextSquad = {
       ...squad,
       updatedAt: now,
@@ -498,19 +537,20 @@ const delegationTool = {
         ...(member.reasoningEffort === undefined ? {} : { reasoningEffort: member.reasoningEffort }),
       },
       launch: {
-        mode: runtimeOf(member) === 'harness' ? 'harness-command' : 'caller-subagent',
-        description: member.name,
-        prompt,
-        ...(suggestedName === undefined ? {} : { name: suggestedName }),
+        tool: 'subagent_spawn',
+        arguments: {
+          description: member.name,
+          prompt,
+          ...(suggestedName === undefined ? {} : { name: suggestedName }),
+        },
         note:
           runtimeOf(member) === 'harness'
-            ? 'Start this with the harness profile command on the caller side, opening with the prompt verbatim. This package registers no launcher and names no tool the host does not provide.'
-            : 'Start this with whatever subagent capability the calling session actually has, passing description and prompt verbatim. This package registers no launcher. The teammate inherits the caller permission; the member permission is a statement, not a grant.',
+            ? 'A harness member runs outside the built-in subagent surface; start it with that profile command instead, opening the prompt with the brief.'
+            : 'The teammate inherits the caller permission; the member permission is a statement, not a grant.',
       },
     })
   }),
 }
-
 
 function candidateOf(squad, member, squads) {
   return {
@@ -525,238 +565,194 @@ function candidateOf(squad, member, squads) {
   }
 }
 
-function harnessProfilesOf(ledger) {
-  return Array.isArray(ledger?.harnessProfiles) ? ledger.harnessProfiles : []
-}
-
-function ledgerSnapshot() {
-  try {
-    return readLedger()
-  } catch {
-    return { version: 2, squads: [], operations: [], runs: [], harnessProfiles: [] }
-  }
-}
-
-/** A stored harness reference must resolve to an enabled profile, never to a dead id. */
-function validateHarnessRef(ledger, reference, who) {
-  try {
-    return requireEnabledHarness(harnessProfilesOf(ledger), reference, who)
-  } catch (error) {
-    if (error instanceof HarnessError) throw new SquadError(error.code, error.message)
-    throw error
-  }
-}
-
 function extraCandidate(reference) {
   const raw = String(reference ?? '').trim()
   if (raw === '') return undefined
   const harnessId = raw.startsWith('harness:') ? raw.slice('harness:'.length).trim() : ''
   if (harnessId === '') return undefined
-  const profile = harnessProfilesOf(ledgerSnapshot()).find((entry) => entry.id === harnessId || entry.name === harnessId)
-  if (profile === undefined) throw new SquadError('harness-missing', 'candidate "' + raw + '" names no harness profile')
-  if (profile.enabled !== true) throw new SquadError('harness-disabled', 'candidate "' + raw + '" names a disabled harness profile')
-  return {
-    target: 'harness:' + profile.id,
-    name: profile.name,
-    runtime: 'harness',
-    harness: profile.id,
-    ...(profile.model === undefined ? {} : { model: profile.model }),
-    ...(profile.description === undefined ? {} : { brief: profile.description }),
-  }
+  return { target: `harness:${harnessId}`, name: harnessId, runtime: 'harness', harness: harnessId }
 }
 
 const MAX_OPERATIONS = 200
-const MAX_RUNS = 200
 
-const objectivesSchema = {
-  ...array(
-    {
-      [Kind]: 'Union',
-      description: 'A shell command string, or { command, dir } inside the workspace root.',
-      anyOf: [
-        { [Kind]: 'String', type: 'string', minLength: 1, maxLength: 4000 },
-        object({ command: str('Command line to run.'), dir: optStr('Directory inside the workspace root.') }),
-      ],
-    },
-    'Test objectives that decide the win; strings or { command, dir }.',
-  ),
-  [Optional]: 'Optional',
-}
-
-const planProperties = {
-  formation: enumeration(FORMATION_IDS, 'Formation preset.'),
-  task: str('Concrete task for this formation operation, at most 4000 characters.'),
-  squadId: optStr('Squad whose members are the candidate roster.'),
-  candidates: { ...array(str('Candidate target: a squad member id/name or harness:<profileId>.'), 'Explicit candidate pool instead of the squad roster.'), [Optional]: 'Optional' },
-  engineerTargets: { ...array(str('Candidate target to use as an engineer, in order.'), 'Engineers to assign, in order; repeats allowed for race attempts.'), [Optional]: 'Optional' },
-  engineerCount: { ...({ [Kind]: 'Integer', type: 'integer', minimum: 1, maximum: 8, description: 'Engineer slots when engineerTargets is omitted.' }), [Optional]: 'Optional' },
-  reviewerTarget: optStr('Explicit reviewer target; omit to pick a heterogeneous reviewer.'),
-  scoutTarget: optStr('Read-only scout allowed to start during the briefing.'),
-  areas: { ...array(str('One distinct area per engineer.'), 'Pincer areas; defaults to distinct objective dirs.'), [Optional]: 'Optional' },
-  objectives: objectivesSchema,
-  cwd: optStr('Workspace root for the objectives; defaults to the squad workspace.'),
-  confirmBriefing: optBool('Default true: only scout slots start until the briefing is confirmed with squad_formation_step action start-briefing.'),
-  maxRework: { ...({ [Kind]: 'Integer', type: 'integer', minimum: 0, maximum: FORMATION_MAX_REWORK_LIMIT, description: 'Max reworks per slot (default 3).' }), [Optional]: 'Optional' },
-  timeoutMs: { ...({ [Kind]: 'Integer', type: 'integer', minimum: 1000, maximum: MAX_TIMEOUT_MS, description: 'Per-objective timeout (default 120000).' }), [Optional]: 'Optional' },
-}
-
-function resolveCandidates(args) {
-  const ledger = readLedger()
-  const squads = sortSquads(ledger.squads)
-  const squadRef = optionalText(args.squadId, 'squadId', 200)
-  const squad = squadRef === undefined ? undefined : findSquad(squads, squadRef)
-  const explicit = Array.isArray(args.candidates) ? args.candidates.filter((entry) => typeof entry === 'string' && entry.trim() !== '') : []
-  if (explicit.length > 0) {
-    const list = []
-    for (const reference of explicit) {
-      const harness = extraCandidate(reference)
-      if (harness !== undefined) {
-        list.push(harness)
-        continue
-      }
-      if (squad === undefined) {
-        throw new SquadError('candidate-missing', 'candidate "' + reference + '" is not a harness reference and no squad was given')
-      }
-      list.push(candidateOf(squad, findMember(squad, reference), squads))
+/** Materialize caller-supplied playbook skills into the private formation root only. */
+function materializePrivateSkills(specs) {
+  if (!Array.isArray(specs) || specs.length === 0) return []
+  const root = path.join(ledgerDir(), 'private-skills')
+  const written = []
+  for (const spec of specs) {
+    const name = typeof spec?.name === 'string' ? spec.name.trim() : ''
+    if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(name)) {
+      throw new SquadError('invalid-skill', `skill name "${name}" must be lowercase kebab-case, 1-64 characters`)
     }
-    return { candidates: list, squad, squads, ledger }
+    if (typeof spec.content !== 'string' || spec.content.trim() === '') {
+      throw new SquadError('invalid-skill', `skill "${name}" needs non-empty SKILL.md content`)
+    }
+    if (Buffer.byteLength(spec.content, 'utf8') > 200_000) {
+      throw new SquadError('invalid-skill', `skill "${name}" content exceeds the 200000-byte cap`)
+    }
+    const dir = path.join(root, name)
+    fs.mkdirSync(dir, { recursive: true })
+    const file = path.join(dir, 'SKILL.md')
+    fs.writeFileSync(file, spec.content, 'utf8')
+    written.push({ name, path: file })
   }
-  if (squad === undefined) throw new SquadError('no-candidates', 'pass squadId, or candidates with member ids or harness:<profileId> references')
-  return { candidates: squad.members.map((member) => candidateOf(squad, member, squads)), squad, squads, ledger }
-}
-
-function operationSnapshot(operation) {
-  return {
-    id: operation.id,
-    formation: operation.formation,
-    phase: operation.state.phase,
-    paused: operation.state.paused,
-    pauseReason: operation.state.pauseReason,
-    currentStepIndex: operation.state.currentStepIndex,
-    stepCount: operation.steps.length,
-    steps: operation.steps,
-    slots: operation.slots,
-    tasks: operation.state.tasks,
-    reworks: operation.state.reworks,
-    lessons: operation.state.lessons,
-    debriefs: operation.state.debriefs,
-    reviewer: operation.reviewer,
-    reviewerHeterogeneous: operation.reviewerHeterogeneous,
-    reviewerSeparateMember: operation.reviewerSeparateMember,
-    scoutTarget: operation.scoutTarget,
-    objectives: operation.objectives,
-    maxRework: operation.maxRework,
-    task: operation.task,
-    squadName: operation.squadName ?? null,
-    createdAt: operation.createdAt,
-    updatedAt: operation.updatedAt,
-  }
-}
-
-function saveOperation(operation) {
-  const ledger = readLedger()
-  const operations = ledger.operations.filter((entry) => entry.id !== operation.id)
-  operations.push(operation)
-  persist({ ...ledger, operations: operations.slice(-MAX_OPERATIONS) })
-}
-
-function loadOperation(reference) {
-  const ref = optionalText(reference, 'operationId', 200)
-  if (ref === undefined) throw new SquadError('operation-missing', 'operationId is required')
-  const operation = readLedger().operations.find((entry) => entry.id === ref)
-  if (operation === undefined) throw new SquadError('operation-missing', 'no formation operation matches "' + ref + '"')
-  return operation
+  return written
 }
 
 const formationPlanTool = {
-  name: 'squad_formation_plan',
+  name: 'squads_formation_plan',
   description:
-    'Create a squad formation operation with one of four presets. relay: one engineer at a time, checked before the next starts. pincer: disjoint areas in parallel with one whole review. race: the same task to parallel attempts, the reviewer picks the best. cover: engineer step then reviewer check, never two unchecked steps. The reviewer uses a different agent from the first engineer when another agent is available. confirmBriefing defaults to true: only scout slots may start until the briefing is confirmed, and only squad_formation_debrief runs the objectives that decide a win.',
-  parameters: object(planProperties),
+    'Plan a formation for one task: relay, pincer, race or cover. Records the operation and returns its numbered steps, each naming the exact member to start. The reviewer is chosen so its agent differs from the first engineer when one is available, and the plan says so when it cannot be.',
+  parameters: object({
+    formation: enumeration(FORMATION_IDS, 'Formation preset.'),
+    task: str('The task every step serves.'),
+    squadId: optStr('Squad whose members are the candidates.'),
+    candidates: { ...array(str('Extra candidate, either a squad member id or harness:<profileId>.'), 'Candidate pool instead of the squad roster.'), [Optional]: 'Optional' },
+    reviewerTarget: optStr('Reviewer target or member name. Omit to let the planner choose a heterogeneous reviewer.'),
+    areas: { ...array(str('One distinct area per engineer, in candidate order.'), 'Pincer areas.'), [Optional]: 'Optional' },
+    objectives: { ...array(object({
+      name: optStr('Objective label.'),
+      dir: optStr('Directory relative to the workspace root; absolute paths and ".." are refused.'),
+      command: str('Shell command that exits 0 when the objective holds.'),
+      timeoutMs: { ...number('Timeout in milliseconds, 1000 to 600000.'), [Optional]: 'Optional' },
+    }), 'Test objectives the debrief runs for real.'), [Optional]: 'Optional' },
+    confirmBriefing: optBool('Open in briefing and wait for a human Go. Defaults to true; false waives the confirmation.'),
+    budgetCny: { ...number('Optional CNY cap; spend is unmeasurable here and reported as such.'), [Optional]: 'Optional' },
+    budgetTokens: { ...number('Optional token cap; spend is unmeasurable here and reported as such.'), [Optional]: 'Optional' },
+    cwd: optStr('Workspace root the objectives run inside.'),
+    engineerTargets: { ...array(str('Engineer target or name.'), 'Engineers to use, in order.'), [Optional]: 'Optional' },
+    engineerCount: { ...number('How many engineers to use.'), [Optional]: 'Optional' },
+    scoutTarget: optStr('Target that scouts the ground before any engineer starts.'),
+    maxRework: { ...number('How many rework rounds a reviewer may ask for.'), [Optional]: 'Optional' },
+    timeoutMs: { ...number('Default objective timeout in milliseconds.'), [Optional]: 'Optional' },
+    skills: { ...array(object({ name: str('Skill name, lowercase kebab-case.'), content: str('SKILL.md body.') }), 'Private playbook skills materialized for this operation.'), [Optional]: 'Optional' },
+  }),
   meta: WRITE_META,
-  execute: guarded('squad_formation_plan', async (args) => {
+  execute: guarded('squads_formation_plan', async (args) => {
     const task = requireName(args.task, 'task')
-    if (task.length > 4000) throw new SquadError('too-long', 'task is ' + task.length + ' characters, over the 4000-character cap')
-    const resolved = resolveCandidates(args)
-    const planned = planFormation({
+    if (task.length > LIMITS.taskCharacters) {
+      throw new SquadError('too-long', `task is ${task.length} characters, over the ${LIMITS.taskCharacters}-character cap`)
+    }
+    const objectives = []
+    if (Array.isArray(args.objectives)) {
+      for (const entry of args.objectives) {
+        if (entry === null || typeof entry !== 'object' || typeof entry.command !== 'string' || entry.command.trim() === '') {
+          throw new SquadError('invalid-objective', 'every objective needs a command')
+        }
+        objectives.push({
+          command: entry.command.trim(),
+          ...(typeof entry.name === 'string' && entry.name.trim() !== '' ? { name: entry.name.trim() } : {}),
+          ...(typeof entry.dir === 'string' && entry.dir.trim() !== '' ? { dir: entry.dir.trim() } : {}),
+          ...(typeof entry.timeoutMs === 'number' ? { timeoutMs: entry.timeoutMs } : {}),
+        })
+      }
+    }
+    const privateSkills = materializePrivateSkills(args.skills)
+    const ledger = readLedger()
+    const squads = sortSquads(ledger.squads)
+    let candidates = []
+    const squadRef = optionalText(args.squadId, 'squadId', 200)
+    const squad = squadRef === undefined ? undefined : findSquad(squads, squadRef)
+    const extra = Array.isArray(args.candidates) ? args.candidates : []
+    if (extra.length > 0) {
+      for (const reference of extra) {
+        if (reference !== null && typeof reference === 'object') {
+          const entry = reference
+          const name = optionalText(entry.name, 'name', LIMITS.nameCharacters)
+          const target = optionalText(entry.target, 'target', 200) ?? name
+          if (target === undefined) throw new SquadError('candidate-missing', 'a candidate object needs a target or a name')
+          candidates.push({
+            target,
+            name: name ?? target,
+            runtime: entry.runtime === 'harness' ? 'harness' : 'host',
+            ...(typeof entry.harness === 'string' ? { harness: entry.harness } : {}),
+            ...(typeof entry.adapter === 'string' ? { adapter: entry.adapter } : {}),
+            ...(typeof entry.preset === 'string' ? { preset: entry.preset } : {}),
+            ...(typeof entry.model === 'string' ? { model: entry.model } : {}),
+            ...(typeof entry.area === 'string' ? { area: entry.area } : {}),
+            ...(typeof entry.brief === 'string' ? { brief: entry.brief } : {}),
+          })
+          continue
+        }
+        const harness = extraCandidate(reference)
+        if (harness !== undefined) {
+          candidates.push(harness)
+          continue
+        }
+        if (squad === undefined) {
+          throw new SquadError('candidate-missing', `candidate "${reference}" is not an enabled harness reference and no squad was given`)
+        }
+        candidates.push(candidateOf(squad, findMember(squad, reference), squads))
+      }
+    } else if (squad !== undefined) {
+      candidates = squad.members.map((member) => candidateOf(squad, member, squads))
+    }
+    if (candidates.length === 0) {
+      throw new SquadError('no-candidates', 'a formation needs at least one candidate: pass squadId, or candidates with harness:<profileId> references')
+    }
+    const now = Date.now()
+    const operationId = nextId('op', now)
+    const plan = planFormation({
+      id: operationId,
       formation: args.formation,
       task,
-      candidates: resolved.candidates,
-      engineerTargets: Array.isArray(args.engineerTargets) ? args.engineerTargets : undefined,
-      engineerCount: Number.isInteger(args.engineerCount) ? args.engineerCount : undefined,
+      candidates,
       reviewerTarget: optionalText(args.reviewerTarget, 'reviewerTarget', 200),
+      engineerTargets: Array.isArray(args.engineerTargets) ? args.engineerTargets.filter((entry) => typeof entry === 'string') : undefined,
+      engineerCount: Number.isInteger(args.engineerCount) ? args.engineerCount : undefined,
       scoutTarget: optionalText(args.scoutTarget, 'scoutTarget', 200),
-      areas: Array.isArray(args.areas) ? args.areas : undefined,
-      objectives: Array.isArray(args.objectives) ? args.objectives : undefined,
+      areas: Array.isArray(args.areas) ? args.areas.filter((entry) => typeof entry === 'string') : undefined,
+      maxRework: Number.isInteger(args.maxRework) ? args.maxRework : undefined,
+      timeoutMs: Number.isFinite(args.timeoutMs) ? args.timeoutMs : undefined,
+      operationId,
     })
-    if (planned.reason !== undefined) throw new SquadError('formation-refused', planned.reason)
-    const plan = planned.value
-    const now = Date.now()
-    const confirmBriefing = args.confirmBriefing !== false
-    const cwd = optionalText(args.cwd, 'cwd', 4096)
-    const workspaceRoot = cwd ?? resolved.squad?.workspace
-    const operation = {
-      id: nextId('op', now),
-      formation: plan.formation,
-      state: createSnapshot(confirmBriefing ? 'briefing' : 'battle'),
+    const operation = createOperation({
+      plan,
       task,
-      slots: plan.slots,
-      steps: plan.steps,
-      objectives: plan.objectives,
-      reviewer: plan.slots.find((slot) => slot.role === 'reviewer'),
-      reviewerHeterogeneous: plan.reviewerHeterogeneous,
-      reviewerSeparateMember: plan.reviewerSeparateMember,
-      scoutTarget: plan.scoutTarget,
-      maxRework: Number.isInteger(args.maxRework) ? args.maxRework : DEFAULT_MAX_REWORK,
-      timeoutMs: Number.isInteger(args.timeoutMs) ? args.timeoutMs : DEFAULT_TIMEOUT_MS,
-      ...(resolved.squad === undefined ? {} : { squadId: resolved.squad.id, squadName: resolved.squad.name }),
-      ...(workspaceRoot === undefined ? {} : { workspaceRoot }),
-      createdAt: now,
-      updatedAt: now,
-    }
-    saveOperation(operation)
-    const priorLessons = readLedger().operations
-      .filter((entry) => entry.id !== operation.id && (resolved.squad === undefined ? entry.squadName === operation.squadName : entry.squadId === resolved.squad.id))
-      .flatMap((entry) => (Array.isArray(entry.state?.lessons) ? entry.state.lessons : []))
-      .slice(-5)
-    const briefing = rosterText(resolved.squad ?? { id: operation.id, name: operation.squadName ?? 'adhoc', members: [] }, resolved.squads, { goal: task })
-    return json({
-      ok: true,
-      operation: operationSnapshot(operation),
-      briefing: priorLessons.length === 0
-        ? briefing
-        : briefing + '\n\nRecent lessons from earlier formations:\n' + priorLessons.map((entry) => '- ' + entry.text).join('\n'),
-      allowed: dispatchableTasks(operation.state, operation),
-      next: confirmBriefing
-        ? 'The operation is in briefing: start only scout slots, then confirm with squad_formation_step action start-briefing.'
-        : 'Claim a step with squad_formation_step action start, launch the returned slots with agents_delegate, then report them.',
+      squadId: squad?.id,
+      squadName: squad?.name,
+      candidates,
+      confirmBriefing: args.confirmBriefing,
+      objectives,
+      budgetCny: typeof args.budgetCny === 'number' ? args.budgetCny : undefined,
+      budgetTokens: typeof args.budgetTokens === 'number' ? args.budgetTokens : undefined,
+      cwd: optionalText(args.cwd, 'cwd', 4096),
+      workspaceRoot: optionalText(args.cwd, 'cwd', 4096) ?? squad?.workspace,
+      askId: args.confirmBriefing === false ? undefined : `ask_${operationId}`,
+      skills: privateSkills,
+      now,
     })
+    const operations = [...ledger.operations, operation].slice(-MAX_OPERATIONS)
+    persist({ ...ledger, operations })
+    return json({ ok: true, operation, privateSkills, briefing: rosterText(squad ?? { name: operation.squadName ?? 'adhoc', members: [], id: operationId }, squads, { goal: task }), plan })
   }),
 }
 
 const formationStatusTool = {
-  name: 'squad_formation_status',
-  description:
-    'Read formation state: phase (briefing, battle, won, lost, ended), pause, current step, every task with its status, reworks, lessons, debrief history, the currently allowed slots and the objectives. Omit operationId to list the four presets and the recent operations.',
-  parameters: object({ operationId: optStr('Operation id from squad_formation_plan.') }),
+  name: 'squads_formation_status',
+  description: 'Read one recorded formation operation by id, or list the recent ones with their phase, formation, step count and reviewer. Read-only.',
+  parameters: object({ operationId: optStr('Operation id. Omit to list the recorded operations.') }),
   meta: READ_META,
-  execute: guarded('squad_formation_status', async (args) => {
+  execute: guarded('squads_formation_status', async (args) => {
+    const ledger = readLedger()
     const ref = optionalText(args.operationId, 'operationId', 200)
     if (ref !== undefined) {
-      const operation = loadOperation(ref)
-      return json({ operation: operationSnapshot(operation), allowed: dispatchableTasks(operation.state, operation, operation.state.lessons) })
+      const operation = ledger.operations.find((entry) => entry.id === ref)
+      if (operation === undefined) throw new SquadError('operation-missing', `no formation operation matches "${ref}"`)
+      return json({ operation })
     }
-    const ledger = readLedger()
     return json({
-      presets: FORMATIONS,
       count: ledger.operations.length,
-      operations: [...ledger.operations].reverse().slice(0, 50).map((entry) => ({
+      formations: FORMATIONS.map((entry) => ({ id: entry.id, label: entry.label, summary: entry.summary })),
+      operations: [...ledger.operations].reverse().slice(0, 20).map((entry) => ({
         id: entry.id,
         formation: entry.formation,
-        phase: entry.state?.phase ?? 'planned',
+        phase: entry.phase,
         task: entry.task,
         squadName: entry.squadName ?? null,
         stepCount: Array.isArray(entry.steps) ? entry.steps.length : 0,
+        reviewer: entry.reviewer ?? null,
         reviewerHeterogeneous: entry.reviewerHeterogeneous === true,
         createdAt: entry.createdAt,
       })),
@@ -764,734 +760,445 @@ const formationStatusTool = {
   }),
 }
 
-function launchOf(operation, task) {
+function findRunTarget(squads, reference) {
+  const raw = String(reference ?? '').trim()
+  if (raw === '') throw new SquadError('target-missing', 'target is required')
+  const profiles = readHarnesses()
+  if (raw.startsWith('harness:')) {
+    const { profile, adapter } = resolveHarness(profiles, raw.slice('harness:'.length))
+    return { kind: 'harness', target: `harness:${profile.id}`, name: profile.name, profile, adapter }
+  }
+  const byHarness = profiles.filter((profile) => profile.id === raw || profile.name === raw)
+  if (byHarness.length === 1) {
+    const { profile, adapter } = resolveHarness(profiles, raw)
+    return { kind: 'harness', target: `harness:${profile.id}`, name: profile.name, profile, adapter }
+  }
+  const qualified = raw.includes(' / ') ? raw.split(' / ') : undefined
+  if (qualified !== undefined && qualified.length === 2) {
+    const squad = findSquad(squads, qualified[0])
+    const member = findMember(squad, qualified[1])
+    return { kind: 'member', squad, member, target: memberHandle(squad, member, squads) }
+  }
+  const memberMatches = []
+  for (const squad of squads) {
+    for (const member of squad.members) {
+      if (member.id === raw) return { kind: 'member', squad, member, target: memberHandle(squad, member, squads) }
+      if (member.name === raw) memberMatches.push({ squad, member })
+    }
+  }
+  if (memberMatches.length === 1) {
+    const { squad, member } = memberMatches[0]
+    return { kind: 'member', squad, member, target: memberHandle(squad, member, squads) }
+  }
+  if (memberMatches.length > 1) throw new SquadError('target-ambiguous', `"${raw}" names ${memberMatches.length} members; qualify it as "<squad> / <member>"`)
+  throw new SquadError('target-missing', `no squad member or harness profile matches "${raw}"`)
+}
+
+function activationFor(resolved, prompt) {
+  if (resolved.kind === 'harness') {
+    return {
+      tool: `subagent_${resolved.profile.id.replace(/-/g, '_')}`,
+      arguments: { description: resolved.member?.name ?? resolved.profile.name, prompt },
+      note: 'The harness profile runs outside the built-in session runtime; start it with this profile tool, whose prompt opens with the member brief.',
+    }
+  }
+  const member = resolved.member
   return {
-    mode: 'caller-subagent',
-    target: task.target,
-    description: task.name,
-    prompt: task.what ?? operation.task,
-    note: 'Launch this slot with the calling session own subagent capability, or record it with agents_delegate to keep the run in the ledger. No session runtime is wired into this plugin, so the caller performs the launch.',
+    tool: 'subagent_spawn',
+    arguments: {
+      description: member.name,
+      prompt,
+      ...(member.model === undefined ? {} : { model: member.model }),
+      ...(member.reasoningEffort === undefined ? {} : { reasoning_effort: member.reasoningEffort }),
+    },
+    note: 'The teammate inherits the caller permission; the member permission is a statement, not a grant the plugin can apply.',
   }
 }
 
-const formationStepTool = {
-  name: 'squad_formation_step',
+const delegateTool = {
+  name: 'agents_delegate',
   description:
-    'Gate and advance one operation. action next lists the slots allowed now. action start atomically claims slotKeys allowed by the plan, the briefing gate and the pause state, and returns the exact work to launch. action report records finished slots with reports [{ slotKey, ok, summary }], advances the step only when every task in it is done and stops retry loops after maxRework. action start-briefing confirms the briefing and moves the operation to battle. action lesson records a lesson carried into later briefings. pause, resume and end are operator controls.',
+    'Start one squad member or enabled harness profile as a teammate of the calling session. Validates the target and its harness adapter, opens the prompt with the member brief verbatim, appends the task, and returns the exact subagent call this runtime makes.',
   parameters: object({
-    operationId: str('Operation id.'),
-    action: { ...enumeration(['next', 'start', 'report', 'start-briefing', 'lesson', 'pause', 'resume', 'end'], 'Action to perform.'), [Optional]: 'Optional' },
-    slotKeys: { ...array(str('Slot keys to claim, for example engineer-1.'), 'Slots to claim for action start.'), [Optional]: 'Optional' },
-    reports: { ...array(object({ slotKey: str('Slot key of the finished task.'), stepIndex: { ...({ [Kind]: 'Integer', type: 'integer' }), [Optional]: 'Optional' }, ok: bool('Whether the work passed.'), summary: optStr('What happened, at most 4000 characters.') }), 'Finished task reports for action report.'), [Optional]: 'Optional' },
-    text: optStr('Lesson text for action lesson.'),
-    target: optStr('Slot key the lesson applies to.'),
+    target: str('Member id, unique member name, "<squad> / <member>" handle, or "harness:<profileId>".'),
+    prompt: str('The concrete task; the member brief is prepended verbatim.'),
+    name: optStr('Optional teammate name to request.'),
+    description: optStr('Optional teammate label; defaults to the member name.'),
   }),
-  meta: WRITE_META,
-  execute: guarded('squad_formation_step', async (args) => {
-    const operation = loadOperation(args.operationId)
-    const action = args.action === undefined ? 'next' : String(args.action)
-    const state = operation.state
-    if (action === 'next') {
-      return json({ operationId: operation.id, phase: state.phase, paused: state.paused, currentStepIndex: state.currentStepIndex, allowed: dispatchableTasks(state, operation, state.lessons) })
-    }
-    if (action === 'start-briefing') {
-      if (state.phase !== 'briefing') throw new SquadError('formation-gate', 'the operation is already ' + state.phase + '; the briefing can only be confirmed once')
-      operation.state = applyBriefingGo(state)
-      operation.updatedAt = Date.now()
-      saveOperation(operation)
-      return json({ ok: true, operationId: operation.id, phase: operation.state.phase, allowed: dispatchableTasks(operation.state, operation, operation.state.lessons), message: 'Briefing confirmed; engineers may start.' })
-    }
-    if (action === 'start') {
-      const result = claimDispatch(state, operation, args.slotKeys)
-      if (result.error !== undefined) throw new SquadError(result.error, result.reason)
-      operation.state = result.state
-      operation.updatedAt = Date.now()
-      saveOperation(operation)
-      return json({
-        ok: true,
-        operationId: operation.id,
-        claimed: result.claimed.map((task) => ({ ...task, launch: launchOf(operation, task) })),
-        currentStepIndex: operation.state.currentStepIndex,
-      })
-    }
-    if (action === 'report') {
-      const result = reportTasks(state, operation, args.reports, operation.maxRework ?? DEFAULT_MAX_REWORK)
-      if (result.error !== undefined) throw new SquadError(result.error, result.reason)
-      operation.state = result.state
-      operation.updatedAt = Date.now()
-      saveOperation(operation)
-      return json({
-        ok: true,
-        operationId: operation.id,
-        phase: operation.state.phase,
-        currentStepIndex: operation.state.currentStepIndex,
-        allStepsDone: result.allStepsDone === true,
-        reworks: operation.state.reworks,
-        lessons: operation.state.lessons,
-        allowed: dispatchableTasks(operation.state, operation, operation.state.lessons),
-        next: result.allStepsDone === true ? 'Every step is done; call squad_formation_debrief to run the objectives and settle the operation.' : 'Claim the next step with action start.',
-      })
-    }
-    if (action === 'lesson') {
-      const text = requireName(args.text, 'lesson text')
-      operation.state = {
-        ...state,
-        lessons: [...state.lessons, { at: Date.now(), slotKey: optionalText(args.target, 'target', 200) ?? null, text: text.slice(0, 1000) }].slice(-50),
-      }
-      operation.updatedAt = Date.now()
-      saveOperation(operation)
-      return json({ ok: true, operationId: operation.id, lessons: operation.state.lessons })
-    }
-    if (action === 'pause' || action === 'resume') {
-      operation.state = applyPause(state, action === 'pause')
-      operation.updatedAt = Date.now()
-      saveOperation(operation)
-      return json({ ok: true, operationId: operation.id, paused: operation.state.paused, phase: operation.state.phase })
-    }
-    if (action === 'end') {
-      operation.state = applyFinish(state, 'ended')
-      operation.updatedAt = Date.now()
-      saveOperation(operation)
-      return json({ ok: true, operationId: operation.id, phase: operation.state.phase })
-    }
-    throw new SquadError('invalid-action', 'action must be one of next, start, report, start-briefing, lesson, pause, resume, end')
-  }),
-}
-
-const formationDebriefTool = {
-  name: 'squad_formation_debrief',
-  description:
-    'Settle one operation for real: run every test objective through a shell inside the workspace root, refuse any dir that is absolute, contains .. or escapes the root through a symlink, keep the last 8 KiB of each output, and mark the operation won only when every objective exits 0. With no objective set, signoff: true is the only way to win. A failure keeps the operation in battle, records the failing tails and adds the failure lessons.',
-  parameters: object({
-    operationId: str('Operation id.'),
-    signoff: optBool('Operator signoff; it never overrides a failing or unrun objective.'),
-    cwd: optStr('Workspace root override for the objectives.'),
-    timeoutMs: { ...({ [Kind]: 'Integer', type: 'integer', minimum: 1000, maximum: MAX_TIMEOUT_MS, description: 'Per-objective timeout.' }), [Optional]: 'Optional' },
-  }),
-  meta: WRITE_META,
-  execute: guarded('squad_formation_debrief', async (args) => {
-    const operation = loadOperation(args.operationId)
-    if (isTerminal(operation.state.phase)) throw new SquadError('formation-gate', 'the operation is already ' + operation.state.phase)
-    if (operation.state.phase === 'briefing') {
-      throw new SquadError('formation-gate', 'the briefing must be confirmed with squad_formation_step action start-briefing before a debrief')
-    }
-    if (operation.state.phase === 'battle' && operation.state.currentStepIndex < operation.steps.length) {
-      throw new SquadError('formation-gate', 'steps remain (' + operation.state.currentStepIndex + ' of ' + operation.steps.length + ' done); report them before the debrief')
-    }
-    const root = optionalText(args.cwd, 'cwd', 4096) ?? operation.workspaceRoot
-    if (root === undefined) throw new SquadError('objective-outside-workspace', 'a debrief needs a workspace root: pass cwd or pin a workspace on the squad')
-    let results
-    try {
-      results = runObjectives({
-        objectives: operation.objectives ?? [],
-        workspaceRoot: root,
-        timeoutMs: Number.isInteger(args.timeoutMs) ? args.timeoutMs : (operation.timeoutMs ?? DEFAULT_TIMEOUT_MS),
-      })
-    } catch (error) {
-      throw new SquadError('objective-failed', error.message)
-    }
-    const verdict = evaluateObjectives(results, args.signoff === true)
+  meta: { isReadOnly: false, isDestructive: false, isConcurrencySafe: false, isOpenWorld: true },
+  execute: guarded('agents_delegate', async (args) => {
+    const ledger = readLedger()
+    const squads = sortSquads(ledger.squads)
+    const task = requireName(args.prompt, 'prompt')
+    if (task.length > LIMITS.taskCharacters) throw new SquadError('too-long', `prompt is ${task.length} characters, over the ${LIMITS.taskCharacters}-character cap`)
+    const resolved = findRunTarget(squads, args.target)
     const now = Date.now()
-    const debrief = {
-      at: now,
-      won: verdict.won,
-      reason: verdict.reason,
-      signoff: args.signoff === true,
-      results: results.map((entry) => ({
-        command: entry.command,
-        dir: entry.dir,
-        ok: entry.ok === true,
-        exitCode: entry.exitCode,
-        timedOut: entry.timedOut === true,
-        durationMs: entry.durationMs ?? 0,
-        ...(entry.error === undefined ? {} : { error: entry.error }),
-        stdoutTail: entry.stdoutTail ?? '',
-        stderrTail: entry.stderrTail ?? '',
-      })),
-    }
-    const priorLessons = operation.state.lessons.length
-    const lessons = [...operation.state.lessons]
-    if (results.length > 0 && !verdict.won) {
-      for (const entry of results.filter((item) => item.ok !== true)) {
-        lessons.push({ at: now, slotKey: null, text: ('objective failed: ' + entry.command).slice(0, 1000) })
+    if (resolved.kind === 'harness') {
+      const { profile } = resolveHarness(readHarnesses(), resolved.profile.id)
+      const runId = nextId('run', now)
+      const name = optionalText(args.name, 'name', LIMITS.nameCharacters) ?? profile.name
+      const run = {
+        id: runId,
+        kind: 'activation',
+        status: 'running',
+        harness: profile.id,
+        name,
+        target: `harness:${profile.id}`,
+        prompt: task,
+        ...(args.description === undefined ? {} : { description: optionalText(args.description, 'description', LIMITS.descriptionCharacters) }),
+        createdAt: now,
       }
+      pushRun(ledger, run)
+      startHarnessTurn(profile, task, { cwd: profile.cwd }, (outcome) => settleRun(runId, outcome))
+      return json({ kind: 'activation', name, runId, target: `harness:${profile.id}`, harness: profile.id })
     }
-    operation.state = { ...operation.state, debriefs: [...operation.state.debriefs, debrief].slice(-20), lessons }
-    if (verdict.won) operation.state = applyFinish(operation.state, 'won')
-    operation.updatedAt = now
-    saveOperation(operation)
+    const member = resolved.member
+    const prompt = `${memberBriefPrompt(resolved.squad, member)}\n\nTask: ${task}`
+    const name = optionalText(args.name, 'name', LIMITS.nameCharacters) ?? member.name
+    const runId = nextId('run', now)
+    const run = {
+      id: runId,
+      kind: 'activation',
+      status: 'awaiting-session',
+      unsupported: 'session-runtime',
+      memberId: member.id,
+      squadId: resolved.squad.id,
+      name,
+      target: resolved.target,
+      createdAt: now,
+    }
+    pushRun(ledger, run)
+    const launch = activationFor(resolved, prompt)
+    const label = optionalText(args.description, 'description', LIMITS.descriptionCharacters)
+    if (label !== undefined) launch.arguments.description = label
     return json({
-      ok: true,
-      operationId: operation.id,
-      won: verdict.won,
-      reason: verdict.reason,
-      phase: operation.state.phase,
-      runs: results.length,
-      lessonsAdded: Math.max(0, lessons.length - priorLessons),
-      debrief,
+      kind: 'activation',
+      ok: false,
+      name,
+      runId,
+      target: resolved.target,
+      prompt,
+      launch,
+      reason: 'session-runtime-unavailable: no session runtime is exposed to this plugin, so the teammate session must be opened by the host subagent surface with this launch object.',
     })
   }),
 }
 
-function saveRun(run) {
-  const ledger = readLedger()
-  const runs = [...ledger.runs.filter((entry) => entry.id !== run.id), run].slice(-MAX_RUNS)
-  persist({ ...ledger, runs })
-  return run
+/** Settle a background activation run without losing concurrent ledger changes. */
+function settleRun(runId, outcome) {
+  try {
+    const ledger = readLedger()
+    const runs = Array.isArray(ledger.runs) ? ledger.runs : []
+    const next = runs.map((run) => (run.id === runId
+      ? {
+          ...run,
+          status: outcome.exitCode === 0 ? 'settled' : 'failed',
+          exitCode: outcome.exitCode,
+          elapsedMs: outcome.elapsedMs,
+          ...(outcome.timedOut ? { timedOut: true } : {}),
+          stdout: outcome.stdout ?? '',
+          stderr: outcome.stderr ?? '',
+          settledAt: Date.now(),
+        }
+      : run))
+    persist({ ...ledger, runs: next })
+  } catch {
+    // A failed settlement never crashes the host process.
+  }
 }
 
-function resolveTarget(target, squads) {
-  const ref = String(target ?? '').trim()
-  if (ref === '') throw new SquadError('invalid-target', 'target is required')
-  const harnessId = ref.startsWith('harness:') ? ref.slice('harness:'.length).trim() : ''
-  if (harnessId !== '') {
-    const profile = harnessProfilesOf(readLedger()).find((entry) => entry.id === harnessId || entry.name === harnessId)
-    if (profile === undefined) throw new SquadError('harness-missing', 'no harness profile matches "' + ref + '"')
-    if (profile.enabled !== true) throw new SquadError('harness-disabled', 'harness profile "' + profile.name + '" is disabled')
-    return {
-      runtime: 'harness',
-      harness: profile,
-      name: profile.name,
-      brief: profile.description ?? '',
-    }
-  }
-  const matches = []
-  for (const squad of squads) {
-    for (const member of squad.members) {
-      if (member.id === ref || memberHandle(squad, member, squads) === ref || member.name === ref) {
-        matches.push({ squad, member })
-      }
-    }
-  }
-  if (matches.length === 0) throw new SquadError('target-unknown', 'no squad member or harness profile matches "' + ref + '"')
-  const unique = matches.filter((entry, index) => matches.findIndex((other) => other.member.id === entry.member.id) === index)
-  if (unique.length > 1) {
-    throw new SquadError('target-ambiguous', unique.length + ' members match "' + ref + '"; use the "<squad> / <member>" handle or the member id')
-  }
-  const { squad, member } = unique[0]
-  if (member.harness !== undefined) {
-    const profile = harnessProfilesOf(readLedger()).find((entry) => entry.id === member.harness || entry.name === member.harness)
-    if (profile === undefined) throw new SquadError('harness-missing', 'member "' + member.name + '" references a harness profile that no longer exists')
-    if (profile.enabled !== true) throw new SquadError('harness-disabled', 'member "' + member.name + '" references a disabled harness profile')
-    return { runtime: 'harness', harness: profile, squad, member, name: member.name, brief: member.brief ?? '' }
-  }
-  return { runtime: 'host', squad, member, name: member.name, brief: member.brief ?? '' }
-}
-
-function activationOf(task, prompt, name) {
-  return {
-    kind: 'activation',
-    name,
-    phase: 'awaiting-launch',
-    launch: {
-      member: name,
-      ...(task.harness === undefined ? {} : { harness: { id: task.harness.id, adapter: task.harness.adapter, transport: task.harness.transport, permissions: task.harness.permissions } }),
-      ...(task.member?.preset === undefined ? {} : { preset: task.member.preset }),
-      ...(task.member?.model === undefined ? {} : { model: task.member.model }),
-      ...(task.member?.reasoningEffort === undefined ? {} : { reasoningEffort: task.member.reasoningEffort }),
-      ...(task.member?.permission === undefined ? {} : { permission: task.member.permission }),
-      prompt,
-    },
-    note: 'This plugin records the activation and returns the launch contract; no session or CLI runtime is wired into the plugin API, so the caller starts it.',
-  }
+function pushRun(ledger, run) {
+  const runs = Array.isArray(ledger.runs) ? ledger.runs : []
+  const next = [...runs, run].slice(-200)
+  ledger.runs = next
+  persist(ledger)
+  return next
 }
 
 const runMemberTool = {
   name: 'squads_run_member',
   description:
-    'Run one squad member. A harness member executes its enabled CLI profile for real, one-shot, with the prompt (brief verbatim, then firstMessage) on stdin and the profile timeout, and records the run as settled or failed with exit code and bounded output tails. A host member cannot be started by this plugin API, which serves no session runtime, so its run stays in phase awaiting-launch with the launch contract the caller performs.',
+    'Run one squad member for real. A harness member resolves its CLI profile and runs one non-interactive turn, settling the run on the CLI exit code. A host member has no session runtime in this plugin API, so it is recorded as awaiting a session and its startup text is returned.',
   parameters: object({
     squadId: str('Squad id or unique squad name.'),
-    memberId: str('Member id or a member name unique inside that squad.'),
-    firstMessage: optStr('The task the member receives after its brief.'),
+    memberId: str('Member id, or a member name unique inside that squad.'),
+    firstMessage: optStr('Optional first message after the brief.'),
+    cwd: optStr('Working directory for a harness run.'),
+    timeoutMs: { ...number('Harness timeout in milliseconds.'), [Optional]: 'Optional' },
   }),
-  meta: WRITE_META,
+  meta: { isReadOnly: false, isDestructive: false, isConcurrencySafe: false, isOpenWorld: true },
   execute: guarded('squads_run_member', async (args) => {
     const ledger = readLedger()
     const squads = sortSquads(ledger.squads)
     const squad = findSquad(squads, args.squadId)
     const member = findMember(squad, args.memberId)
-    const task = optionalText(args.firstMessage, 'firstMessage', 20000)
-    const prompt = task === undefined ? memberBriefPrompt(squad, member) : memberBriefPrompt(squad, member) + '\n\nTask: ' + task
-    const resolved = resolveTarget(memberHandle(squad, member, squads), squads)
+    assertMemberHarness(member)
+    const first = optionalText(args.firstMessage, 'firstMessage', LIMITS.taskCharacters)
+    const prompt = `${memberBriefPrompt(squad, member)}${first === undefined ? '' : `\n\n${first}`}`
     const now = Date.now()
-    if (resolved.runtime === 'harness') {
-      const execution = runHarnessProfile(resolved.harness, prompt, {
-        cwd: squad.workspace ?? resolved.harness.cwd,
-        timeoutMs: resolved.harness.timeoutMs,
-      })
-      const harnessRun = saveRun({
-        id: nextId('run', now),
-        kind: 'member',
-        phase: execution.ok ? 'settled' : 'failed',
-        squadId: squad.id,
-        squadName: squad.name,
-        memberId: member.id,
-        memberName: member.name,
-        runtime: 'harness',
-        harness: resolved.harness.id,
-        prompt,
-        execution,
-        createdAt: now,
-        updatedAt: now,
-      })
-      return json({
-        ok: true,
-        run: harnessRun,
-        harness: { id: resolved.harness.id, name: resolved.harness.name, adapter: resolved.harness.adapter },
-        output: execution.stdoutTail,
-        ...(execution.ok ? {} : { stderr: execution.stderrTail ?? '', error: execution.error ?? 'exit ' + String(execution.exitCode) }),
-      })
-    }
-    const run = saveRun({
+    const base = {
       id: nextId('run', now),
       kind: 'member',
-      phase: 'awaiting-launch',
       squadId: squad.id,
-      squadName: squad.name,
       memberId: member.id,
       memberName: member.name,
       runtime: runtimeOf(member),
-      ...(member.harness === undefined ? {} : { harness: member.harness }),
-      prompt,
       createdAt: now,
-      updatedAt: now,
+    }
+    if (runtimeOf(member) === 'harness') {
+      const { profile } = resolveHarness(readHarnesses(), member.harness)
+      const result = runHarnessTurn(profile, prompt, { cwd: optionalText(args.cwd, 'cwd', 4096) ?? profile.cwd, timeoutMs: args.timeoutMs })
+      const run = {
+        ...base,
+        harness: profile.id,
+        status: result.exitCode === 0 ? 'settled' : 'failed',
+        exitCode: result.exitCode,
+        elapsedMs: result.elapsedMs,
+        ...(result.timedOut ? { timedOut: true } : {}),
+        stdout: result.stdout,
+        stderr: result.stderr,
+      }
+      pushRun(ledger, run)
+      return json({ ok: result.exitCode === 0, run, prompt, command: result.command })
+    }
+    const run = { ...base, status: 'awaiting-session', unsupported: 'session-runtime' }
+    pushRun(ledger, run)
+    return json({
+      ok: false,
+      run,
+      prompt,
+      reason: 'session-runtime-unavailable: this plugin API registers tools and skills but exposes no session or subagent runtime, so a host member session cannot be opened here. The startup text is returned for the host subagent surface to start it.',
     })
-    return json({ ok: true, run, activation: activationOf(resolved, prompt, member.name) })
   }),
 }
 
 const runSquadTool = {
   name: 'squads_run_squad',
   description:
-    'Run a whole squad: validate the Lead runtime, pin the goal, write the run record before anything starts and return the Lead roster. A squad with a harness Lead executes that enabled CLI profile for real with the roster as its prompt and records settled or failed; a host Lead returns the roster and launch contract the caller performs, since this plugin API serves no session runtime.',
+    'Start a whole squad: records a run for its Lead, returns the roster the Lead reads (goal, every member with its full brief) and the delegation contract. A harness Lead gets a prompt naming the squad, goal and roster.',
   parameters: object({
     squadId: str('Squad id or unique squad name.'),
-    goal: optStr('The goal this run serves.'),
+    goal: optStr('Goal this run serves.'),
+    firstMessage: optStr('Optional first message for the Lead.'),
   }),
-  meta: WRITE_META,
+  meta: { isReadOnly: false, isDestructive: false, isConcurrencySafe: false, isOpenWorld: true },
   execute: guarded('squads_run_squad', async (args) => {
     const ledger = readLedger()
     const squads = sortSquads(ledger.squads)
     const squad = findSquad(squads, args.squadId)
-    const goal = optionalText(args.goal, 'goal', 20000)
-    if (squad.members.length === 0) throw new SquadError('squad-empty', 'squad "' + squad.name + '" has no members to run')
-    if (squad.leadHarness !== undefined) validateHarnessRef(ledger, squad.leadHarness, 'Lead')
-    const roster = rosterText(squad, squads, goal === undefined ? {} : { goal })
+    if (squad.leadHarness !== undefined) assertHarness(squad.leadHarness, 'leadHarness')
+    const goal = optionalText(args.goal, 'goal', LIMITS.taskCharacters)
+    const first = optionalText(args.firstMessage, 'firstMessage', LIMITS.taskCharacters)
     const now = Date.now()
-    if (squad.leadHarness !== undefined) {
-      const profile = validateHarnessRef(ledger, squad.leadHarness, 'Lead')
-      const leadPrompt = roster + '\n\nThis external CLI has no built-in subagent or task-board tools; finish the goal with your own tools.'
-      const execution = runHarnessProfile(profile, leadPrompt, { cwd: squad.workspace ?? profile.cwd, timeoutMs: profile.timeoutMs })
-      const leadRun = saveRun({
-        id: nextId('run', now),
-        kind: 'squad',
-        phase: execution.ok ? 'settled' : 'failed',
-        squadId: squad.id,
-        squadName: squad.name,
-        lead: { kind: 'harness', harness: profile.id },
-        ...(goal === undefined ? {} : { goal }),
-        memberCount: squad.members.length,
-        prompt: leadPrompt,
-        execution,
-        createdAt: now,
-        updatedAt: now,
-      })
-      return json({
-        ok: true,
-        run: leadRun,
-        roster,
-        harness: { id: profile.id, name: profile.name, adapter: profile.adapter },
-        output: execution.stdoutTail,
-        ...(execution.ok ? {} : { stderr: execution.stderrTail ?? '', error: execution.error ?? 'exit ' + String(execution.exitCode) }),
-      })
-    }
-    const run = saveRun({
+    const run = {
       id: nextId('run', now),
       kind: 'squad',
-      phase: 'awaiting-launch',
       squadId: squad.id,
-      squadName: squad.name,
-      lead: squad.leadHarness !== undefined ? { kind: 'harness', harness: squad.leadHarness } : squad.leadPreset !== undefined ? { kind: 'preset', preset: squad.leadPreset } : { kind: 'caller' },
+      status: squad.leadHarness === undefined ? 'awaiting-session' : 'running',
+      ...(squad.leadPreset === undefined ? {} : { leadPreset: squad.leadPreset }),
+      ...(squad.leadHarness === undefined ? {} : { harness: squad.leadHarness }),
       ...(goal === undefined ? {} : { goal }),
-      memberCount: squad.members.length,
       createdAt: now,
-      updatedAt: now,
+    }
+    pushRun(ledger, run)
+    const roster = rosterText(squad, squads, goal === undefined ? {} : { goal })
+    const prompt = `${roster}${first === undefined ? '' : `\n\n${first}`}`
+    if (squad.leadHarness !== undefined) {
+      const { profile } = resolveHarness(readHarnesses(), squad.leadHarness)
+      const result = runHarnessTurn(profile, prompt, { cwd: squad.workspace ?? profile.cwd })
+      const settled = {
+        ...run,
+        status: result.exitCode === 0 ? 'settled' : 'failed',
+        exitCode: result.exitCode,
+        elapsedMs: result.elapsedMs,
+        ...(result.timedOut ? { timedOut: true } : {}),
+      }
+      const runs = (ledger.runs ?? []).map((entry) => (entry.id === run.id ? settled : entry))
+      persist({ ...ledger, runs })
+      return json({ ok: result.exitCode === 0, run: settled, lead: { runtime: 'harness', harness: profile.id }, prompt, command: result.command })
+    }
+    return json({
+      ok: false,
+      run,
+      lead: { runtime: 'host', preset: squad.leadPreset ?? null },
+      roster,
+      prompt,
+      reason: 'session-runtime-unavailable: no session runtime is exposed to this plugin, so the Lead session must be opened by the host subagent surface with this roster as its prompt.',
     })
+  }),
+}
+
+const formationStepTool = {
+  name: 'squad_formation_step',
+  description:
+    'Advance one formation operation: claim planned slots, record slot reports and lessons, answer the briefing gate with go or end, or pause, resume and end the operation. A claim outside the gate is refused instead of silently allowed.',
+  parameters: object({
+    operationId: str('Formation operation id.'),
+    action: enumeration(['next', 'start', 'claim', 'report', 'lesson', 'answer', 'pause', 'resume', 'end'], 'Step action; defaults to claim.'),
+    slotKeys: { ...array(str('Planned slot keys to claim.'), 'Slots to claim.'), [Optional]: 'Optional' },
+    reports: { ...array(object({
+      slotKey: str('Slot that reported.'),
+      ok: bool('Whether the slot met its step.'),
+      summary: str('What the slot did and what it showed.'),
+      lost: optBool('Mark the report as a lost attempt.'),
+    }), 'Slot reports.'), [Optional]: 'Optional' },
+    text: optStr('Free text: a lesson, a pause reason or an end note.'),
+    target: optStr('Agent target that claims the slots.'),
+    lost: optStr('A lesson learned from a lost attempt.'),
+    answer: enumeration(['go', 'end'], 'Expected briefing answer; the operation advances only when a human approval record matches it.'),
+  }),
+  meta: WRITE_META,
+  execute: guarded('squad_formation_step', async (args) => {
+    const ledger = readLedger()
+    const operation = ledger.operations.find((entry) => entry.id === args.operationId)
+    if (operation === undefined) throw new SquadError('operation-missing', `no formation operation matches "${args.operationId}"`)
+    const now = Date.now()
+    let result
+    if (args.action === 'answer') {
+      const approvalFile = path.join(ledgerDir(), 'briefing', `${operation.askId ?? operation.id}.json`)
+      let approval
+      try {
+        approval = JSON.parse(fs.readFileSync(approvalFile, 'utf8'))
+      } catch {
+        approval = undefined
+      }
+      result = answerBriefing(operation, approval, now)
+    } else {
+      result = stepOperation(operation, args, now)
+    }
+    ledger.operations = ledger.operations.map((entry) => (entry.id === operation.id ? result.operation : entry))
+    persist(ledger)
     return json({
       ok: true,
-      run,
-      roster,
-      launch: {
-        mode: squad.leadHarness !== undefined ? 'harness-lead' : 'host-lead',
-        ...(squad.leadHarness === undefined ? {} : { harness: squad.leadHarness }),
-        prompt: roster,
-        note: squad.leadHarness !== undefined
-          ? 'The external CLI has no built-in subagent or task-board tools and must finish the goal with its own.'
-          : 'Start the Lead with the roster as its first message; the Lead delegates members with agents_delegate.',
-      },
+      operation: result.operation,
+      action: result.action,
+      message: result.message,
+      ...(result.allowed === undefined ? {} : { allowed: result.allowed }),
+      ...(result.slots === undefined ? {} : { slots: result.slots }),
+      ...(result.lesson === undefined ? {} : { lesson: result.lesson }),
     })
   }),
 }
 
-const delegateTool = {
-  name: 'agents_delegate',
+const formationDebriefTool = {
+  name: 'squad_formation_debrief',
   description:
-    'Delegate to a squad member or a harness profile: resolve the target uniquely (member name, "<squad> / <member>" handle, member id or harness:<profileId>) and open the prompt with the member brief verbatim. A harness target runs its CLI profile for real and returns { kind: "activation", name } with the settled output; a host member returns the activation plus the launch contract the caller performs, because this plugin API serves no subagent runtime. An unknown, ambiguous or disabled target refuses and records nothing.',
+    'Run every test objective of a formation operation for real inside the workspace, return bounded output tails and exit codes, record failure lessons, and mark the operation won only when every objective exited 0 (or signoff with no objectives).',
   parameters: object({
-    target: str('Member handle, member id, member name or harness:<profileId>.'),
-    prompt: str('The concrete task for the member.'),
-    name: optStr('Teammate name to request; defaults to the member name.'),
-    description: optStr('Teammate label; defaults to the member name.'),
+    operationId: str('Formation operation id.'),
+    signoff: optBool('Accept a run with no objectives as won. Never overrides a failing or unrun objective.'),
+    timeoutMs: { ...number('Per-objective timeout in milliseconds, 1000 to 600000.'), [Optional]: 'Optional' },
   }),
-  meta: WRITE_META,
-  execute: guarded('agents_delegate', async (args) => {
-    const prompt = requireName(args.prompt, 'prompt')
+  meta: { isReadOnly: false, isDestructive: false, isConcurrencySafe: false, isOpenWorld: false },
+  execute: guarded('squad_formation_debrief', async (args) => {
     const ledger = readLedger()
-    const squads = sortSquads(ledger.squads)
-    const resolved = resolveTarget(args.target, squads)
-    const teammate = optionalText(args.name, 'name', 80) ?? resolved.name
-    const label = optionalText(args.description, 'description', 200) ?? resolved.name
-    const brief = resolved.brief === '' ? '' : resolved.brief + '\n\n'
-    const full = brief + 'Task: ' + prompt
-    const now = Date.now()
-    if (resolved.runtime === 'harness') {
-      const execution = runHarnessProfile(resolved.harness, full, { timeoutMs: resolved.harness.timeoutMs })
-      const harnessRun = saveRun({
-        id: nextId('run', now),
-        kind: 'harness-delegation',
-        phase: execution.ok ? 'settled' : 'failed',
-        target: args.target,
-        teammate,
-        label,
-        runtime: 'harness',
-        harness: resolved.harness.id,
-        prompt: full,
-        execution,
-        createdAt: now,
-        updatedAt: now,
-      })
-      return json({
-        kind: 'activation',
-        name: teammate,
-        runId: harnessRun.id,
-        phase: harnessRun.phase,
-        harness: { id: resolved.harness.id, adapter: resolved.harness.adapter },
-        output: execution.stdoutTail,
-        ...(execution.ok ? {} : { stderr: execution.stderrTail ?? '', error: execution.error ?? 'exit ' + String(execution.exitCode) }),
-      })
-    }
-    const run = saveRun({
-      id: nextId('run', now),
-      kind: 'delegation',
-      phase: 'awaiting-launch',
-      target: args.target,
-      teammate,
-      label,
-      runtime: resolved.runtime,
-      ...(resolved.squad === undefined ? {} : { squadId: resolved.squad.id, squadName: resolved.squad.name }),
-      ...(resolved.member === undefined ? {} : { memberId: resolved.member.id, memberName: resolved.member.name }),
-      ...(resolved.harness === undefined ? {} : { harness: resolved.harness.id }),
-      prompt: full,
-      createdAt: now,
-      updatedAt: now,
-    })
-    return json({ kind: 'activation', name: teammate, runId: run.id, ...activationOf(resolved, full, teammate) })
+    const operation = ledger.operations.find((entry) => entry.id === args.operationId)
+    if (operation === undefined) throw new SquadError('operation-missing', `no formation operation matches "${args.operationId}"`)
+    const result = debriefOperation(operation, { signoff: args.signoff === true, timeoutMs: args.timeoutMs }, Date.now())
+    ledger.operations = ledger.operations.map((entry) => (entry.id === operation.id ? operation : entry))
+    persist(ledger)
+    return json({ ok: true, operation: { id: operation.id, phase: operation.phase, won: operation.won === true, lessons: operation.lessons ?? [] }, ...result })
   }),
 }
-
-const harnessListTool = {
-  name: 'harness_profiles',
-  description: 'List the harness profiles a squad member or a Lead can reference, plus the four adapter kinds, the auto/manual permission modes and the profile limits. Read-only.',
-  parameters: EMPTY,
-  meta: READ_META,
-  execute: guarded('harness_profiles', async () => {
-    const profiles = harnessProfilesOf(readLedger())
-    return json({
-      adapters: HARNESS_ADAPTERS,
-      permissions: HARNESS_PERMISSIONS,
-      maxProfiles: MAX_PROFILES,
-      count: profiles.length,
-      profiles: profiles.map((profile) => ({
-        id: profile.id,
-        name: profile.name,
-        adapter: profile.adapter,
-        transport: profile.transport,
-        permissions: profile.permissions,
-        enabled: profile.enabled,
-        ...(profile.model === undefined ? {} : { model: profile.model }),
-        ...(profile.command === undefined ? {} : { command: profile.command }),
-        ...(profile.description === undefined ? {} : { description: profile.description }),
-      })),
-    })
-  }),
-}
-
-const harnessAddTool = {
-  name: 'harness_profile_add',
-  description: 'Add a harness profile: adapter (claude-code, codex, kimi-code or antigravity), transport, permission mode, optional command, model, arguments, cwd and non-secret environment. A secret-looking environment variable is refused; credentials stay in the host environment.',
-  parameters: object({
-    name: str('Profile name, unique across profiles.'),
-    adapter: enumeration(HARNESS_ADAPTERS.map((entry) => entry.id), 'Adapter kind.'),
-    transport: { ...enumeration(['local', 'ssh'], 'Transport; ssh needs sshHost.'), [Optional]: 'Optional' },
-    sshHost: optStr('SSH host for transport ssh.'),
-    permissions: { ...enumeration(HARNESS_PERMISSIONS, 'auto or manual.'), [Optional]: 'Optional' },
-    command: optStr('Executable to run instead of the adapter default.'),
-    model: optStr('Model id passed to the CLI.'),
-    args: { ...array(str('Extra argument.'), 'Extra CLI arguments.'), [Optional]: 'Optional' },
-    env: optStr('JSON object of non-secret environment variables; a key that looks like a credential is refused.'),
-    cwd: optStr('Working directory for the CLI.'),
-    description: optStr('Short description carried as the harness brief.'),
-    timeoutMs: { ...({ [Kind]: 'Integer', type: 'integer', minimum: 1000, maximum: 3600000 }), [Optional]: 'Optional' },
-  }),
-  meta: WRITE_META,
-  execute: guarded('harness_profile_add', async (args) => {
-    const ledger = readLedger()
-    const profiles = harnessProfilesOf(ledger)
-    if (profiles.length >= MAX_PROFILES) throw new SquadError('too-many-profiles', 'at most ' + MAX_PROFILES + ' harness profiles')
-    if (profiles.some((entry) => entry.name === String(args.name ?? '').trim())) throw new SquadError('duplicate-profile', 'a harness profile named "' + String(args.name).trim() + '" already exists')
-    let env = {}
-    if (typeof args.env === 'string' && args.env.trim() !== '') {
-      try {
-        const parsed = JSON.parse(args.env)
-        if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('not an object')
-        env = parsed
-      } catch (error) {
-        throw new SquadError('invalid-env', 'env must be a JSON object of string values: ' + error.message)
-      }
-    }
-    let profile
-    try {
-      profile = normalizeProfile({ ...args, env }, Date.now(), nextId('hp', Date.now()))
-    } catch (error) {
-      if (error instanceof HarnessError) throw new SquadError(error.code, error.message)
-      throw error
-    }
-    persist({ ...ledger, harnessProfiles: [...profiles, profile] })
-    return json({ ok: true, profile })
-  }),
-}
-
-const harnessUpdateTool = {
-  name: 'harness_profile_update',
-  description: 'Update one harness profile: name, adapter, transport, permission mode, command, model, arguments, cwd, description, timeout or enabled. Fields you pass replace, null clears an optional field.',
-  parameters: object({
-    profileId: str('Profile id or unique profile name.'),
-    name: optStr('New profile name.'),
-    adapter: { ...enumeration(HARNESS_ADAPTERS.map((entry) => entry.id), 'Adapter kind.'), [Optional]: 'Optional' },
-    transport: { ...enumeration(['local', 'ssh'], 'Transport.'), [Optional]: 'Optional' },
-    sshHost: optStr('SSH host.'),
-    permissions: { ...enumeration(HARNESS_PERMISSIONS, 'auto or manual.'), [Optional]: 'Optional' },
-    command: optStr('Executable.'),
-    model: optStr('Model id.'),
-    args: { ...array(str('Extra argument.'), 'Extra CLI arguments.'), [Optional]: 'Optional' },
-    cwd: optStr('Working directory.'),
-    description: optStr('Short description.'),
-    timeoutMs: { ...({ [Kind]: 'Integer', type: 'integer', minimum: 1000, maximum: 3600000 }), [Optional]: 'Optional' },
-    enabled: optBool('Whether the profile may be referenced.'),
-  }),
-  meta: WRITE_META,
-  execute: guarded('harness_profile_update', async (args) => {
-    const ledger = readLedger()
-    const profiles = harnessProfilesOf(ledger)
-    let current
-    try {
-      current = resolveProfile(profiles, args.profileId)
-    } catch (error) {
-      if (error instanceof HarnessError) throw new SquadError(error.code, error.message)
-      throw error
-    }
-    const merged = { ...current }
-    for (const key of ['name', 'adapter', 'transport', 'sshHost', 'permissions', 'command', 'model', 'args', 'cwd', 'description', 'timeoutMs']) {
-      if (args[key] === undefined) continue
-      if (args[key] === null) delete merged[key]
-      else merged[key] = args[key]
-    }
-    if (args.enabled !== undefined) merged.enabled = args.enabled === true
-    let next
-    try {
-      next = normalizeProfile({ ...merged, createdAt: current.createdAt, env: merged.env ?? {} }, Date.now(), current.id)
-    } catch (error) {
-      if (error instanceof HarnessError) throw new SquadError(error.code, error.message)
-      throw error
-    }
-    if (next.name !== current.name && profiles.some((entry) => entry.id !== current.id && entry.name === next.name)) {
-      throw new SquadError('duplicate-profile', 'a harness profile named "' + next.name + '" already exists')
-    }
-    persist({ ...ledger, harnessProfiles: profiles.map((entry) => (entry.id === current.id ? next : entry)) })
-    return json({ ok: true, profile: next })
-  }),
-}
-
-const harnessRemoveTool = {
-  name: 'harness_profile_remove',
-  description: 'Remove one harness profile. Requires confirm: true, and refuses while a squad member or a squad Lead still references it, naming every reference.',
-  parameters: object({
-    profileId: str('Profile id or unique profile name.'),
-    confirm: bool('Must be true.'),
-  }),
-  meta: DESTRUCTIVE_META,
-  execute: guarded('harness_profile_remove', async (args) => {
-    if (args.confirm !== true) throw new SquadError('confirm-required', 'pass confirm: true to remove a harness profile')
-    const ledger = readLedger()
-    const profiles = harnessProfilesOf(ledger)
-    let current
-    try {
-      current = resolveProfile(profiles, args.profileId)
-    } catch (error) {
-      if (error instanceof HarnessError) throw new SquadError(error.code, error.message)
-      throw error
-    }
-    const references = []
-    for (const squad of ledger.squads) {
-      if (squad.leadHarness === current.id || squad.leadHarness === current.name) references.push(squad.name + ' / Lead')
-      for (const member of squad.members ?? []) {
-        if (member.harness === current.id || member.harness === current.name) references.push(squad.name + ' / ' + member.name)
-      }
-    }
-    if (references.length > 0) {
-      throw new SquadError('harness-in-use', 'still referenced by ' + references.join(', ') + '; clear those references first')
-    }
-    persist({ ...ledger, harnessProfiles: profiles.filter((entry) => entry.id !== current.id) })
-    return json({ ok: true, deleted: { id: current.id, name: current.name, adapter: current.adapter } })
-  }),
-}
-
 
 const runsTool = {
   name: 'squads_runs',
-  description:
-    'Read the recorded run history: member runs, whole-squad runs and delegations, newest first, with kind, phase, target, harness, exit code, duration and bounded output tails. Filter by squad, kind or phase. Read-only, and it is the way an awaiting-launch run is found again.',
+  description: 'List recorded squad, member and activation runs newest first, with their status, harness, exit code and elapsed time. Read-only.',
   parameters: object({
-    squadId: optStr('Only runs of this squad id or name.'),
-    kind: { ...enumeration(['member', 'squad', 'delegation', 'harness-delegation'], 'Only runs of this kind.'), [Optional]: 'Optional' },
-    phase: { ...enumeration(['awaiting-launch', 'settled', 'failed'], 'Only runs in this phase.'), [Optional]: 'Optional' },
-    limit: { ...({ [Kind]: 'Integer', type: 'integer', minimum: 1, maximum: 100, description: 'How many runs to return (default 20).' }), [Optional]: 'Optional' },
+    runId: optStr('One run id.'),
+    status: optStr('Only runs with this status.'),
+    limit: { ...number('How many runs, 1 to 200.'), [Optional]: 'Optional' },
   }),
   meta: READ_META,
   execute: guarded('squads_runs', async (args) => {
     const ledger = readLedger()
-    const squads = sortSquads(ledger.squads)
-    const squadRef = optionalText(args.squadId, 'squadId', 200)
-    const squad = squadRef === undefined ? undefined : findSquad(squads, squadRef)
-    const limit = Number.isInteger(args.limit) ? Math.min(100, Math.max(1, args.limit)) : 20
-    const runs = ledger.runs
-      .filter((run) => squad === undefined || run.squadId === squad.id || run.squadName === squad.name || run.squadName === squadRef)
-      .filter((run) => args.kind === undefined || run.kind === args.kind)
-      .filter((run) => args.phase === undefined || run.phase === args.phase)
-      .sort((left, right) => (right.createdAt ?? 0) - (left.createdAt ?? 0))
-    return json({
-      count: runs.length,
-      pending: ledger.runs.filter((run) => run.phase === 'awaiting-launch').length,
-      runs: runs.slice(0, limit).map((run) => ({
-        id: run.id,
-        kind: run.kind,
-        phase: run.phase,
-        ...(run.squadName === undefined ? {} : { squadName: run.squadName }),
-        ...(run.memberName === undefined ? {} : { memberName: run.memberName }),
-        ...(run.teammate === undefined ? {} : { teammate: run.teammate }),
-        ...(run.harness === undefined ? {} : { harness: run.harness }),
-        ...(run.goal === undefined ? {} : { goal: run.goal }),
-        ...(typeof run.execution?.exitCode === 'number' ? { exitCode: run.execution.exitCode } : {}),
-        ...(typeof run.execution?.durationMs === 'number' ? { durationMs: run.execution.durationMs } : {}),
-        ...(run.settlement === undefined ? {} : { settlement: run.settlement }),
-        createdAt: run.createdAt,
-      })),
-    })
+    const runs = Array.isArray(ledger.runs) ? ledger.runs : []
+    const one = optionalText(args.runId, 'runId', 200)
+    if (one !== undefined) {
+      const run = runs.find((entry) => entry.id === one)
+      if (run === undefined) throw new SquadError('run-missing', `no run matches "${one}"`)
+      return json({ run })
+    }
+    const status = optionalText(args.status, 'status', 40)
+    const limit = Number.isInteger(args.limit) ? Math.min(Math.max(args.limit, 1), 200) : 50
+    const filtered = [...runs].reverse().filter((run) => status === undefined || run.status === status)
+    return json({ count: filtered.length, runs: filtered.slice(0, limit) })
   }),
 }
 
-const settleRunTool = {
-  name: 'squads_settle_run',
-  description:
-    'Settle a run this plugin could not start itself: a host member, host Lead or host delegation stays in phase awaiting-launch, and this records the outcome the caller observed, so the run history is complete and the pending count clears. A harness run that already executed is refused as already settled.',
+const runSettleTool = {
+  name: 'squads_run_settle',
+  description: 'Settle a run that no process can observe, such as a host-Lead run awaiting a session: marks it settled or failed with a note. Requires runId and status.',
   parameters: object({
-    runId: str('Run id from squads_run_member, squads_run_squad, agents_delegate or squads_runs.'),
-    outcome: enumeration(['succeeded', 'failed'], 'What the caller observed.'),
-    summary: optStr('What happened, at most 4000 characters.'),
+    runId: str('Run id.'),
+    status: enumeration(['settled', 'failed'], 'Final status.'),
+    note: optStr('Why it settled.'),
   }),
   meta: WRITE_META,
-  execute: guarded('squads_settle_run', async (args) => {
-    const runId = requireName(args.runId, 'runId')
+  execute: guarded('squads_run_settle', async (args) => {
     const ledger = readLedger()
-    const run = ledger.runs.find((entry) => entry.id === runId)
-    if (run === undefined) throw new SquadError('run-missing', 'no run matches "' + runId + '"')
-    if (run.phase !== 'awaiting-launch') throw new SquadError('run-settled', 'run ' + runId + ' is already ' + run.phase)
-    const now = Date.now()
-    const settled = {
-      ...run,
-      phase: args.outcome === 'succeeded' ? 'settled' : 'failed',
-      settlement: { at: now, outcome: args.outcome, summary: (optionalText(args.summary, 'summary', 4000) ?? '').slice(0, 4000), by: 'caller' },
-      updatedAt: now,
-    }
-    persist({ ...ledger, runs: ledger.runs.map((entry) => (entry.id === runId ? settled : entry)) })
-    return json({ ok: true, run: { id: settled.id, kind: settled.kind, phase: settled.phase, settlement: settled.settlement } })
+    const runs = Array.isArray(ledger.runs) ? ledger.runs : []
+    const run = runs.find((entry) => entry.id === args.runId)
+    if (run === undefined) throw new SquadError('run-missing', `no run matches "${args.runId}"`)
+    const next = { ...run, status: args.status, settledAt: Date.now(), ...(args.note === undefined ? {} : { note: String(args.note).slice(0, 800) }) }
+    persist({ ...ledger, runs: runs.map((entry) => (entry.id === run.id ? next : entry)) })
+    return json({ ok: true, run: next })
   }),
 }
 
-
-/** The read-only snapshot the client panel queries; never writes and never runs anything. */
-function panelView() {
-  let ledger
-  try {
-    ledger = readLedger()
-  } catch (error) {
-    return { ok: false, error: String(error?.message ?? error), squads: [], operations: [], runs: [], counts: { squads: 0, operations: 0, pendingRuns: 0 } }
-  }
-  const squads = sortSquads(ledger.squads)
-  return {
-    ok: true,
-    squads: squads.map((squad) => ({
-      id: squad.id,
-      name: squad.name,
-      ...(squad.workspace === undefined ? {} : { workspace: squad.workspace }),
-      lead: squad.leadHarness !== undefined ? 'harness:' + squad.leadHarness : squad.leadPreset ?? 'caller',
-      members: squad.members.map((member) => ({
-        name: member.name,
-        runtime: runtimeOf(member),
-        ...(member.harness === undefined ? {} : { harness: member.harness }),
-        ...(member.preset === undefined ? {} : { preset: member.preset }),
-        ...(member.permission === undefined ? {} : { permission: member.permission }),
-        ...(member.model === undefined ? {} : { model: member.model }),
-      })),
-    })),
-    operations: [...ledger.operations].reverse().slice(0, 10).map((entry) => ({
-      id: entry.id,
-      formation: entry.formation,
-      phase: entry.state?.phase ?? 'planned',
-      task: entry.task,
-      step: (entry.state?.currentStepIndex ?? 0) + '/' + (Array.isArray(entry.steps) ? entry.steps.length : 0),
-      reviewer: entry.reviewer?.name ?? null,
-      lessons: Array.isArray(entry.state?.lessons) ? entry.state.lessons.length : 0,
-    })),
-    runs: [...ledger.runs].sort((left, right) => (right.createdAt ?? 0) - (left.createdAt ?? 0)).slice(0, 10).map((run) => ({
-      id: run.id,
-      kind: run.kind,
-      phase: run.phase,
-      target: run.memberName ?? run.teammate ?? run.squadName ?? run.harness ?? '',
-      ...(typeof run.execution?.exitCode === 'number' ? { exitCode: run.execution.exitCode } : {}),
-      at: run.createdAt,
-    })),
-    counts: {
-      squads: ledger.squads.length,
-      operations: ledger.operations.length,
-      pendingRuns: ledger.runs.filter((run) => run.phase === 'awaiting-launch').length,
-    },
-    tools: SQUAD_TOOL_NAMES,
-    presets: FORMATIONS.map((entry) => ({ id: entry.id, play: entry.play, defaultEngineerCount: entry.defaultEngineerCount })),
-    permissions: PERMISSION_HINTS,
-  }
-}
-
-const PANEL_QUERY = {
-  name: 'agents.squads',
-  kind: 'query',
-  scope: 'profile',
-  timeoutMs: 2000,
-  maxResultBytes: 65536,
-  inputSchema: { type: 'object', additionalProperties: false, properties: {} },
-  outputSchema: { type: 'object', additionalProperties: true },
-  handler: () => panelView(),
+const catalogSetTool = {
+  name: 'squads_catalog_set',
+  description: 'Publish the deployment catalog this package validates pins against: the presets, model routes with reasoning efforts and workspaces the host deployment offers. Writes <AGH_HOME>/agent-squads/catalog.json atomically; an omitted list is left unchanged.',
+  parameters: object({
+    presets: { ...array(str('Preset id.'), 'Offered presets.'), [Optional]: 'Optional' },
+    models: { ...array(object({
+      model: str('Model id.'),
+      provider: optStr('Route or provider label.'),
+      efforts: { ...array(str('Reasoning effort id.'), 'Reasoning efforts this model offers.'), [Optional]: 'Optional' },
+    }), 'Offered model routes.'), [Optional]: 'Optional' },
+    workspaces: { ...array(object({ id: str('Workspace id.'), path: optStr('Workspace directory.') }), 'Offered workspaces.'), [Optional]: 'Optional' },
+    replace: optBool('Replace every list instead of merging ids.'),
+  }),
+  meta: WRITE_META,
+  execute: guarded('squads_catalog_set', async (args) => {
+    const file = path.join(ledgerDir(), 'catalog.json')
+    let current = { presets: [], models: [], workspaces: [] }
+    try {
+      const parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
+      if (parsed !== null && typeof parsed === 'object') current = { presets: current.presets, models: current.models, workspaces: current.workspaces, ...parsed }
+    } catch {
+      // A missing or damaged override is replaced by a valid one.
+    }
+    const replace = args.replace === true
+    const presets = Array.isArray(args.presets)
+      ? args.presets.filter((entry) => typeof entry === 'string' && entry.trim() !== '').map((entry) => entry.trim())
+      : current.presets
+    const models = Array.isArray(args.models)
+      ? args.models.filter((entry) => entry && typeof entry.model === 'string' && entry.model.trim() !== '').map((entry) => ({
+          provider: typeof entry.provider === 'string' && entry.provider.trim() !== '' ? entry.provider.trim() : 'host',
+          model: entry.model.trim(),
+          ...(Array.isArray(entry.efforts) ? { efforts: entry.efforts.filter((effort) => typeof effort === 'string') } : {}),
+        }))
+      : current.models
+    const workspaces = Array.isArray(args.workspaces)
+      ? args.workspaces.filter((entry) => entry && typeof entry.id === 'string' && entry.id.trim() !== '').map((entry) => ({ id: entry.id.trim(), ...(typeof entry.path === 'string' && entry.path.trim() !== '' ? { path: entry.path.trim() } : {}) }))
+      : current.workspaces
+    const merge = (left, right, key) => {
+      if (replace) return left
+      const seen = new Set((right ?? []).map((entry) => (typeof entry === 'string' ? entry : entry[key])))
+      return [...(right ?? []), ...left.filter((entry) => !seen.has(typeof entry === 'string' ? entry : entry[key]))]
+    }
+    const next = {
+      presets: merge(presets, current.presets, 'presets'),
+      models: merge(models, current.models, 'model'),
+      workspaces: merge(workspaces, current.workspaces, 'id'),
+    }
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const tmp = `${file}.${process.pid}.${Date.now().toString(36)}.tmp`
+    fs.writeFileSync(tmp, `${JSON.stringify(next, null, 2)}\n`, 'utf8')
+    fs.renameSync(tmp, file)
+    return json({ ok: true, path: file, catalog: next })
+  }),
 }
 
 export const SQUAD_TOOL_NAMES = [
@@ -1504,21 +1211,18 @@ export const SQUAD_TOOL_NAMES = [
   'squad_member_add',
   'squad_member_update',
   'squad_member_remove',
-  'squads_roster',
-  'squads_delegation_plan',
   'squads_run_member',
   'squads_run_squad',
   'agents_delegate',
-  'squad_formation_plan',
-  'squad_formation_status',
+  'squads_formation_plan',
+  'squads_formation_status',
   'squad_formation_step',
   'squad_formation_debrief',
   'squads_runs',
-  'squads_settle_run',
-  'harness_profiles',
-  'harness_profile_add',
-  'harness_profile_update',
-  'harness_profile_remove',
+  'squads_run_settle',
+  'squads_catalog_set',
+  'squads_roster',
+  'squads_delegation_plan',
 ]
 
 export const SQUAD_TOOLS = [
@@ -1531,35 +1235,24 @@ export const SQUAD_TOOLS = [
   memberAddTool,
   memberUpdateTool,
   memberRemoveTool,
-  rosterTool,
-  delegationTool,
   runMemberTool,
   runSquadTool,
   delegateTool,
+  rosterTool,
+  delegationTool,
   formationPlanTool,
   formationStatusTool,
   formationStepTool,
   formationDebriefTool,
   runsTool,
-  settleRunTool,
-  harnessListTool,
-  harnessAddTool,
-  harnessUpdateTool,
-  harnessRemoveTool,
+  runSettleTool,
+  catalogSetTool,
 ]
 
 const SKILL_PATH = new URL('./skills/agent-squads/SKILL.md', import.meta.url)
 
-/** The four formation playbooks the Lead reads while it drives one preset. */
-export const FORMATION_SKILLS = [
-  { name: 'formation-relay', description: 'Drive a relay formation: one engineer at a time, checked after every handoff.', path: new URL('./skills/formation-relay/SKILL.md', import.meta.url) },
-  { name: 'formation-pincer', description: 'Drive a pincer formation: disjoint areas in parallel, then one whole review.', path: new URL('./skills/formation-pincer/SKILL.md', import.meta.url) },
-  { name: 'formation-race', description: 'Drive a race formation: the same task to parallel attempts, then one comparison.', path: new URL('./skills/formation-race/SKILL.md', import.meta.url) },
-  { name: 'formation-cover', description: 'Drive a cover formation: engineer step then reviewer check, never two unchecked steps.', path: new URL('./skills/formation-cover/SKILL.md', import.meta.url) },
-]
-
 const SKILL_DESCRIPTION =
-  'Design a squad of reusable agent members with briefs and pins, run it by delegating each member with its brief verbatim, and drive a relay, pincer, race or cover formation through its gates.'
+  'Design a squad of reusable agent members with briefs and pins, and run it by delegating each member with its brief verbatim.'
 
 function registerSkill(ctx) {
   let body
@@ -1572,50 +1265,70 @@ function registerSkill(ctx) {
   return true
 }
 
-/** A one-line status surface: squads, open operations and runs that still await a launch. */
-function statusLine() {
-  try {
-    const ledger = readLedger()
-    const open = ledger.operations.filter((entry) => entry.state !== undefined && !isTerminal(entry.state.phase)).length
-    const pending = ledger.runs.filter((entry) => entry.phase === 'awaiting-launch').length
-    return { text: '小队 ' + ledger.squads.length + ' 支 · 编队进行中 ' + open + ' · 待启动 ' + pending, level: 'info' }
-  } catch {
-    return { text: '小队状态不可读', level: 'warn' }
-  }
-}
-
 export function apply(ctx) {
   for (const tool of SQUAD_TOOLS) ctx.tools.register(tool)
-  if (typeof ctx.services?.register !== 'function') {
-    /* Declared in inject, so this only happens on a host that does not serve query services. */
-    ctx.logger?.warn?.('[agh-agents] this host serves no query service surface; the Agent squads panel will report it as unavailable')
-  } else {
-    try {
-      ctx.services.register(PANEL_QUERY)
-    } catch (error) {
-      /* The tools stay usable; the panel states that its query is unavailable instead of an empty view. */
-      ctx.logger?.warn?.('[agh-agents] could not register the agents.squads query: ' + (error?.message ?? String(error)))
-    }
-  }
   registerSkill(ctx)
-  for (const playbook of FORMATION_SKILLS) {
-    try {
-      ctx.skills.register({ name: playbook.name, description: playbook.description, body: fs.readFileSync(playbook.path, 'utf8') })
-    } catch {
-      /* A package without one playbook keeps the others. */
-    }
-  }
-  try {
-    ctx.slots?.register?.('status.line', () => statusLine())
-  } catch {
-    /* A host without the status slot keeps every tool. */
-  }
 }
 
 export const agentSquads = {
   name: 'agh-agents',
-  inject: ['tools', 'skills', 'slots', 'services'],
+  inject: ['tools', 'skills'],
   apply,
 }
 
+const CLIENT_DESCRIPTOR = new URL('./client/agnes.client.json', import.meta.url)
+
+/** Static audit of the browser half, so a descriptor that cannot mount is reported instead of silent. */
+export function auditClientDescriptor(read = (url) => fs.readFileSync(url, 'utf8')) {
+  const problems = []
+  let descriptor
+  try {
+    descriptor = JSON.parse(read(CLIENT_DESCRIPTOR))
+  } catch (error) {
+    return [`client descriptor is unreadable: ${error?.message ?? String(error)}`]
+  }
+  const client = descriptor?.client
+  if (client === undefined || typeof client !== 'object') return ['client descriptor has no client object']
+  if (typeof client.entry !== 'string' || client.entry.trim() === '') problems.push('client.entry is missing')
+  if (!Array.isArray(client.slots) || client.slots.length === 0) problems.push('client.slots is empty')
+  if (!Array.isArray(client.homeEntries) || client.homeEntries.length === 0) problems.push('client.homeEntries is empty')
+  const entry = typeof client.entry === 'string' ? client.entry : ''
+  if (entry !== '') {
+    try {
+      const source = read(new URL(entry, CLIENT_DESCRIPTOR))
+      if (!/\bexport\s+(?:async\s+)?function\s+apply\b/.test(source) && !/\bexport\s*\{[^}]*\bapply\b/.test(source)) {
+        problems.push('browser module does not export apply')
+      }
+      if (!/ctx\.homeEntries\.register/.test(source) && !/ctx\.slots\.register/.test(source)) {
+        problems.push('browser module registers no home entry or slot')
+      }
+    } catch (error) {
+      problems.push(`browser module is unreadable: ${error?.message ?? String(error)}`)
+    }
+  }
+  return problems
+}
+
+/** Client row: audits the descriptor the browser half is mounted from and reports any problem. */
+export function applyClient(ctx) {
+  const problems = auditClientDescriptor()
+  if (problems.length === 0) return
+  const message = `[agh-agents] browser half will not mount: ${problems.join('; ')}`
+  try {
+    const logger = ctx?.logger
+    if (logger && typeof logger.warn === 'function') logger.warn(message)
+    else if (typeof logger === 'function') logger(message)
+    else console.warn(message)
+  } catch {
+    // Logging must never break plugin startup.
+  }
+}
+
+export const agentSquadsClient = {
+  name: 'agh-agents-client',
+  inject: ['slots'],
+  apply: applyClient,
+}
+
 export { ledgerPath }
+

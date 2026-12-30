@@ -1,0 +1,87 @@
+.agh-squads {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.agh-squads__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid rgba(120, 130, 160, 0.28);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.agh-squads__count {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.agh-squads__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid rgba(120, 130, 160, 0.28);
+  border-radius: 10px;
+  background: rgba(18, 22, 30, 0.96);
+  max-width: 340px;
+}
+
+.agh-squads__search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border: 1px solid rgba(120, 130, 160, 0.3);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.agh-squads__list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.agh-squads__item-button {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.agh-squads__item-button:hover,
+.agh-squads__item-button:focus-visible {
+  background: rgba(90, 120, 180, 0.22);
+}
+
+.agh-squads__hint {
+  opacity: 0.7;
+}
+
+.agh-squads__copied {
+  margin: 0;
+  font-size: 11px;
+  opacity: 0.75;
+}

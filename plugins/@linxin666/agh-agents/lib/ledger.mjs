@@ -13,7 +13,7 @@ export function ledgerPath(env = process.env) {
 }
 
 export function emptyLedger() {
-  return { version: 2, squads: [], operations: [], runs: [], harnessProfiles: [] }
+  return { version: 1, squads: [], operations: [], runs: [], formationSkills: [] }
 }
 
 function isObject(value) {
@@ -38,11 +38,11 @@ export function readLedger(env = process.env) {
   }
   if (!isObject(parsed)) throw new Error(`the squad ledger at ${file} is not an object; it was left untouched`)
   return {
-    version: 2,
+    version: 1,
     squads: Array.isArray(parsed.squads) ? parsed.squads.filter(isObject) : [],
     operations: Array.isArray(parsed.operations) ? parsed.operations.filter(isObject) : [],
     runs: Array.isArray(parsed.runs) ? parsed.runs.filter(isObject) : [],
-    harnessProfiles: Array.isArray(parsed.harnessProfiles) ? parsed.harnessProfiles.filter(isObject) : [],
+    formationSkills: Array.isArray(parsed.formationSkills) ? parsed.formationSkills.filter(isObject) : [],
   }
 }
 
@@ -53,11 +53,11 @@ export function writeLedger(ledger, env = process.env) {
   fs.mkdirSync(dir, { recursive: true })
   const tmp = path.join(dir, `.ledger-${process.pid}-${Date.now().toString(36)}.tmp`)
   const body = JSON.stringify({
-    version: 2,
+    version: 1,
     squads: ledger.squads ?? [],
     operations: ledger.operations ?? [],
     runs: ledger.runs ?? [],
-    harnessProfiles: ledger.harnessProfiles ?? [],
+    formationSkills: ledger.formationSkills ?? [],
   }, null, 2)
   fs.writeFileSync(tmp, `${body}\n`, 'utf8')
   fs.renameSync(tmp, file)

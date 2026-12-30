@@ -1,93 +1,84 @@
 ---
 name: agent-squads
-description: Define squads of agent members with briefs and pins, delegate each member with its brief verbatim, and drive a relay, pincer, race or cover formation through its briefing gate, step claims and objective debrief.
+description: Design a squad of reusable agent members with briefs and pins, then run it by delegating each member with its brief verbatim.
 ---
 
 # Agent squads
 
 A squad is a durable definition, not a running process. It holds a name, an optional pinned
 workspace, an optional Lead runtime and a list of members. A member is a reusable definition:
-display name, runtime, preset or harness, permission, model pin, reasoning effort and a brief.
+display name, runtime, preset or harness, permission, model pin, reasoning effort and a short
+brief. Every run is a delegation you perform with the subagent tool, using the definitions here.
 
 ## Read before you write
 
-1. `squads_catalog` — limits, permissions, harness adapters, formations, recorded profiles.
-2. `squads_list` — every squad with a compact roster and delegation targets.
+1. `squads_catalog` — limits, permission names, the four formation presets and the published presets/models/workspaces; `squads_catalog_set` publishes that catalog.
+2. `squads_list` — existing squads with a compact roster.
 3. `squads_read` — one complete definition, briefs included.
-4. `harness_profiles` — the external CLI profiles a member may reference.
+
+Create only what is missing. A name is a lookup key when it is unique, so keep names distinct.
 
 ## Write a brief that survives delegation
 
-The brief opens the member's first task verbatim. Give it four parts: role, definition of done,
-constraints and reporting. Keep it under 8000 characters; the task is appended after it.
+The brief is the only text a member carries into its first task, and it opens that task verbatim.
+Write it as instructions to the member, in the second person, with four parts:
+
+- **Role** — what this member owns, in one sentence.
+- **Definition of done** — the observable result, not a list of steps.
+- **Constraints** — what it must not touch, and which commands need a human.
+- **Reporting** — what it must run, show and leave unverified.
+
+Keep it under 8000 characters. A brief that restates the task is wasted: the task is appended
+after the brief on every delegation.
 
 ## Pins
 
-- `permission` is one of `read-only`, `workspace-write`, `danger-full-access`. Any other value is
-  refused on create and on update. A delegated teammate inherits the caller permission, so a pin
-  states what the member needs rather than granting it.
-- `model` and `reasoningEffort` are pins.
-- `runtime: "harness"` requires a `harness` profile that exists and is enabled; add one with
-  `harness_profile_add` (adapter `claude-code`, `codex`, `kimi-code` or `antigravity`, transport
-  local or ssh, permissions `auto` or `manual`). A profile whose env names a credential is refused.
+- `permission` is a statement of what the member needs, for example `read-only` for research and
+  review roles and `workspace-write` for implementation. A delegated teammate inherits the caller
+  permission, so a Lead that cannot do the work cannot lend it to a member.
+- `model` and `reasoningEffort` are pins. A pin the deployment cannot honour is stated in the
+  reply instead of being silently dropped.
+- `runtime: "harness"` names an external CLI harness profile by id; such a member runs outside the
+  built-in subagent surface and takes no squad tool.
 
-## Delegate
+## Run a squad
 
-- `squads_roster` with a squad id and a goal returns the text a Lead reads: one row per member
-  with runtime, pins, delegation target and the full brief, then the delegation contract.
-- `squads_delegation_plan` returns a member's startup text and the launch contract.
-- `agents_delegate` resolves a target (member name, `<squad> / <member>` handle, member id or
-  `harness:<profileId>`) and opens the prompt with the brief verbatim. A harness target runs its
-  CLI profile for real and returns the settled output. A host member cannot be started here, so it
-  returns the launch contract and stays `awaiting-launch`.
-- `squads_run_member` and `squads_run_squad` record a member or whole-squad run the same way and
-  return the prompt, the roster and the Lead launch contract.
+1. `squads_roster` with the squad id and the goal: this is the text a Lead reads. Hand it to the
+   Lead's first turn, or paste it as context when you are the Lead yourself.
+2. `squads_delegation_plan` per member: returns the member startup text and the exact subagent
+   call with `description` set to the member name and `prompt` opening with the brief verbatim.
+3. Start the members, one shared task per work item, `blockedBy` for dependencies. Each teammate
+   claims and finishes its own task.
+4. Collect results, and report what ran, what it showed and what stayed unverified.
 
-## Formation operations
+## Formations
 
-`squad_formation_plan` creates an operation. Presets: `relay` (one engineer at a time, checked
-before the next), `pincer` (disjoint areas in parallel, one whole review), `race` (the same task to
-parallel attempts, reviewer picks the winner), `cover` (engineer step then reviewer check).
+`squads_formation_plan` turns a task into numbered steps for one of four presets:
 
-Arguments worth knowing: `engineerTargets` or `engineerCount` (default 3 for relay/pincer/race, 1
-for cover), `reviewerTarget`, `scoutTarget`, `areas` (must be distinct, no `..`), `objectives`,
-`cwd`, `confirmBriefing` (default true), `maxRework` (default 3) and `timeoutMs`.
+- `relay` — one engineer at a time, a reviewer check after each handoff.
+- `pincer` — every engineer takes a distinct area in one parallel step, then one final review.
+- `race` — every attempt works the same task on its own `formation/<op>/<slot>` branch, and the
+  reviewer compares branches to pick the winner.
+- `cover` — engineer and reviewer steps alternate, so no increment goes unchecked.
 
-Then drive it with `squad_formation_step`:
+The planner prefers a reviewer whose agent differs from the first engineer (a different harness
+adapter, a harness versus a built-in session, or a different preset or model). It reports
+`reviewerHeterogeneous: false` when the pool offers only one agent kind, and
+`reviewerSeparateMember: false` when the reviewer has to review its own work. Never present that
+as independence.
 
-1. `action: "next"` lists the slots allowed right now.
-2. During `briefing` only the scout slot may be claimed; an engineer claim is refused with
-   `formation-gate`. Confirm with `action: "start-briefing"`, which moves the operation to `battle`.
-3. `action: "start"` claims slots atomically and returns the work to launch; launch each claimed
-   slot, then `action: "report"` with `reports: [{ slotKey, ok, summary }]`. A step advances only
-   when every task in it finished ok; a failed task is reworkable until `maxRework`, and each
-   failure leaves a lesson that the next briefing and the retried slot text both carry.
-4. `action: "lesson"`, `"pause"`, `"resume"` and `"end"` are the operator controls.
+`squads_formation_status` reads a recorded operation or lists the recent ones; `squad_formation_step` advances it with next/start/report/lesson/pause/resume/end, and answering the briefing needs a human approval file.
 
-`squad_formation_status` reads phase, tasks, reworks, lessons, debriefs and the allowed slots.
+Run records are read with `squads_runs` and closed with `squads_run_settle`.
 
-## Debrief runs real commands
+## Limits of this runtime
 
-`squad_formation_debrief` refuses while the operation is still in `briefing` or while steps remain.
-Then it executes every objective through a shell inside the workspace root, refusing an absolute
-dir, a `..` segment or a symlink escape, killing a hung command after `timeoutMs` and keeping the
-last 8 KiB of output. The operation is `won` only when every objective exits 0; with no objective,
-`signoff: true` is the only way. A failure stays in `battle` and records the failing tails and
-lessons.
-
-This plugin runs processes in two places: a harness profile you name is spawned one-shot with the
-prompt on stdin (args verbatim, no shell), and a debrief runs the objectives you declared through a
-shell inside the workspace root. Nothing else is executed.
-
-## What stays with the caller
-
-A harness profile is executed for real: the plugin spawns the configured CLI one-shot, feeds the
-prompt on stdin and keeps bounded output tails. Formation playbooks `formation-relay`,
-`formation-pincer`, `formation-race` and `formation-cover` are registered alongside this skill and
-tell you the gates, area ownership and rework rules for the preset you are driving. A host session is not started, so a host member or
-host Lead keeps the launch contract for the caller. The package ships an AGH Web panel (home entry "Agent squads") that queries the read-only service
-`agents.squads` and renders the squads with their members and pins, the recent formation operations
-with phase and step progress, and the recent runs with phase and exit code, plus a refresh action.
-A `status.line` slot reports squad, open-operation and pending-run counts. Changes still go through
-the tools: `squads_create` and `squad_member_add` to edit definitions, `squad_formation_step` to
-drive a formation and `squads_settle_run` to settle a caller-started run.
+This plugin records definitions, runs a bound CLI harness for real (one non-interactive turn, settled
+on its exit code) and executes formation debrief objectives inside the workspace. It cannot open a
+host agent session, so a host member or host Lead run is recorded as `awaiting-session` and settled
+with `squads_run_settle`; never claim a host session was started. Harness profiles come from
+`<AGH_HOME>/agent-squads/harnesses.json` and the catalog reports only id/name/adapter/description; an
+ssh profile is refused rather than run locally. The deployment catalog comes from
+`squads_catalog_set`, formation `skills` are written under
+`<AGH_HOME>/agent-squads/private-skills/<name>/SKILL.md`, and a formation briefing advances only when
+a human approval file with an explicit go/end answer exists.

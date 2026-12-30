@@ -1,21 +1,116 @@
 {
   "client": {
-    "id": "agent-squads",
-    "entry": "./client.js",
+    "id": "agh-agents",
+    "entry": "./index.js",
+    "styles": [
+      "./index.css"
+    ],
     "lifetime": "profile",
+    "slots": [
+      "conversation.input.right"
+    ],
+    "publicConfig": {
+      "slot": "conversation.input.right",
+      "title": "Agent squads",
+      "commands": [
+        {
+          "name": "squads_catalog",
+          "hint": "查看可用预设、模型与工作区"
+        },
+        {
+          "name": "squads_catalog_set",
+          "hint": "登记部署目录"
+        },
+        {
+          "name": "squads_list",
+          "hint": "列出小队"
+        },
+        {
+          "name": "squads_read",
+          "hint": "读取一个小队"
+        },
+        {
+          "name": "squads_create",
+          "hint": "创建小队"
+        },
+        {
+          "name": "squads_update",
+          "hint": "修改小队"
+        },
+        {
+          "name": "squads_delete",
+          "hint": "删除小队"
+        },
+        {
+          "name": "squad_member_add",
+          "hint": "添加队员"
+        },
+        {
+          "name": "squad_member_update",
+          "hint": "修改队员"
+        },
+        {
+          "name": "squad_member_remove",
+          "hint": "移除队员"
+        },
+        {
+          "name": "squads_roster",
+          "hint": "生成 Lead 名册"
+        },
+        {
+          "name": "squads_delegation_plan",
+          "hint": "生成委派文本"
+        },
+        {
+          "name": "squads_run_member",
+          "hint": "运行一名队员"
+        },
+        {
+          "name": "squads_run_squad",
+          "hint": "运行整个小队"
+        },
+        {
+          "name": "agents_delegate",
+          "hint": "委派一名队员"
+        },
+        {
+          "name": "squads_runs",
+          "hint": "查看运行记录"
+        },
+        {
+          "name": "squads_run_settle",
+          "hint": "结算运行"
+        },
+        {
+          "name": "squads_formation_plan",
+          "hint": "规划编队"
+        },
+        {
+          "name": "squads_formation_status",
+          "hint": "查看编队状态"
+        },
+        {
+          "name": "squad_formation_step",
+          "hint": "推进编队步骤"
+        },
+        {
+          "name": "squad_formation_debrief",
+          "hint": "编队复盘"
+        }
+      ]
+    },
+    "services": [],
+    "projections": [],
     "homeEntries": [
       {
-        "id": "agent-squads",
+        "id": "agh-agents",
         "placement": "primary",
         "navigation": {
           "title": "Agent squads",
-          "order": 63,
+          "order": 55,
           "icon": "plugin"
         }
       }
-    ],
-    "services": [
-      "agents.squads"
     ]
   }
 }

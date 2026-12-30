@@ -1,111 +1,143 @@
-/** Harness profile store: the external CLI agents a squad member or a Lead can run on. */
+import fs from 'node:fs'
+import path from 'node:path'
+import { ledgerDir } from './ledger.mjs'
 
+/** The four official CLI adapters the upstream package ships. */
 export const HARNESS_ADAPTERS = Object.freeze([
-  { id: 'claude-code', label: 'Claude Code', transport: 'local' },
-  { id: 'codex', label: 'Codex', transport: 'local' },
-  { id: 'kimi-code', label: 'Kimi Code', transport: 'local' },
-  { id: 'antigravity', label: 'Antigravity', transport: 'local' },
+  { id: 'claude-code', label: 'Claude Code', protocol: 'claude-stream-json', command: 'claude' },
+  { id: 'codex', label: 'Codex', protocol: 'codex-app-server', command: 'codex' },
+  { id: 'kimi-code', label: 'Kimi Code', protocol: 'acp', command: 'kimi' },
+  { id: 'antigravity', label: 'Antigravity', protocol: 'acp', command: 'antigravity' },
 ])
 
+export const HARNESS_TRANSPORTS = Object.freeze(['local', 'ssh'])
 export const HARNESS_PERMISSIONS = Object.freeze(['auto', 'manual'])
-const TRANSPORTS = ['local', 'ssh']
-export const MAX_PROFILES = 32
+
+export function harnessPath(env = process.env) {
+  return path.join(ledgerDir(env), 'harnesses.json')
+}
+
+const ID_RE = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/
 
 export class HarnessError extends Error {
   constructor(code, message) {
     super(message)
+    this.name = 'HarnessError'
     this.code = code
   }
 }
 
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
 function text(value, label, limit) {
-  if (value === undefined || value === null) return undefined
-  const trimmed = String(value).trim()
-  if (trimmed === '') return undefined
-  if (trimmed.length > limit) throw new HarnessError('too-long', `${label} is ${trimmed.length} characters, over the ${limit}-character cap`)
+  if (typeof value !== 'string') throw new HarnessError('invalid-harness', `${label} must be text`)
+  const trimmed = value.trim()
+  if (trimmed === '') throw new HarnessError('invalid-harness', `${label} must not be blank`)
+  if (trimmed.length > limit) throw new HarnessError('invalid-harness', `${label} is ${trimmed.length} characters, over the ${limit}-character cap`)
   return trimmed
 }
 
-export function adapterOf(id) {
-  return HARNESS_ADAPTERS.find((entry) => entry.id === id)
+/** Read the optional harness ledger: a missing file means no profiles, a damaged one is a named refusal. */
+export function readHarnesses(env = process.env) {
+  const file = harnessPath(env)
+  let raw
+  try {
+    raw = fs.readFileSync(file, 'utf8')
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return []
+    throw new HarnessError('harness-ledger-unreadable', `the harness ledger at ${file} is unreadable: ${error?.message ?? String(error)}`)
+  }
+  let parsed
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    throw new HarnessError('harness-ledger-corrupt', `the harness ledger at ${file} is not valid JSON; it was left untouched`)
+  }
+  const list = Array.isArray(parsed) ? parsed : isObject(parsed) && Array.isArray(parsed.profiles) ? parsed.profiles : undefined
+  if (list === undefined) throw new HarnessError('harness-ledger-corrupt', `the harness ledger at ${file} carries no profiles array; it was left untouched`)
+  return list.filter(isObject).map((entry) => normalizeProfile(entry, file))
 }
 
-export function normalizeProfile(input, now, id) {
-  const name = text(input.name, 'name', 80)
-  if (name === undefined) throw new HarnessError('invalid-name', 'a harness profile needs a name')
-  const adapter = String(input.adapter ?? '').trim()
-  if (adapterOf(adapter) === undefined) {
-    throw new HarnessError('unknown-adapter', `adapter must be one of ${HARNESS_ADAPTERS.map((entry) => entry.id).join(', ')}`)
+function normalizeProfile(entry, file) {
+  if (typeof entry.id !== 'string' || !ID_RE.test(entry.id)) {
+    throw new HarnessError('harness-ledger-corrupt', `a harness profile in ${file} has no valid lowercase id`)
   }
-  const transport = input.transport === undefined ? 'local' : String(input.transport).trim()
-  if (!TRANSPORTS.includes(transport)) throw new HarnessError('invalid-transport', 'transport must be local or ssh')
-  if (transport === 'ssh' && text(input.sshHost, 'sshHost', 200) === undefined) {
-    throw new HarnessError('invalid-transport', 'an ssh profile needs sshHost')
-  }
-  const permissions = input.permissions === undefined ? 'auto' : String(input.permissions).trim()
-  if (!HARNESS_PERMISSIONS.includes(permissions)) throw new HarnessError('invalid-permissions', 'permissions must be auto or manual')
-  const timeout = input.timeoutMs === undefined ? 600_000 : Number(input.timeoutMs)
-  if (!Number.isInteger(timeout) || timeout < 1000 || timeout > 3_600_000) {
-    throw new HarnessError('invalid-timeout', 'timeoutMs must be a whole number between 1000 and 3600000')
-  }
-  const args = Array.isArray(input.args) ? input.args.filter((entry) => typeof entry === 'string' && entry.trim() !== '').map((entry) => entry.trim()) : []
-  const env = {}
-  if (input.env !== undefined && input.env !== null) {
-    if (typeof input.env !== 'object' || Array.isArray(input.env)) throw new HarnessError('invalid-env', 'env must be an object of string values')
-    for (const [key, value] of Object.entries(input.env)) {
-      if (typeof value !== 'string') throw new HarnessError('invalid-env', `env.${key} must be a string`)
-      if (/(TOKEN|KEY|SECRET|PASSWORD|CREDENTIAL)/i.test(key)) throw new HarnessError('invalid-env', `env.${key} looks like a secret; keep credentials in the host environment`)
-      env[key] = value
-    }
+  const adapter = typeof entry.adapter === 'string' ? entry.adapter.trim() : ''
+  if (adapter === '') throw new HarnessError('harness-ledger-corrupt', `harness profile "${entry.id}" names no adapter`)
+  const transport = entry.transport === undefined ? 'local' : entry.transport
+  if (!HARNESS_TRANSPORTS.includes(transport)) {
+    throw new HarnessError('harness-ledger-corrupt', `harness profile "${entry.id}" has transport "${transport}"; expected local or ssh`)
   }
   return {
-    id,
-    name,
+    id: entry.id,
+    name: typeof entry.name === 'string' && entry.name.trim() !== '' ? entry.name.trim() : entry.id,
     adapter,
-    label: adapterOf(adapter).label,
-    ...(text(input.command, 'command', 4096) === undefined ? {} : { command: text(input.command, 'command', 4096) }),
-    ...(text(input.model, 'model', 200) === undefined ? {} : { model: text(input.model, 'model', 200) }),
-    ...(text(input.cwd, 'cwd', 4096) === undefined ? {} : { cwd: text(input.cwd, 'cwd', 4096) }),
-    ...(text(input.description, 'description', 500) === undefined ? {} : { description: text(input.description, 'description', 500) }),
+    enabled: entry.enabled !== false,
     transport,
-    ...(transport === 'ssh' ? { sshHost: text(input.sshHost, 'sshHost', 200) } : {}),
-    args,
-    env,
-    timeoutMs: timeout,
-    permissions,
-    enabled: input.enabled !== false,
-    createdAt: input.createdAt ?? now,
-    updatedAt: now,
+    ...(typeof entry.command === 'string' ? { command: entry.command } : {}),
+    ...(typeof entry.model === 'string' ? { model: entry.model } : {}),
+    ...(typeof entry.reasoningEffort === 'string' ? { reasoningEffort: entry.reasoningEffort } : {}),
+    ...(typeof entry.description === 'string' ? { description: entry.description } : {}),
+    ...(Array.isArray(entry.args) ? { args: entry.args.filter((arg) => typeof arg === 'string').slice(0, 64) } : {}),
+    ...(entry.env !== null && typeof entry.env === 'object' && !Array.isArray(entry.env)
+      ? { env: Object.fromEntries(Object.entries(entry.env).filter(([key, value]) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) && typeof value === 'string').slice(0, 64)) }
+      : {}),
+    ...(typeof entry.cwd === 'string' ? { cwd: entry.cwd } : {}),
+    ...(typeof entry.sshHost === 'string' ? { sshHost: entry.sshHost } : {}),
+    ...(typeof entry.timeoutMs === 'number' ? { timeoutMs: entry.timeoutMs } : {}),
+    permissions: HARNESS_PERMISSIONS.includes(entry.permissions) ? entry.permissions : 'auto',
   }
 }
 
-export function resolveProfile(profiles, reference) {
-  const ref = String(reference ?? '').trim()
-  if (ref === '') throw new HarnessError('harness-missing', 'a harness profile id is required')
-  const bare = ref.startsWith('harness:') ? ref.slice('harness:'.length).trim() : ref
-  const byId = profiles.find((profile) => profile.id === bare)
-  if (byId !== undefined) return byId
-  const byName = profiles.filter((profile) => profile.name === bare)
-  if (byName.length === 1) return byName[0]
-  if (byName.length > 1) throw new HarnessError('harness-ambiguous', `${byName.length} harness profiles are named "${bare}"; pass the profile id`)
-  throw new HarnessError('harness-missing', `no harness profile matches "${ref}"; add it with harness_profile_add first`)
-}
-
-/** A member or a Lead may only reference a profile that exists and is enabled. */
-export function requireEnabledHarness(profiles, reference, who) {
-  const profile = resolveProfile(profiles, reference)
-  if (profile.enabled !== true) throw new HarnessError('harness-disabled', `${who} references harness profile "${profile.name}", which is disabled`)
-  return profile
-}
-
-export function requireHostPermission(value) {
-  if (value === undefined || value === null) return undefined
-  const text = String(value).trim()
-  if (text === '') return undefined
-  if (!HOST_PERMISSIONS.includes(text)) {
-    throw new HarnessError('invalid-permission', `permission must be one of ${HOST_PERMISSIONS.join(', ')}`)
+/** Resolve one profile by id or by a name no other profile shares. */
+export function resolveHarness(profiles, reference) {
+  const raw = typeof reference === 'string' ? reference.trim() : ''
+  if (raw === '') throw new HarnessError('harness-not-found', 'a harness reference must be a profile id or name')
+  const matches = profiles.filter((profile) => profile.id === raw || profile.name === raw)
+  if (matches.length === 0) {
+    throw new HarnessError('harness-not-found', `no harness profile matches "${raw}"; known profiles: ${profiles.map((profile) => profile.id).join(', ') || 'none'}`)
   }
-  return text
+  if (matches.length > 1) throw new HarnessError('harness-ambiguous', `"${raw}" matches ${matches.length} harness profiles; use the id`)
+  const profile = matches[0]
+  if (!profile.enabled) throw new HarnessError('harness-disabled', `harness profile "${profile.id}" is disabled`)
+  const adapter = HARNESS_ADAPTERS.find((entry) => entry.id === profile.adapter)
+  if (adapter === undefined) {
+    throw new HarnessError('harness-adapter-unavailable', `harness profile "${profile.id}" names adapter "${profile.adapter}", which this package does not ship`)
+  }
+  return { profile, adapter }
 }
 
-export const HOST_PERMISSIONS = Object.freeze(['read-only', 'workspace-write', 'danger-full-access'])
+/** Validate a harness reference without throwing when the pool is empty. */
+export function checkHarnessReference(profiles, reference, label) {
+  try {
+    resolveHarness(profiles, reference)
+    return undefined
+  } catch (error) {
+    if (error instanceof HarnessError) return `${label} ${error.message}`
+    throw error
+  }
+}
+
+export function harnessCatalog(env = process.env) {
+  let profiles = []
+  let error
+  try {
+    profiles = readHarnesses(env)
+  } catch (caught) {
+    error = caught instanceof HarnessError ? caught.message : String(caught?.message ?? caught)
+  }
+  return {
+    path: harnessPath(env),
+    readable: error === undefined,
+    ...(error === undefined ? {} : { error }),
+    profiles: profiles.filter((profile) => profile.enabled).map((profile) => ({
+      id: profile.id,
+      name: profile.name,
+      adapter: profile.adapter,
+      ...(profile.description === undefined ? {} : { description: profile.description }),
+    })),
+    adapters: HARNESS_ADAPTERS,
+  }
+}

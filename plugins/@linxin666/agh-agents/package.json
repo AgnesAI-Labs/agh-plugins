@@ -1,20 +1,20 @@
 {
   "name": "@linxin666/agh-agents",
-  "version": "0.4.43",
-  "description": "Agent squads for Agnes Harness: durable squad and member definitions with briefs, permission and model pins, validated harness profiles, run and delegation records, and relay, pincer, race or cover formations with a real briefing gate and objective debrief.",
+  "version": "0.4.44",
+  "description": "Agent squads for Agnes Harness: durable squad and member definitions with briefs, permission and model pins, validated CLI harness profiles, roster composition, run records, team delegation and four formation presets with a gated state machine and a real objective debrief.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": "./index.mjs",
   "main": "./index.mjs",
   "files": [
     "index.mjs",
-    "client",
     "lib",
     "skills",
     "icon.svg",
     "README.md",
     "README.zh.md",
-    "LICENSE"
+    "LICENSE",
+    "client"
   ],
   "engines": {
     "agh": ">=0.1.0 <0.2.0",
@@ -39,9 +39,7 @@
         "apiRange": "^5.0.0",
         "inject": [
           "tools",
-          "skills",
-          "slots",
-          "services"
+          "skills"
         ],
         "metadata": {
           "displayName": "Agent squads",
@@ -54,9 +52,15 @@
               "description": "小队与队员定义保存在本地账本，生成 Lead 名册、队员启动文本，并按异构评审规则规划四种编队步骤。"
             }
           }
-        },
-        "id": "ext:agh-agents/main",
-        "runtime": "in-process"
+        }
+      },
+      {
+        "export": "agentSquadsClient",
+        "apiRange": "^5.0.0",
+        "id": "ext:agh-agents/client",
+        "inject": [
+          "slots"
+        ]
       }
     ],
     "metadata": {
@@ -72,13 +76,11 @@
       }
     },
     "provides": [
-      "tool",
-      "skills",
       "ui"
     ],
     "clientDescriptors": [
       {
-        "rowId": "ext:agh-agents/main",
+        "rowId": "ext:agh-agents/client",
         "path": "./client/agnes.client.json"
       }
     ]
@@ -88,12 +90,12 @@
     "zh": [
       "为一次代码审计建立小队：一名 Lead、两名不同模型的工程师和一名异构评审，然后规划 relay 编队",
       "squads_create name=audit-squad members=[reviewer read-only brief=评审改动并给出结论, engineer-a model=fast brief=实现修复, engineer-b model=deep brief=补充测试]",
-      "返回小队 id 与队员 id，squads_list 显示每名队员的委派 target 与固定参数，squad_formation_plan 返回带评审的编号步骤"
+      "返回小队 id 与队员 id，squads_list 显示每名队员的委派 target 与固定参数，squads_formation_plan 返回带评审的编号步骤"
     ],
     "en": [
       "Stand up a squad for one code audit — a Lead, two engineers on different models and a heterogeneous reviewer — then plan a relay formation",
       "squads_create name=audit-squad members=[reviewer read-only brief=review the change and give a verdict, engineer-a model=fast brief=implement the fix, engineer-b model=deep brief=add the tests]",
-      "Returns the squad id and member ids; squads_list shows each member's delegation target and pins, and squad_formation_plan returns numbered steps with a reviewer"
+      "Returns the squad id and member ids; squads_list shows each member's delegation target and pins, and squads_formation_plan returns numbered steps with a reviewer"
     ],
     "tool": {
       "name": "squads_list",

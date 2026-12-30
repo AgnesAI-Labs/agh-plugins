@@ -10,27 +10,23 @@ export const LIMITS = Object.freeze({
   taskCharacters: 20000,
 })
 
-/** Exactly the upstream member permission vocabulary; a harness profile carries its own mode. */
 export const PERMISSION_HINTS = Object.freeze([
   { value: 'read-only', note: 'inspect files and reason; change nothing' },
   { value: 'workspace-write', note: 'edit files inside the workspace root' },
-  { value: 'danger-full-access', note: 'run any command; use only when the task needs it' },
+  { value: 'danger-full-access', note: 'run any command the host permission policy allows' },
 ])
 
-export const HOST_PERMISSIONS = Object.freeze(PERMISSION_HINTS.map((entry) => entry.value))
-
-/** A pin outside the vocabulary is refused instead of stored, so the ledger cannot drift. */
-export function requirePermission(value) {
-  if (value === undefined || value === null) return undefined
-  const permission = String(value).trim()
-  if (permission === '') return undefined
-  if (!HOST_PERMISSIONS.includes(permission)) {
-    throw new SquadError('invalid-permission', `permission must be one of ${HOST_PERMISSIONS.join(', ')}`)
-  }
-  return permission
-}
-
 const RUNTIMES = ['host', 'harness']
+
+/** The upstream permission vocabulary, applied to a member definition. */
+export function requirePermission(value) {
+  const text = trimmed(value)
+  const values = PERMISSION_HINTS.map((entry) => entry.value)
+  if (!values.includes(text)) {
+    throw new SquadError('invalid-permission', `permission must be one of ${values.join(', ')}`)
+  }
+  return text
+}
 
 function trimmed(value) {
   return typeof value === 'string' ? value.trim() : ''
@@ -115,6 +111,9 @@ export function createMember(draft, squadId, now, id) {
   if (runtime === 'harness' && harness === undefined) {
     throw new SquadError('invalid-runtime', 'a harness member needs the harness profile id it runs with')
   }
+  if (harness !== undefined && (draft.preset !== undefined || draft.permission !== undefined)) {
+    throw new SquadError('invalid-member', 'a harness member binds no preset or permission; model and reasoning effort override the harness defaults')
+  }
   if (runtime === 'host' && harness !== undefined) {
     throw new SquadError('invalid-runtime', 'a host member runs on the built-in session runtime and takes no harness profile')
   }
@@ -125,7 +124,7 @@ export function createMember(draft, squadId, now, id) {
     ...(runtime === undefined ? {} : { runtime }),
     ...(harness === undefined ? {} : { harness }),
     ...(draft.preset === undefined ? {} : { preset: optionalText(draft.preset, 'preset', 200) }),
-    ...(requirePermission(draft.permission) === undefined ? {} : { permission: requirePermission(draft.permission) }),
+    ...(draft.permission === undefined ? {} : { permission: requirePermission(draft.permission) }),
     ...(draft.model === undefined ? {} : { model: optionalText(draft.model, 'model', 200) }),
     ...(draft.reasoningEffort === undefined ? {} : { reasoningEffort: optionalText(draft.reasoningEffort, 'reasoningEffort', 64) }),
     ...(draft.brief === undefined ? {} : { brief: optionalText(draft.brief, 'brief', LIMITS.briefCharacters) }),
@@ -154,7 +153,6 @@ export function applyMemberEdit(member, patch, now) {
   if (patch.runtime !== undefined && next.runtime === 'harness' && next.harness === undefined) {
     throw new SquadError('invalid-runtime', 'a harness member needs the harness profile id it runs with')
   }
-  if (patch.permission !== undefined && patch.permission !== null) requirePermission(patch.permission)
   for (const [key, limit] of [['preset', 200], ['permission', 64], ['model', 200], ['reasoningEffort', 64], ['brief', LIMITS.briefCharacters]]) {
     if (patch[key] === undefined) continue
     if (patch[key] === null) {
@@ -163,7 +161,10 @@ export function applyMemberEdit(member, patch, now) {
     }
     const text = optionalText(patch[key], key, limit)
     if (text === undefined) delete next[key]
-    else next[key] = text
+    else next[key] = key === 'permission' ? requirePermission(text) : text
+  }
+  if (next.harness !== undefined && (next.preset !== undefined || next.permission !== undefined)) {
+    throw new SquadError('invalid-member', 'a harness member binds no preset or permission; model and reasoning effort override the harness defaults')
   }
   return next
 }
