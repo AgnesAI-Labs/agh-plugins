@@ -1,76 +1,107 @@
 # @linxin666/agh-agents-antigravity
 
-Registers the Antigravity headless CLI as a child-agent provider on the AGH `providers` surface, so a session can hand one self-contained task to `agy` and read its JSON result envelope.
+The Antigravity CLI adapter for Agnes Harness: it owns the protocol between a harness profile
+and the Antigravity headless CLI — the launch it must receive, and the envelope it returns.
 
 ## What it does
 
-- Registers the `antigravity` child-agent provider (`child-agent` kind) when the plugin is mounted. There is no browser half, no settings panel and no HTTP route of its own.
-- Speaks the CLI's ACP session by default: `agy [--settings …] acp [--app-data-dir <dir>] [--agent <name>] <args>` starts a persistent session, the first task and every follow-up travel as `session/prompt` turns, output streams as `agent_message_chunk` text events, model and reasoning effort are applied through `session/set_config_option` on the advertised options, `sessionMode` through `session/set_mode`, and permission requests are answered from the profile: `auto` selects the allow option, `manual` emits a waiting_approval status and selects the reject option because a child provider cannot render a prompt.
-  `agy --prompt=<task> --output-format json --dangerously-skip-permissions`, then the optional `--settings`, `--app-data-dir`, `--model`, `--effort` and `--agent` flags in that order, then the configured extra arguments verbatim. The prompt travels as one `--prompt=<task>` argv token and nothing is written to stdin.
-- Reads the JSON result envelope from standard output: a `SUCCESS` status, or an absent status with no error field, completes the run with the `response` text and reports `conversation_id` as the session id when present.
-- Fails the run with the envelope `error`, or `Antigravity reported status "<status>"` when the status is not `SUCCESS` and no error field is present. Output that is not a JSON envelope fails with the first stderr line or a fixed message.
-- Streams status events (`starting`, `running` through the first event, then `completed`, `failed`, `interrupted`), the final `text` event and an `error` event for a failure, so a caller sees progress without polling.
-- Refuses an `agy-magpie` wrapper command combined with `settings` or `settingsPath` in both launches, because the wrapper supplies its own `--settings` and agy keeps only the last one.
-- Honours the caller cwd, an optional per-request model, cancellation through the request abort signal, `interrupt()` and disposal. A run that outlives `timeoutMs` is killed and reported as failed.
+- Renders the exact launch for a profile as a table of argv slots, one row per item, with the
+  reason it sits there. Nothing runs, so a profile can be checked before paying for a process.
+- Keys the launch on `command`, `model`, `reasoningEffort`, `agent`, `settings`, `settingsPath`,
+  `appDataDir`, `args` and `permissions`, plus the `mode` that selects the launch shape.
+- Runs the one-shot launch without a shell: the prompt stays a single `--prompt` token, and
+  nothing is written to stdin.
+- Reads the JSON result envelope: a `SUCCESS` status, or an absent status with no `error`, is a
+  success with the `response` text, and `conversation_id` is reported as the session id.
+- Refuses, with readable text, what the protocol cannot honour: an empty or oversized prompt, a
+  `manual` permission mode on the one-shot form, a settings override on a wrapper command, or a
+  missing executable.
 
-## Capabilities
+## The two launches
 
-| flag | value | meaning |
+One-shot, for `auto` profiles:
+
+```
+agy --prompt=<prompt> --output-format json --dangerously-skip-permissions
+    [--settings <json|path>] [--app-data-dir <dir>] [--model <id>]
+    [--effort <level>] [--agent <name>] [profile args...]
+```
+
+Persistent ACP session, driven over stdio:
+
+```
+agy [--settings <json|path>] acp [--app-data-dir <dir>] [--agent <name>] [profile args...]
+```
+
+Three ordering rules are part of the contract:
+
+1. `agy acp` rejects `--settings` after the subcommand, so settings move to the root command
+   before `acp`. With no settings set, `acp` is the first user argument, which wrapper scripts
+   check.
+2. `agy acp` rejects `--model` and `--effort` after the subcommand, so an ACP session receives
+   the model and the reasoning effort as session config options instead of argv. The one-shot
+   form passes them as flags.
+3. `--agent` and `--app-data-dir` are accepted after `acp`; profile `args` always come last, one
+   argv item per entry, with no shell quoting.
+
+## Tools
+
+| tool | mode | what it does |
 | --- | --- | --- |
-| `continuable` | `true` on acp, `false` on oneshot | follow-up messages over `session/prompt` |
-| `interrupt` | `true` | `interrupt()` stops the process and settles the run |
-| `modelSelection` | `true` on acp, `false` on oneshot | acp applies a requested model through `session/set_config_option`; the one-shot fallback instead passes `--model` from config or the request and advertises no model selection |
-| `inheritsParentContext` | `false` | the task text is the whole prompt |
-| `worktree` | `false` | no isolated git worktree is created |
-| `budget`, `toolFilter` | `false` | no credit ceiling or tool filtering is applied by this provider |
+| `antigravity_plan` | read-only | renders the launch (`mode` `oneshot` or `acp`) as an argv table; the prompt belongs to the one-shot launch only |
+| `antigravity_run` | destructive | executes the one-shot launch and reports the envelope from the complete stdout |
+| `antigravity_interpret` | read-only | reads an envelope you already captured |
+
+The bundled `antigravity-cli` skill carries the same contract as instructions, so an agent can
+read the ordering rules before it plans a launch.
+
+## Fields
+
+- `command` — executable to run; blank uses `agy`. Surrounding whitespace is trimmed.
+- `model` — `--model` in the one-shot form; an ACP session config option in an ACP session.
+- `reasoningEffort` — `--effort` in the one-shot form; an ACP session config option otherwise, so
+  whether the session accepts the level depends on the driver and the options it advertises.
+- `agent` — `--agent <name>` in both launches.
+- `settings` — object serialized as one `--settings` flag; wins over `settingsPath`.
+- `settingsPath` — settings file, used only when `settings` is not an object.
+- `appDataDir` — login, settings and state directories; this selects whose credentials the CLI
+  reads, so treat it as an identity switch rather than a cache directory.
+- `args` — appended last, one argv item per entry.
+- `permissions` — `auto` (default) runs the one-shot form with
+  `--dangerously-skip-permissions`; `manual` is refused before a process starts.
 
 ## Install
 
 ```sh
-agh plugins add ./linxin666-agh-agents-antigravity-0.4.44.tgz --yes
+agh plugins add ./agh-agents-antigravity-0.4.45.tgz --yes
 ```
 
-The Antigravity CLI must already be installed and resolvable through `command` or `PATH`; this package bundles no CLI and installs no runtime dependency.
-
-## Config
-
-Every field has a usable default, so an empty configuration is valid.
-
-- `command`: executable to run; blank uses `agy`, surrounding whitespace is trimmed.
-- `args`: extra argv entries appended after the fixed flags, one item per entry, with no shell quoting.
-- `model`: passed as `--model <model>` when a request names no model of its own; a blank value leaves the CLI default.
-- `reasoningEffort`: passed as `--effort <level>` when trimmed non-empty.
-- `agent`: passed as `--agent <name>` when trimmed non-empty.
-- `appDataDir`: passed as `--app-data-dir <dir>`, isolating login, settings and state directories.
-- `settings`: a JSON object serialized as `--settings <json>`; it takes precedence over `settingsPath`.
-- `settingsPath`: used only when `settings` is not an object; the trimmed non-empty path is passed as `--settings <path>`.
-- `transport`: `acp` (the default) runs a persistent ACP session; `oneshot` runs the single JSON-envelope fallback.
-- `sessionMode`: ACP session mode applied through `session/set_mode` when non-empty.
-- The one-shot fallback always adds `--dangerously-skip-permissions`, the only place that flag appears; the ACP transport never passes it and relies on the permission answers below.
-- `permissionMode`: `auto` answers ACP permission requests with the allow option; `manual` surfaces a waiting_approval status and answers with the reject option, and is refused on the one-shot transport, which cannot ask at all.
-- `timeoutMs`: wall-clock limit of one run, from 1000 to 3600000 ms, default 600000.
-- `env`: extra environment entries for the CLI process; they add to the inherited environment.
-
-## Tool and skill
-
-- `antigravity_launch_plan` (read-only): returns the transport, executable and exact argv the provider would use for a task, without starting a process. It accepts optional `task`, `transport`, `command` and `model` overrides and reports the agy-magpie refusal as an error result, which makes the launch rules checkable before delegating.
-- `antigravity-delegate` skill: how to pick `acp` or `oneshot`, write a self-contained task, handle permissions and read failures.
+The package registers three tools and one skill. It bundles no CLI: Antigravity must already be
+installed and resolvable through the profile `command` or `PATH`.
 
 ## Security model
 
-- The provider builds argv and parses output only: it adds no shell, no network route and no credential storage.
-- On the default ACP transport the CLI starts without `--dangerously-skip-permissions`; in `auto` mode the provider itself answers every ACP permission request with the advertised allow option, so Antigravity may still read and write files and run commands without a human confirmation. Treat every delegated task as authority to act in the caller cwd.
-- `appDataDir` switches which login credentials, settings and state the CLI reads; `settings` or `settingsPath` override CLI settings such as permission rules.
-- `manual` mode still launches the CLI over ACP: it reports waiting_approval and answers each permission request with the reject option, so no tool runs; only the one-shot transport refuses a manual profile before any process starts.
+- The one-shot form runs with full permissions in `auto` mode, so a profile is authority to act
+  in its workspace.
+- A `manual` profile is refused by the one-shot form instead of being silently upgraded: that
+  launch cannot ask for permission. Over an ACP session the driver surfaces permission requests.
+- `settings`, `settingsPath` and `appDataDir` change CLI settings and credential selection; treat
+  them as privileged.
+- This plugin builds argv, spawns one process per run and parses stdout. It adds no shell, no
+  network route, no credential storage and no settings surface of its own.
 
 ## Known limitations
 
-- ACP follow-ups need the agent to keep the session alive; the one-shot fallback has no follow-up and no interactive login or slash commands.
-- Standard output must be one JSON result envelope; warnings mixed into stdout or a changed envelope shape fail the run instead of being guessed.
-- The prompt is one argv token, so very large tasks are bounded by the operating system argument limit.
-- An ACP session fails loudly when a requested model or effort is set and the session advertises no matching config option, as the source driver does.
-- Each `session/prompt` turn is bounded by `timeoutMs`; a longer turn is cancelled rather than silently truncated at a fixed request timeout.
+- No ACP client: an `acp` profile is planned, not driven. Hand that launch to a real ACP driver.
+- The one-shot prompt travels as one argv token, so very large prompts are bounded by the
+  operating system argument limit. The adapter accepts at most 32000 characters.
+- The one-shot envelope is expected to be the whole of stdout. Warnings mixed into stdout or a
+  changed envelope shape fail the run rather than being guessed at.
+- The envelope is parsed from the complete stdout, so a large result is read in full; only a
+  response longer than 16 KiB is displayed head-first, with its full length reported.
+- A run is cancelled at its timeout (300000 ms by default) with `SIGKILL`, and reports the
+  cancellation as a run outcome rather than as a process that never started.
 
 ## License
 
-Apache-2.0. See `LICENSE`.
+Apache-2.0.
