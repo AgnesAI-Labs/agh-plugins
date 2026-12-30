@@ -1,0 +1,78 @@
+{
+  "name": "@xmanrui/agh-im",
+  "version": "5.16.1",
+  "description": "把即时通讯渠道的对外投递接到 AGH：按渠道拆分长消息，发送文本或 Markdown 到 Telegram、Slack、Discord、Matrix、飞书/企微自建应用、QQ 官方机器人、邮箱 SMTP 与自定义机器人 Webhook，并提供群历史读取、附件转交、文件回传与渠道配置自检。",
+  "keywords": [
+    "agnes-plugin",
+    "im",
+    "instant-messaging",
+    "telegram",
+    "slack",
+    "discord",
+    "matrix",
+    "feishu",
+    "wecom",
+    "qq",
+    "email",
+    "webhook",
+    "chatbot"
+  ],
+  "author": "xmanrui (https://github.com/xmanrui)",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./index.mjs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xmanrui/dsh-im.git"
+  },
+  "files": [
+    "index.mjs",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "即时通讯渠道投递",
+          "summary": "向 Telegram、Slack、Discord、Matrix、飞书/企微应用、QQ 机器人、邮箱与自定义机器人投递消息，读群历史、转交附件、登记回传文件并自检配置。",
+          "description": "上游插件是十余个 IM 平台的会话网关：入站消息进宿主会话，出站回复按平台能力渲染回群。社区插件承接其中的出站投递与群历史/文件面：im_send_message 按渠道协议发文本（在换行处安全分片，Telegram MarkdownV2 由工具转义），im_channel_status 只读报告凭据与目标，im_group_history/im_group_file/im_return_file 读取配置的群历史 JSONL、转交群附件、登记回传文件。入站长连接、会话渠道投影与 Web 设置面板需要宿主 RPC 或注入面，社区插件不提供，由 im-channel-delivery 技能明确降级说明。",
+          "locales": {
+            "en": {
+              "displayName": "IM channel delivery",
+              "summary": "Deliver to Telegram, Slack, Discord, Matrix, Feishu/WeCom apps, QQ bot, email and custom bot webhooks, with group history, attachment hand-off, file return and a read-only config check.",
+              "description": "The upstream plugin is a session gateway for a dozen IM platforms: inbound messages enter a host session and outbound replies are rendered back into the chat. This port covers outbound delivery and the group-history/file surfaces with five tools: im_send_message sends text over each channel protocol (newline-safe chunking, MarkdownV2 escaped by the tool) and can upload queued return files on telegram/discord; im_channel_status reports credentials, targets and limits read-only; im_group_history reads a configured JSONL history with kind/from/to/keyword/cursor/limit; im_group_file resolves an attachmentId inside the configured group archive; im_return_file queues a workspace file with an artifactId. Inbound long connections, the session channel projection and the web settings panel need host RPC or injection surfaces and are documented as a boundary by the im-channel-delivery skill."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "即时通讯渠道投递",
+      "summary": "向 Telegram、Slack、Discord、Matrix、飞书/企微应用、QQ 机器人、邮箱与自定义机器人投递消息，读群历史、按 attachmentId 取群附件、登记回传文件并自检配置。",
+      "description": "上游插件是十余个 IM 平台的会话网关：入站消息进宿主会话，出站回复按平台能力渲染回群。社区插件承接出站投递与群历史/文件面，注册五个工具：im_send_message 按渠道协议发文本并在换行处安全分片（Telegram MarkdownV2 由工具转义），可用 attachments 上传回传队列里的文件（telegram、discord）；im_channel_status 只读报告凭据、目标与缺失项；im_group_history 支持 kind/from/to/keyword/cursor/limit；im_group_file 按 attachmentId 在归档目录内取附件；im_return_file 把工作区文件登记进回传队列并返回 artifactId。入站长连接、会话渠道投影与 Web 设置面板由 im-channel-delivery 技能明确降级说明。",
+      "locales": {
+        "en": {
+          "displayName": "IM channel delivery",
+          "summary": "Deliver to Telegram, Slack, Discord, Matrix, Feishu/WeCom apps, QQ bot, email and custom bot webhooks, with group history, attachmentId-scoped group files, file return and a read-only config check.",
+          "description": "The upstream plugin is a session gateway for a dozen IM platforms: inbound messages enter a host session and outbound replies are rendered back into the chat. This port covers outbound delivery and the group-history/file surfaces with five tools: im_send_message sends text over each channel protocol (newline-safe chunking, MarkdownV2 escaped by the tool) and can upload queued return files on telegram/discord, im_channel_status reports credentials, targets and limits read-only, im_group_history reads a configured JSONL history with kind/from/to/keyword/cursor/limit, im_group_file resolves an attachmentId inside the configured group archive, and im_return_file queues a workspace file with an artifactId. Inbound long connections, the session channel projection and the web settings panel need host RPC or injection surfaces and are documented as a boundary by the im-channel-delivery skill."
+        }
+      }
+    }
+  }
+}
