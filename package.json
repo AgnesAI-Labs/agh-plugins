@@ -1,0 +1,91 @@
+{
+  "name": "@linxin666/agh-client-ui-diagrams",
+  "version": "0.4.43",
+  "description": "Mermaid diagram rendering for the web client: fenced mermaid blocks in the transcript are rendered in place as SVG from a runtime bundled with this package.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": "./index.mjs",
+  "main": "index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "client",
+    "assets",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agnes-plugin",
+    "mermaid",
+    "diagrams",
+    "client-ui"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "id": "ext:agh-client-ui-diagrams/main",
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Mermaid diagrams",
+          "summary": "Render fenced mermaid blocks in the transcript as SVG, in place, from a locally bundled runtime.",
+          "description": "A profile-lifetime browser module watches finished mermaid code fences in the transcript and replaces them with rendered SVG from the mermaid runtime bundled with the package, so a session without diagrams downloads nothing. Failed parses, missing runtime and half-written fences stay untouched code blocks. The host half answers read-only questions about the bundled runtime.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "Mermaid 图示",
+              "summary": "把对话里的 mermaid 围栏就地渲染为 SVG，运行时随包提供。",
+              "description": "一个 profile 生命周期的浏览器模块观察对话中已完成的 mermaid 代码围栏，用随包附带的 mermaid 运行时把围栏就地替换为 SVG，因此没有图示的会话不会额外下载。解析失败、运行时缺失或半截围栏一律保持原始代码块。宿主半区以只读工具回答随包运行时的问题。"
+            }
+          }
+        }
+      }
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-client-ui-diagrams/main",
+        "path": "./client/agnes.client.json"
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "ui"
+    ],
+    "metadata": {
+      "displayName": "Mermaid diagrams",
+      "summary": "Render fenced mermaid blocks in the transcript as SVG, in place, from a locally bundled runtime.",
+      "description": "A profile-lifetime browser module watches finished mermaid code fences in the transcript and replaces them with rendered SVG from the mermaid runtime bundled with the package, so a session without diagrams downloads nothing. Failed parses, missing runtime and half-written fences stay untouched code blocks. The host half answers read-only questions about the bundled runtime.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "Mermaid 图示",
+          "summary": "把对话里的 mermaid 围栏就地渲染为 SVG，运行时随包提供。",
+          "description": "一个 profile 生命周期的浏览器模块观察对话中已完成的 mermaid 代码围栏，用随包附带的 mermaid 运行时把围栏就地替换为 SVG，因此没有图示的会话不会额外下载。解析失败、运行时缺失或半截围栏一律保持原始代码块。宿主半区以只读工具回答随包运行时的问题。"
+        }
+      }
+    }
+  },
+  "aghMarketExample": {
+    "icon": "sparkles",
+    "zh": [
+      "对话里出现 mermaid 围栏时，就地把代码块渲染成 SVG 图。",
+      "问“这套图示运行时打包了哪些图表类型”，返回版本、图表清单与总字节数。"
+    ],
+    "en": [
+      "A mermaid fence in the transcript is rendered in place as an SVG diagram.",
+      "Ask which diagram kinds the bundled runtime ships, and get the version, kinds and total bytes."
+    ],
+    "tool": {
+      "name": "diagram_runtime_inventory",
+      "input": {}
+    }
+  }
+}
