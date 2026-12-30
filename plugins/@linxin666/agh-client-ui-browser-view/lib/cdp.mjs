@@ -2,7 +2,9 @@
 // 只用 Node 24 自带的全局 WebSocket 与 fetch，不依赖第三方包。
 
 import { spawn } from 'node:child_process';
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 
 const DEFAULT_TIMEOUT_MS = 8_000;
 
@@ -324,7 +326,7 @@ export class Browser {
     const bin = this.chromePath || findChrome();
     if (!bin) throw new BrowserViewError('isolated mode is on but no Chrome/Chromium binary was found; install Chrome or set CHROME_PATH, or set realBrowserEnabled to attach to your own browser');
     const profile = `${process.env.TMPDIR || '/tmp'}/agh-browser-view-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const args = [
+    const baseArgs = [
       '--headless=new',
       '--remote-debugging-port=0',
       `--user-data-dir=${profile}`,
@@ -332,36 +334,23 @@ export class Browser {
       '--no-default-browser-check',
       '--disable-gpu',
       '--window-size=1280,800',
-      'about:blank',
     ];
     const started = Date.now();
-    const child = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'] });
-    this.child = child;
     this.profileDir = profile;
-    let banner = '';
-    const found = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new BrowserViewError(`${bin} did not report a DevTools endpoint within 12s`)), 12_000);
-      timer.unref?.();
-      const onData = (chunk) => {
-        banner += chunk.toString('utf8');
-        const match = /DevTools listening on (ws:\/\/[^\s]+)/.exec(banner);
-        if (match) {
-          clearTimeout(timer);
-          resolve(match[1]);
-        }
-      };
-      child.stderr?.on('data', onData);
-      child.stdout?.on('data', onData);
-      child.once('exit', (code) => {
-        clearTimeout(timer);
-        reject(new BrowserViewError(`${bin} exited with code ${code} before exposing DevTools`));
-      });
-      child.once('error', (err) => {
-        clearTimeout(timer);
-        reject(new BrowserViewError(`${bin} failed to start: ${err.message}`));
-      });
-    });
-    const wsUrl = await found;
+    this.chromeBin = bin;
+    let attempt = await this.launchChrome(bin, [...baseArgs, 'about:blank']);
+    // 部分容器（AppArmor 禁用非特权 user namespace）不给 Chromium 可用的系统沙箱，
+    // 进程会在暴露 DevTools 前就退出。只在这种情况下退一步重试 --no-sandbox，
+    // 用的一次性 profile 与用户自己的浏览器/数据目录无关，并把结果标在 status 上。
+    if (!attempt.wsUrl && attempt.sandboxDenied) {
+      this.sandboxDisabled = true;
+      attempt = await this.launchChrome(bin, [...baseArgs, '--no-sandbox', '--disable-dev-shm-usage', 'about:blank']);
+    }
+    if (!attempt.wsUrl) {
+      this.killChild();
+      throw new BrowserViewError(attempt.error || `${bin} did not expose a DevTools endpoint`);
+    }
+    const wsUrl = attempt.wsUrl;
     assertLoopbackSocket(wsUrl);
     this.wsUrl = wsUrl;
     this.devtoolsPort = Number(new URL(wsUrl).port || 0);
@@ -512,6 +501,55 @@ export class Browser {
     return { closed };
   }
 
+  /**
+   * 启动一次 Chromium 并等它打印 DevTools 端点；失败时不抛，交回错误与被系统沙箱拒绝的标记，
+   * 让调用方决定是否用 --no-sandbox 重试。
+   */
+  async launchChrome(bin, args) {
+    let child;
+    try {
+      child = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (err) {
+      return { wsUrl: null, error: `${bin} failed to start: ${err?.message || String(err)}` };
+    }
+    this.child = child;
+    let banner = '';
+    const outcome = await new Promise((resolve) => {
+      const timer = setTimeout(() => resolve({ wsUrl: null, error: `${bin} did not report a DevTools endpoint within 20s` }), 20_000);
+      timer.unref?.();
+      const onData = (chunk) => {
+        banner += chunk.toString('utf8');
+        const match = /DevTools listening on (ws:\/\/[^\s]+)/.exec(banner);
+        if (match) {
+          clearTimeout(timer);
+          resolve({ wsUrl: match[1] });
+        }
+      };
+      child.stderr?.on('data', onData);
+      child.stdout?.on('data', onData);
+      child.once('error', (err) => {
+        clearTimeout(timer);
+        resolve({ wsUrl: null, error: `${bin} failed to start: ${err.message}` });
+      });
+      child.once('exit', (code) => {
+        clearTimeout(timer);
+        const sandboxDenied = /No usable sandbox|SUID sandbox|zygote_host_impl_linux/i.test(banner);
+        resolve({
+          wsUrl: null,
+          sandboxDenied,
+          error: sandboxDenied
+            ? `${bin} has no usable Chromium sandbox in this host; retried with --no-sandbox`
+            : `${bin} exited with code ${code} before exposing DevTools`,
+        });
+      });
+    });
+    if (!outcome.wsUrl) {
+      try { child.kill('SIGKILL'); } catch { /* 已退出 */ }
+      this.child = null;
+    }
+    return outcome;
+  }
+
   async dispose() {
     this.disposed = true;
     for (const [id, session] of [...this.sessions]) {
@@ -528,7 +566,66 @@ export class Browser {
   }
 }
 
+// 浏览器可执行文件的查找顺序：显式环境变量 → 固定安装位置 → PATH → 本机浏览器缓存
+// （Playwright / Puppeteer / AGH 自带浏览器），最后才是空。
+const CHROME_ENV_KEYS = [
+  'AGH_BROWSER_VIEW_CHROME',
+  'CHROME_PATH',
+  'AGH_CHROMIUM_PATH',
+  'AGH_ACCEPTANCE_CHROME',
+];
+
+const CHROME_NAME_RE = /^(google-chrome|google-chrome-stable|chromium|chromium-browser|chrome|chrome-headless-shell)$/;
+
+function isExecutableFile(file) {
+  try {
+    if (!existsSync(file)) return false;
+    if (!statSync(file).isFile()) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function pathChrome() {
+  const entries = String(process.env.PATH || '').split(':');
+  for (const dir of entries) {
+    if (!dir) continue;
+    for (const name of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome', 'chrome-headless-shell']) {
+      const full = join(dir, name);
+      if (isExecutableFile(full)) return full;
+    }
+  }
+  return null;
+}
+
+// 在缓存目录里按“版本号从新到旧”找浏览器：chrome-linux64/chrome、chrome-linux/chrome、chrome-headless-shell。
+function cachedChrome(root, depth = 0) {
+  if (depth > 3) return null;
+  let entries;
+  try {
+    entries = readdirSync(root, { withFileTypes: true });
+  } catch {
+    return null;
+  }
+  const dirs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort().reverse();
+  for (const dir of dirs) {
+    const base = join(root, dir);
+    for (const rel of ['chrome-linux64/chrome', 'chrome-linux/chrome', 'chrome-headless-shell-linux64/chrome-headless-shell', 'chrome-headless-shell']) {
+      const candidate = join(base, rel);
+      if (isExecutableFile(candidate)) return candidate;
+    }
+    const nested = cachedChrome(base, depth + 1);
+    if (nested) return nested;
+  }
+  return null;
+}
+
 function findChrome() {
+  for (const key of CHROME_ENV_KEYS) {
+    const raw = String(process.env[key] || '').trim();
+    if (raw && isExecutableFile(raw)) return raw;
+  }
   const candidates = [
     '/usr/bin/google-chrome',
     '/usr/bin/google-chrome-stable',
@@ -539,9 +636,20 @@ function findChrome() {
     '/Applications/Chromium.app/Contents/MacOS/Chromium',
   ];
   for (const candidate of candidates) {
-    try {
-      if (existsSync(candidate)) return candidate;
-    } catch { /* 继续找 */ }
+    if (isExecutableFile(candidate)) return candidate;
+  }
+  const onPath = pathChrome();
+  if (onPath) return onPath;
+  const home = homedir();
+  const cacheRoots = [
+    join(home, '.cache', 'ms-playwright'),
+    join(home, '.cache', 'puppeteer'),
+    join(home, '.cache', 'Agnes', 'browser'),
+    join(home, '.local', 'share', 'codex-rsi-browser', 'current'),
+  ];
+  for (const root of cacheRoots) {
+    const found = cachedChrome(root);
+    if (found) return found;
   }
   return null;
 }

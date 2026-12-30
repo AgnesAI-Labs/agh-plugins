@@ -33,6 +33,9 @@ description: 用 browser_* 工具在真实 Chromium 里验证页面——先快�
 | `browser_wait` | 等文本、选择器、URL 或选择器状态；多个条件要**同时成立**，超时会明确报等待条件 |
 | `browser_evaluate` | 有界表达式，返回值 JSON 化；大结果截断并标记 `truncated` |
 
+`browser_evaluate`、`browser_console`、`browser_network`、`browser_network_request` 是四把诊断工具：
+`exposeDebugTools` 默认打开（全部十七个工具），关掉后只留十二个核心浏览与截图工具。
+
 点击、悬停、滚动都会先滚动到可见，再派发真实输入事件；动作返回 `{ url, title, revision }` 作为复查起点。
 
 ## 证据
@@ -44,7 +47,7 @@ description: 用 browser_* 工具在真实 Chromium 里验证页面——先快�
 
 ## 边界
 
-- 隔离模式（默认）从不探测、也不附着 9222 上已有的浏览器：它自己启动一个一次性 profile、OS 分配端口的无头 Chromium，退出时连 profile 一起删除。
+- 隔离模式（默认）从不探测、也不附着 9222 上已有的浏览器：它自己启动一个一次性 profile、OS 分配端口的无头 Chromium，退出时连 profile 一起删除。可执行文件会先在 `AGH_BROWSER_VIEW_CHROME` / `CHROME_PATH`、固定安装位置、`PATH` 和 Playwright / Puppeteer / AGH 自带浏览器缓存里找；容器里系统沙箱不可用时用 `--no-sandbox` 重试一次，`browser_status` 会给出 `sandboxDisabled`。
 - 端点不可达就是错误，不会静默降级到另一个浏览器。
 - `browser_close` 只关本插件打开的页（给 `tabId` 关那一页，不给就关全部自有页，返回 `closed` 列表）；别人的页面一律不碰。
 - `idleCloseDays`（默认 3 天）会让插件在每次巡检时关掉自己打开、且超过该天数没被工具碰过的页；附着模式不回收。

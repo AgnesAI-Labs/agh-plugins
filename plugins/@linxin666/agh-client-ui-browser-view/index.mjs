@@ -9,6 +9,8 @@
 // 默认隔离：插件自己启动一个无头 Chromium（临时 profile），realBrowserEnabled 打开后才
 // 附着到你自己开的调试端口；两种模式都只接受 loopback 端点。
 // 截图随工具结果作为图片块回到对话，不落盘；只有超长快照文本溢出到私有临时文件。
+// exposeDebugTools（默认开，AGH_BROWSER_VIEW_DEBUG_TOOLS=0 关闭）只注册十二个核心浏览工具，
+// 不注册 browser_console / browser_network / browser_network_request / browser_evaluate。
 
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -231,6 +233,10 @@ export function apply(ctx, options = {}) {
     realBrowserEnabled: options.realBrowserEnabled === true || process.env.AGH_BROWSER_VIEW_REAL_BROWSER === '1',
     cdpEndpoint: normalizeEndpoint(options.cdpEndpoint || process.env.AGH_BROWSER_VIEW_CDP || 'http://127.0.0.1:9222'),
     idleCloseDays: Number.isFinite(options.idleCloseDays) ? Number(options.idleCloseDays) : 3,
+    // 诊断工具开关：省略即注册全部十六个；显式 false 或环境变量 0 只留核心十二个。
+    exposeDebugTools: options.exposeDebugTools !== undefined
+      ? options.exposeDebugTools !== false
+      : process.env.AGH_BROWSER_VIEW_DEBUG_TOOLS !== '0',
     logger: ctx?.logger,
   };
   // 隔离模式（默认）自己起 Chromium；realBrowserEnabled 才附着到用户已开的调试端口。
@@ -245,6 +251,8 @@ export function apply(ctx, options = {}) {
   const register = (tool) => {
     if (ctx?.tools && typeof ctx.tools.register === 'function') disposers.push(ctx.tools.register(tool));
   };
+  // 诊断工具（控制台 / 网络 / 表达式）只在 exposeDebugTools 打开时注册。
+  const registerIfDebug = (tool) => { if (config.exposeDebugTools) register(tool); };
 
   // 只读工具不隐式启动浏览器进程：没有浏览器时它们如实报错，由首个动作工具负责拉起。
   const readSession = (tabId) => browser.sessionFor(tabId, { allowLaunch: false });
@@ -288,6 +296,7 @@ export function apply(ctx, options = {}) {
         attachedTabs: browser.sessions.size,
         ownedTabs: [...browser.owned],
         idleCloseDays: config.idleCloseDays,
+        debugTools: config.exposeDebugTools,
       };
       try {
         if (config.realBrowserEnabled) {
@@ -305,9 +314,15 @@ export function apply(ctx, options = {}) {
           out.connectError = 'the throwaway Chromium has not been started yet';
         }
         out.reachable = config.realBrowserEnabled || Boolean(browser.socket && !browser.socket.closed);
+        if (!config.realBrowserEnabled && browser.chromeBin) {
+          out.chromeBinary = browser.chromeBin;
+          out.sandboxDisabled = browser.sandboxDisabled === true;
+        }
       } catch (err) {
         out.connectError = message(err);
-        out.hint = 'realBrowserEnabled 已打开：先用 --remote-debugging-port 启动 Chrome，并给它一个非默认 --user-data-dir。';
+        out.hint = config.realBrowserEnabled
+          ? 'realBrowserEnabled 已打开：先用 --remote-debugging-port 启动 Chrome，并给它一个非默认 --user-data-dir。'
+          : '隔离模式会自动找本机 Chromium（安装位置、PATH、Playwright/Puppeteer/AGH 自带浏览器缓存）；找不到时用 AGH_BROWSER_VIEW_CHROME 或 CHROME_PATH 指定可执行文件。';
       }
       return json(out);
     },
@@ -610,7 +625,7 @@ export function apply(ctx, options = {}) {
     },
   });
 
-  register({
+  registerIfDebug({
     name: 'browser_evaluate',
     description: '在页面里执行一个有界表达式并返回 JSON 结果；超过 max_chars 截断并标记 truncated，完整结果写入私有溢出文件。',
     parameters: object({
@@ -686,7 +701,7 @@ export function apply(ctx, options = {}) {
     },
   });
 
-  register({
+  registerIfDebug({
     name: 'browser_console',
     description: '读页面控制台环形缓冲（最近 200 条）：级别、文本、来源位置与时间戳。',
     parameters: object({ limit: optional(int({ minimum: 1, maximum: 200 })), tabId: TAB }),
@@ -703,7 +718,7 @@ export function apply(ctx, options = {}) {
     },
   });
 
-  register({
+  registerIfDebug({
     name: 'browser_network',
     description: '读网络环形缓冲（最近 200 条）：请求 id、方法、URL、状态码、类型；再用 browser_network_request 取详情。',
     parameters: object({ limit: optional(int({ minimum: 1, maximum: 200 })), tabId: TAB }),
@@ -721,7 +736,7 @@ export function apply(ctx, options = {}) {
     },
   });
 
-  register({
+  registerIfDebug({
     name: 'browser_network_request',
     description: '按 browser_network 里的序号或 requestId 取一条请求的响应头、请求头和有限长度的响应体。',
     parameters: object({
@@ -814,6 +829,35 @@ export function apply(ctx, options = {}) {
     }, 'browser-view: tools');
   }
 }
+
+// 与上游一致：四个诊断工具与十二个核心工具分开列出，便于宿主按开关核对。
+export const BROWSER_DEBUG_TOOL_NAMES = [
+  'browser_evaluate',
+  'browser_console',
+  'browser_network',
+  'browser_network_request',
+];
+
+export const BROWSER_CORE_TOOL_NAMES = [
+  'browser_navigate',
+  'browser_click',
+  'browser_hover',
+  'browser_type',
+  'browser_press',
+  'browser_scroll',
+  'browser_snapshot',
+  'browser_find',
+  'browser_wait',
+  'browser_screenshot',
+  'browser_tabs',
+  'browser_close',
+];
+
+export const BROWSER_TOOL_NAMES = [
+  'browser_status',
+  ...BROWSER_CORE_TOOL_NAMES,
+  ...BROWSER_DEBUG_TOOL_NAMES,
+];
 
 export const main = { name, inject, apply };
 export default main;

@@ -1,9 +1,9 @@
 {
   "managedBy": "agh-plugin-factory",
   "packageName": "@linxin666/agh-client-ui-browser-view",
-  "version": "0.4.41",
-  "canonicalId": "npm:@linxin666/dsh-client-ui-browser-view@0.4.41",
+  "version": "0.4.43",
+  "canonicalId": "npm:@linxin666/dsh-client-ui-browser-view@0.4.43",
   "originRepo": "zhu1090093659/dsh-web",
-  "sourceDigest": "sha256:ba4bda1d5e71a2ddfb98b8281333b50f770f5dc6f36843d6c8e46331a0f9a87b",
-  "candidateDigest": "sha256:795b22dcec81ce95c7e3df63797a8b9d1f22314c6a13191613c06371e5bc1fe5"
+  "sourceDigest": "sha256:30f015ef870b8cfe207902a37f18c7e80fe4ef19a0246547be60135e65a3e0d9",
+  "candidateDigest": "sha256:70061ab1550ff02006963d5c7a98ae0476d347b61f6bdfefdc97e25813a1918a"
 }

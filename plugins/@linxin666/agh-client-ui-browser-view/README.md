@@ -3,7 +3,7 @@
 把上游 Web GUI 插件的“实时浏览器视图”落到 AGH 的插件面上：agent 直接驱动一个 Chromium
 （Chrome DevTools Protocol）做页面验证，而不是靠截图猜。
 
-上游包（`0.4.41`，BSD-3-Clause）由两半组成：宿主半侧持有 CDP 连接、标签注册、WebSocket 推流和
+上游包（`0.4.43`，BSD-3-Clause）由两半组成：宿主半侧持有 CDP 连接、标签注册、WebSocket 推流和
 十六个 agent 工具；浏览器半侧把 screencast 帧画进右侧栏标签页。AGH 宿主没有同源的内置 web 路由
 面和前端插槽，所以这个包里**只有能在 AGH 面上跑通的那一半**：
 
@@ -11,6 +11,8 @@
   `browser_snapshot`、`browser_find`、`browser_click`、`browser_hover`、`browser_type`、
   `browser_press`、`browser_scroll`、`browser_wait`、`browser_evaluate`、`browser_screenshot`、
   `browser_console`、`browser_network`、`browser_network_request`、`browser_close`；
+  其中 `browser_evaluate`、`browser_console`、`browser_network`、`browser_network_request`
+  是四把诊断工具，可用 `exposeDebugTools` 关掉，只留十二个核心浏览与截图工具；
 - **skills** —— 捆绑 `browser-view` 技能，讲清 ref 的生命周期、动作可点性与取证口径。
 
 **明确不发布的部分**：右侧栏实时画面（依赖上游宿主的 web 路由、WebSocket 推流与前端插槽）、
@@ -21,6 +23,13 @@
 
 默认是**隔离模式**：插件自己启动一个无头 Chromium，用 `--remote-debugging-port=0` 让系统分配端口、系统临时目录里的随机 profile；启动前**不**探测也不附着任何已有浏览器，所以 9222 上就算有一个已登录的 Chrome 也不会被接管。插件卸载
 或进程退出时杀掉进程、删掉 profile。
+
+可执行文件的查找顺序：`AGH_BROWSER_VIEW_CHROME` / `CHROME_PATH` / `AGH_CHROMIUM_PATH` 显式指定 →
+`/usr/bin/chrome` 一类固定位置 → `PATH` → 本机浏览器缓存（Playwright、Puppeteer、AGH 自带浏览器的
+`chrome-linux64/chrome`）。已经装过 AGH 内置浏览器或 Playwright 的机器不需要再装一个 Chrome。
+容器里 Chromium 的系统沙箱不可用时（AppArmor 禁了非特权 user namespace，进程在暴露 DevTools 前就退出），
+插件会用 `--no-sandbox` 重试一次，并在 `browser_status` 里把 `sandboxDisabled` 标成 `true`；
+仍然是一次性 profile，与宿主自己的浏览器、用户数据目录无关。
 
 要看你自己浏览器里已登录的页面，才打开**附着模式**（`realBrowserEnabled: true`，或设
 `AGH_BROWSER_VIEW_REAL_BROWSER=1`）。先在那边把远程调试打开，并显式给一个非默认数据目录：
@@ -65,17 +74,23 @@ Chrome 136 起，默认数据目录忽略 `--remote-debugging-port`，所以附�
   一句说明），不会为了关页去拉起一个浏览器。
 - `idleCloseDays`（默认 3 天）真的会回收：插件自己打开、且超过该天数没有任何工具碰过的页
   会在每 10 分钟的巡检里关闭；`0` 关闭该功能；附着模式一律不回收。
+- `exposeDebugTools`（默认 `true`）控制四把诊断工具：`browser_evaluate`、`browser_console`、
+  `browser_network`、`browser_network_request`。省略或给 `true` 就是全部十七个；给 `false`
+  （或设 `AGH_BROWSER_VIEW_DEBUG_TOOLS=0`）只注册十二个核心浏览与截图工具，`browser_status`
+  的 `debugTools` 字段会说明当前是哪一种，`browser_close`、`browser_screenshot` 等核心工具不受影响。
 
 ## 安全边界
 
 - loopback-only，见上；不做远端转发，也没有打开远端端点的开关。
 - 隔离模式的 profile 在系统临时目录，进程退出即删除；附着模式只读页面，不搬运 cookie。
+- 宿主没有可用 Chromium 系统沙箱时，只在启动失败后重试 `--no-sandbox`（一次性 profile、无用户数据），
+  并在 `browser_status` 的 `sandboxDisabled` 里如实标出，不静默降级。
 - 截图不写到工作区，也不留临时副本；CDP 本身没有凭据，所以附着模式默认关闭。
 
 ## 安装
 
 ```sh
-agh plugins add ./browser-view-0.4.41.tgz --yes
+agh plugins add ./browser-view-0.4.43.tgz --yes
 agh tools --json | grep browser_
 ```
 
