@@ -3,16 +3,16 @@
 // 源包是上游宿主 Web 客户端的会话归档管理器：集中清单、批量归档/取消归档、族级物理删除、
 // 归档台账与可选的自动归档/自动清理策略（宿主侧另有一组同源 HTTP 路由与 React 卡片）。
 // AGH 的会话存于宿主自己的会话台账（<AGH_HOME>/data/sessions.db 与守护进程会话视图库），
-// 归档/取消归档由宿主协议方法 session.archive 执行，因此本包直接读写宿主会话存储：
+// 归档/取消归档写守护进程自己的会话偏好表 session_preferences（宿主会话清单即读该表），
+// 写入后重新只读复核；本包因此直接读写宿主会话存储：
 //   - 清单 / 统计 / 删除计划 / 策略读取（只读，绝不写台账）
-//   - 归档 / 取消归档（调用宿主，成功后记台账）/ 策略更新（可逆写入）
+//   - 归档 / 取消归档（写宿主偏好表并回读复核，成功后记台账）/ 策略更新（可逆写入）
 //   - 自动策略一轮（预览优先，真删需 confirm=true）
 //   - 族级物理删除（不可逆，只按会话 id 删除宿主存储中的该会话行，族内有受保护成员则整族拒绝）
 // 归档台账是归档时间的唯一事实源；台账无条目的归档会话永不自动删除。
 
 import { Type } from './lib/typebox.mjs'
 import {
-  agHome,
   archiveSessions,
   deleteSessions,
   filterRows,
@@ -26,7 +26,6 @@ import {
   restoreSessions,
   runPolicy,
   sortRows,
-  stateRoot,
   writeAutoState,
   writeConfig,
 } from './lib/host.mjs'
@@ -55,11 +54,6 @@ const COMMON = { isConcurrencySafe: false, isOpenWorld: false }
 function fmtTime(ms) {
   if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return '未知'
   return new Date(ms).toISOString().slice(0, 16).replace('T', ' ')
-}
-
-function load(config, root) {
-  const inv = loadInventory({ root })
-  return { inv, config }
 }
 
 function describeRow(row, protections) {
@@ -120,17 +114,19 @@ export function apply(ctx) {
         try {
           const config = readConfig()
           const inv = loadInventory({})
-          if (!inv.ok) return text(inventoryText(inv))
+          if (!inv.ok) return failure(inventoryText(inv))
           const protections = protectedReasons(inv.rows, args.currentSessionId)
           const filtered = filterRows(inv.rows, {
             state: args.state ?? 'all',
             query: args.query,
             protect: protections,
-            limit: Number.isFinite(args.limit) ? Math.max(1, Math.min(500, Math.round(args.limit))) : 50,
           })
           const sorted = sortRows(filtered, { sort: args.sort ?? 'lastActivity', direction: args.direction ?? 'desc' })
+          // 先对完整过滤集排序，再分页（与源包视图一致），排序键与方向对结果生效。
+          const limit = Number.isFinite(args.limit) ? Math.max(1, Math.min(500, Math.round(args.limit))) : 50
+          const page = sorted.slice(0, limit)
           const header = `会话归档清单：共 ${sorted.length} 个会话（${summaryLine(inv.rows)}）${config.enabled ? '' : '；注意：总开关已关闭，策略不会自动执行'}`
-          const body = sorted.length === 0 ? '（当前过滤条件下没有会话）' : sorted.map((row) => describeRow(row, protections)).join('\n')
+          const body = page.length === 0 ? '（当前过滤条件下没有会话）' : page.map((row) => describeRow(row, protections)).join('\n')
           return text(`${header}\n${body}`)
         } catch (err) {
           return failure(`读取会话归档清单失败：${err.message}`)
@@ -150,7 +146,7 @@ export function apply(ctx) {
         try {
           const config = readConfig()
           const inv = loadInventory({})
-          if (!inv.ok) return text(`归档统计不可用：${inv.reason}。归档 0 个，未归档 0 个（无会话可统计）。`)
+          if (!inv.ok) return failure(`归档统计不可用：${inv.reason}。`)
           const protections = protectedReasons(inv.rows, args.currentSessionId)
           const archived = inv.rows.filter((row) => row.archived)
           const unknown = archived.filter((row) => typeof row.archivedAt !== 'number')
@@ -183,7 +179,7 @@ export function apply(ctx) {
       async execute(args = {}) {
         try {
           const inv = loadInventory({})
-          if (!inv.ok) return text(`删除计划不可用：${inv.reason}。目标 0 个归档会话。`)
+          if (!inv.ok) return failure(`删除计划不可用：${inv.reason}。`)
           const protections = protectedReasons(inv.rows, args.currentSessionId)
           const plan = planDelete(inv.rows, args.ids ?? [], protections)
           const lines = [`删除计划：${plan.families.length} 个会话族，共 ${plan.targets.length} 个会话可删除，跳过 ${plan.skipped.length} 项。`]
@@ -229,7 +225,7 @@ export function apply(ctx) {
     'session_archive_archive',
     {
       title: '归档会话',
-      description: '调用宿主把指定会话移出活动清单（宿主协议 session.archive），并在归档台账中记录归档时间。dryRun=true 时只预览。',
+      description: '把指定会话移出活动清单：写宿主会话偏好表 session_preferences.archived（宿主会话清单即读该表，归档同时解除固定）并回读复核，随后在归档台账中记录归档时间。dryRun=true 时只预览。',
       parameters: Type.Object({ ids: IDS, dryRun: DRY_RUN }),
       meta: { isReadOnly: false, isDestructive: false, isConcurrencySafe: false, isOpenWorld: false },
       async execute(args = {}) {
@@ -237,7 +233,7 @@ export function apply(ctx) {
           const config = readConfig()
           if (!config.enabled) return text('总开关已关闭（enabled=false），未执行任何归档。可在 session_archive_policy_set 中重新开启。')
           const inv = loadInventory({})
-          if (!inv.ok) return text(`无法归档：${inv.reason}`)
+          if (!inv.ok) return failure(`无法归档：${inv.reason}`)
           const results = archiveSessions(inv.rows, args.ids ?? [], { dryRun: args.dryRun === true })
           const report = formatResults('归档', results)
           return results.length > 0 && results.every((row) => row.status === 'failed') ? failure(report) : text(report)
@@ -252,7 +248,7 @@ export function apply(ctx) {
     'session_archive_restore',
     {
       title: '取消归档',
-      description: '调用宿主把指定会话恢复到活动清单（宿主协议 session.archive archived=false），并移除其台账归档时间。dryRun=true 时只预览。',
+      description: '把指定会话恢复到活动清单：写宿主会话偏好表 session_preferences.archived=0 并回读复核，随后移除其台账归档时间。dryRun=true 时只预览。',
       parameters: Type.Object({ ids: IDS, dryRun: DRY_RUN }),
       meta: { isReadOnly: false, isDestructive: false, isConcurrencySafe: false, isOpenWorld: false },
       async execute(args = {}) {
@@ -260,7 +256,7 @@ export function apply(ctx) {
           const config = readConfig()
           if (!config.enabled) return text('总开关已关闭（enabled=false），未执行任何取消归档。')
           const inv = loadInventory({})
-          if (!inv.ok) return text(`无法取消归档：${inv.reason}`)
+          if (!inv.ok) return failure(`无法取消归档：${inv.reason}`)
           const results = restoreSessions(inv.rows, args.ids ?? [], { dryRun: args.dryRun === true })
           const report = formatResults('取消归档', results)
           return results.length > 0 && results.every((row) => row.status === 'failed') ? failure(report) : text(report)
@@ -316,7 +312,7 @@ export function apply(ctx) {
         try {
           const config = readConfig()
           const inv = loadInventory({})
-          if (!inv.ok) return text(`巡检不可用：${inv.reason}`)
+          if (!inv.ok) return failure(`巡检不可用：${inv.reason}`)
           const dryRun = args.dryRun !== false
           const result = runPolicy(inv.rows, {
             config,
@@ -360,7 +356,7 @@ export function apply(ctx) {
           if (!config.enabled) return text('总开关已关闭（enabled=false），未删除任何会话。')
           if (args.confirm !== true) return text('拒绝删除：必须显式传 confirm=true。')
           const inv = loadInventory({})
-          if (!inv.ok) return text(`无法删除：${inv.reason}`)
+          if (!inv.ok) return failure(`无法删除：${inv.reason}`)
           const plan = planDelete(inv.rows, args.ids ?? [], protectedReasons(inv.rows, args.currentSessionId))
           if (plan.targets.length === 0) {
             const detail = plan.skipped.map((row) => `${row.id}（${row.reason}）`).join('；')

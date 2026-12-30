@@ -157,13 +157,38 @@ function parseTime(value) {
 }
 
 // 只读清单：宿主两处存储的并集，按会话 id 归一。
+const REQUIRED_SESSION_COLUMNS = Object.freeze({
+  sessions: ['session_key', 'parent_key', 'created_at'],
+  writer_claims: ['session_key'],
+})
+
+// 宿主表结构核对：缺表或缺列属于宿主存储漂移，必须显式报错，不能被当成空清单静默吞掉。
+function checkSchema(db, file) {
+  const present = presentTables(db)
+  for (const [table, needed] of Object.entries(REQUIRED_SESSION_COLUMNS)) {
+    if (!present.has(table)) return `宿主会话库 ${file} 缺少表 ${table}`
+    const columns = tableColumns(db, table)
+    const missing = needed.filter((column) => !columns.includes(column))
+    if (missing.length > 0) return `宿主会话库 ${file} 的 ${table} 缺少列 ${missing.join(', ')}`
+  }
+  return undefined
+}
+
 export function loadInventory({ root } = {}) {
   const sdbFile = sessionsDbPath()
   if (!fs.existsSync(sdbFile)) {
-    return { ok: false, reason: `AGH 会话库不存在：${sdbFile}` }
+    // 全新 AGH_HOME 还没有会话库：这是空库，不是错误。
+    return { ok: true, rows: [], ledger: readLedger(root), home: agHome(), empty: true }
   }
   const sdb = openRead(sdbFile)
   if (sdb === null) return { ok: false, reason: `AGH 会话库无法打开（可能被占用或损坏）：${sdbFile}` }
+  const drift = checkSchema(sdb, sdbFile)
+  if (drift !== undefined) {
+    try {
+      sdb.close()
+    } catch {}
+    return { ok: false, reason: `宿主会话库结构不匹配：${drift}` }
+  }
   const ddb = openRead(daemonDbPath())
   const rows = new Map()
   try {
@@ -306,8 +331,9 @@ export function setArchivedState(id, archived) {
     db = new DatabaseSync(file)
     db.exec('PRAGMA busy_timeout = 5000')
     db.exec('BEGIN IMMEDIATE')
+    // 与宿主自己的 archive() 同一条语句语义：归档同时清空 pinned_at（归档会话永不同时处于固定组）。
     db.prepare(
-      'INSERT INTO session_preferences (session_key, archived) VALUES (?, ?) ON CONFLICT(session_key) DO UPDATE SET archived = excluded.archived',
+      'INSERT INTO session_preferences (session_key, archived) VALUES (?, ?) ON CONFLICT(session_key) DO UPDATE SET archived = excluded.archived, pinned_at = CASE WHEN excluded.archived = 1 THEN NULL ELSE pinned_at END',
     ).run(id, archived ? 1 : 0)
     db.exec('COMMIT')
   } catch (err) {
@@ -382,6 +408,20 @@ function presentTables(db) {
   return new Set(db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((row) => String(row.name)))
 }
 
+// 会话自有的表 = 任一含 `session_key` 列的表（宿主不同版本的表集合会增减，例如 child_events、
+// child_attendance 等），静态白名单只作为 PRAGMA 无法读取时的兜底，避免残留会话行。
+function sessionKeyTables(db, fallback) {
+  try {
+    const out = []
+    for (const name of presentTables(db)) {
+      if (name.startsWith('sqlite_')) continue
+      if (tableColumns(db, name).includes('session_key')) out.push([name, 'session_key'])
+    }
+    if (out.length > 0) return out
+  } catch {}
+  return fallback
+}
+
 function snapshotRows(db, tables, ids) {
   const snap = []
   const present = presentTables(db)
@@ -391,19 +431,19 @@ function snapshotRows(db, tables, ids) {
     if (columns.length === 0) continue
     const stmt = db.prepare(`SELECT * FROM ${table} WHERE ${column} = ?`)
     for (const id of ids) {
-      const row = stmt.get(id)
-      if (row) snap.push({ table, columns, row })
+      for (const row of stmt.all(id)) snap.push({ table, columns, row })
     }
   }
   return snap
 }
 
-function restoreRows(file, snap) {
-  if (snap.length === 0) return { ok: true }
+function restoreRows(file, snap, onlyIds) {
+  const rows = onlyIds === undefined ? snap : snap.filter((entry) => onlyIds.has(String(entry.row.session_key)))
+  if (rows.length === 0) return { ok: true }
   return withWriteDb(file, (db) => {
     db.exec('BEGIN IMMEDIATE')
     try {
-      for (const { table, columns, row } of snap) {
+      for (const { table, columns, row } of rows) {
         const placeholders = columns.map(() => '?').join(', ')
         db.prepare(`INSERT OR REPLACE INTO ${table} (${columns.join(', ')}) VALUES (${placeholders})`).run(
           ...columns.map((column) => (row[column] === undefined ? null : row[column])),
@@ -442,10 +482,9 @@ export function deleteSessions(rows, ids, { currentSessionId } = {}) {
     const first = withWriteDb(ddbFile, (db) => {
       db.exec('BEGIN IMMEDIATE')
       try {
-        snapshot = snapshotRows(db, DAEMON_DB_TABLES, plan.targets)
-        const present = presentTables(db)
-        for (const [table, column] of DAEMON_DB_TABLES) {
-          if (!present.has(table)) continue
+        const ddbTables = sessionKeyTables(db, DAEMON_DB_TABLES)
+        snapshot = snapshotRows(db, ddbTables, plan.targets)
+        for (const [table, column] of ddbTables) {
           const stmt = db.prepare(`DELETE FROM ${table} WHERE ${column} = ?`)
           for (const id of plan.targets) stmt.run(id)
         }
@@ -461,15 +500,20 @@ export function deleteSessions(rows, ids, { currentSessionId } = {}) {
     if (!first.ok) return failAll(first.text)
   }
 
-  // 第二阶段：会话台账 + 事件等。失败则回填第一阶段，数据与台账保持原样可重试。
+  // 第二阶段：会话台账 + 事件等。删除与复核在同一个事务里完成，复核不过就回滚该库并回填第一阶段，
+  // 因此不存在“已提交却报可重试失败”的窗口，数据与台账要么一起消失、要么都还在。
   const second = withWriteDb(sessionsDbPath(), (db) => {
     db.exec('BEGIN IMMEDIATE')
     try {
-      const present = presentTables(db)
-      for (const [table, column] of SESSION_DB_TABLES) {
-        if (!present.has(table)) continue
+      for (const [table, column] of sessionKeyTables(db, SESSION_DB_TABLES)) {
         const stmt = db.prepare(`DELETE FROM ${table} WHERE ${column} = ?`)
         for (const id of plan.targets) stmt.run(id)
+      }
+      const probe = db.prepare('SELECT session_key FROM sessions WHERE session_key = ?')
+      const residual = plan.targets.filter((id) => probe.get(id) !== undefined)
+      if (residual.length > 0) {
+        db.exec('ROLLBACK')
+        return { ok: false, text: `删除会话台账后仍能读到会话行（${residual.join(', ')}），已回滚` }
       }
       db.exec('COMMIT')
       return { ok: true }
@@ -485,7 +529,8 @@ export function deleteSessions(rows, ids, { currentSessionId } = {}) {
     return failAll(back.ok ? second.text : `${second.text}；${back.text}`)
   }
 
-  // 删后复核：会话台账行必须消失；否则回填并报失败（可重试）。
+  // 提交后复核：正常情况下会话行已不存在。若并发写入重建了会话行，只回填这些目标在第一阶段
+  // 删除的视图行并按目标报 failed（台账保留），已确认消失的目标照常记 deleted 并清台账。
   const check = openRead(sessionsDbPath())
   const still = new Set()
   if (check !== null) {
@@ -499,20 +544,30 @@ export function deleteSessions(rows, ids, { currentSessionId } = {}) {
       } catch {}
     }
   }
-  if (still.size > 0) {
-    const back = restoreRows(ddbFile, snapshot)
-    const detail = `会话台账行在删除后仍然存在${back.ok ? '' : `；${back.text}`}`
-    return failAll(detail)
-  }
 
   const ledger = readLedger()
   const next = { ...ledger }
+  const deleted = []
+  if (still.size > 0) {
+    const back = restoreRows(ddbFile, snapshot, still)
+    for (const id of plan.targets) {
+      if (!still.has(id)) continue
+      results.push({
+        id,
+        status: 'failed',
+        reason: 'error',
+        detail: `并发写入重建了该会话行，会话视图已回填；事件等已在提交的删除中移除，请重试删除${back.ok ? '' : `；${back.text}`}`,
+      })
+    }
+  }
   for (const id of plan.targets) {
+    if (still.has(id)) continue
     delete next[id]
+    deleted.push(id)
     results.push({ id, status: 'deleted' })
   }
   writeLedger(undefined, next)
-  return { results, deleted: [...plan.targets] }
+  return { results, deleted }
 }
 
 export function archiveSessions(list, ids, { dryRun = false, source = 'manual', root, now = Date.now() } = {}) {
@@ -663,7 +718,7 @@ export function sortRows(rows, { sort = 'lastActivity', direction = 'desc' } = {
   })
 }
 
-export function filterRows(rows, { state = 'all', query, protect = new Map(), limit = 50 } = {}) {
+export function filterRows(rows, { state = 'all', query, protect = new Map() } = {}) {
   const needle = typeof query === 'string' ? query.trim().toLowerCase() : ''
   return rows.filter((row) => {
     if (state === 'active' && row.archived) return false
@@ -674,5 +729,5 @@ export function filterRows(rows, { state = 'all', query, protect = new Map(), li
       if (!haystack.includes(needle)) return false
     }
     return true
-  }).slice(0, limit)
+  })
 }
