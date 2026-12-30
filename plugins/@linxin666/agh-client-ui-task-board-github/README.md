@@ -2,7 +2,7 @@
 
 Runs GitHub issue work end to end from an agent session: read the issue, render the execution prompt, comment, open the pull request, and close the issue only after that pull request merged.
 
-This package is the GitHub half of the upstream board provider extension. The upstream package synchronized GitHub issues into a task-board card and shipped the agent tools plus a board interface. The board plugin it depended on needs a host service that this host does not expose, so the converted package keeps the capability that stands alone — the GitHub read and write side — and records what it read in a local ledger instead of a card.
+This package is the GitHub half of the upstream board provider extension (upstream version 0.4.45). The upstream package synchronized GitHub issues into a task-board card and shipped the agent tools plus a board interface. The board plugin it depended on needs a host service that this host does not expose, so the converted package keeps the capability that stands alone — the GitHub read and write side — and records what it read in a local ledger instead of a card.
 
 ## Tools
 
@@ -40,7 +40,7 @@ Kept: the GitHub REST client with its 30-second bound and one transport retry fo
 
 Not kept, because they belong to the upstream host's board and browser surfaces:
 
-- materializing issues as board cards, column moves and the bounded remote-close cycle (needs the board provider service);
+- the `task_board_github_refresh` and `task_board_github_link_pr` tools, which existed only to drive the board ledger, together with materializing issues as board cards, column moves and the bounded remote-close cycle (needs the board provider service);
 - the React task-detail section, settings card and `#<issue>` card badge;
 - the loopback settings routes and the host credential store: a token comes from the environment instead, so no route can read it back;
 - AI issue analysis, which used the host model router behind the board seat.

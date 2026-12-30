@@ -1,6 +1,6 @@
 {
   "name": "@linxin666/agh-client-ui-task-board-github",
-  "version": "0.4.41",
+  "version": "0.4.45",
   "description": "GitHub issue workflow for Agnes Harness: read issues with the inclusion label, assignee and unassigned channels, render the issue execution prompt, comment, open the pull request and close the issue only after that pull request merged.",
   "type": "module",
   "license": "Apache-2.0",
