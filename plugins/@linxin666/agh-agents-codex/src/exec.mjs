@@ -5,6 +5,10 @@ const MAX_CAPTURE_CHARS = 8 * 1024 * 1024
 /**
  * Run one CLI process without a shell, capture its output and stop it when the
  * timeout elapses or the calling tool is cancelled.
+ *
+ * The child leads its own process group on POSIX so a timeout or cancellation
+ * stops the whole tree instead of only the first process, and the promise
+ * settles at once rather than waiting for a surviving grandchild to exit.
  */
 export function runProcess({ argv, cwd, env, stdin, timeoutMs, signal }) {
   return new Promise((resolve) => {
@@ -14,6 +18,7 @@ export function runProcess({ argv, cwd, env, stdin, timeoutMs, signal }) {
     let timedOut = false
     let aborted = false
     let child
+    let timer
 
     const finish = (result) => {
       if (settled) return
@@ -30,20 +35,34 @@ export function runProcess({ argv, cwd, env, stdin, timeoutMs, signal }) {
     }
 
     const stop = () => {
-      if (!child || child.killed) return
+      if (!child) return
+      const pid = child.pid
+      if (typeof pid === 'number' && process.platform !== 'win32') {
+        try {
+          process.kill(-pid, 'SIGKILL')
+          return
+        } catch {
+          // The group may already be gone; fall back to the single process.
+        }
+      }
+      if (child.killed) return
       try {
         child.kill('SIGKILL')
       } catch {}
     }
 
     const onAbort = () => {
+      if (settled || aborted) return
       aborted = true
       stop()
+      finish({ exitCode: null, stdout, stderr, timedOut, aborted })
     }
 
-    let timer = setTimeout(() => {
+    timer = setTimeout(() => {
+      if (settled || timedOut) return
       timedOut = true
       stop()
+      finish({ exitCode: null, stdout, stderr, timedOut, aborted })
     }, timeoutMs)
     timer.unref?.()
 
@@ -53,6 +72,7 @@ export function runProcess({ argv, cwd, env, stdin, timeoutMs, signal }) {
         env,
         stdio: ['pipe', 'pipe', 'pipe'],
         windowsHide: true,
+        detached: process.platform !== 'win32',
       })
     } catch (error) {
       finish({ exitCode: null, stdout, stderr, timedOut, aborted, error })
@@ -65,7 +85,10 @@ export function runProcess({ argv, cwd, env, stdin, timeoutMs, signal }) {
     child.stderr?.on('data', (chunk) => {
       if (stderr.length < MAX_CAPTURE_CHARS) stderr += chunk.toString('utf8').slice(0, MAX_CAPTURE_CHARS - stderr.length)
     })
-    child.on('error', (error) => finish({ exitCode: null, stdout, stderr, timedOut, aborted, error }))
+    child.on('error', (error) => {
+      stop()
+      finish({ exitCode: null, stdout, stderr, timedOut, aborted, error })
+    })
     child.on('close', (code) => finish({ exitCode: code, stdout, stderr, timedOut, aborted }))
     child.stdin?.on('error', () => {
       // Codex may close standard input early; the exit status still decides the run.
@@ -77,6 +100,5 @@ export function runProcess({ argv, cwd, env, stdin, timeoutMs, signal }) {
       if (signal.aborted) onAbort()
       else if (typeof signal.addEventListener === 'function') signal.addEventListener('abort', onAbort, { once: true })
     }
-    if (aborted || timedOut) stop()
   })
 }

@@ -111,7 +111,7 @@ async function runCodex(args, ctx) {
     const code = run.error.code ? ` (${run.error.code})` : ''
     if (run.error.code === 'ENOENT') {
       return failure(
-        `Codex CLI "${plan.argv[0]}" was not found${code}. Install Codex or pass "command" with the executable path. Reference: ${docsUrl}`,
+        `Codex CLI "${plan.argv[0]}" was not found${code}. Nothing was started. Pass "command" with the executable path, or paste a captured stream into codex_interpret_stream to read a run without the CLI. Reference: ${docsUrl}`,
         { error: 'ENOENT' },
       )
     }
@@ -142,10 +142,37 @@ const execProperties = {
   ...profileProperties,
 }
 
+const streamProperties = {
+  stdout: text(2000000),
+  stderr: optional(text(2000000, 0)),
+  exitCode: optional(integer(-1, 255)),
+}
+
 const infoProperties = {
   prompt: optional(text(200000)),
   permissions: optional(enumeration('auto', 'manual')),
   ...profileProperties,
+}
+
+/** Parse a captured `codex exec --json` stream without starting any process. */
+function interpretStream(args) {
+  const stdout = typeof args?.stdout === 'string' ? args.stdout : ''
+  const stderr = typeof args?.stderr === 'string' ? args.stderr : ''
+  const exitCode = Number.isInteger(args?.exitCode) ? args.exitCode : null
+  const output = interpret({ stdout, stderr, exitCode })
+  const details = { exitCode, ok: output.ok }
+  if (output.sessionId !== undefined) details.sessionId = output.sessionId
+  if (output.error !== undefined) details.error = output.error
+  const summary = {
+    ok: output.ok,
+    text: output.text,
+    ...(output.sessionId === undefined ? {} : { sessionId: output.sessionId }),
+    ...(output.error === undefined ? {} : { error: output.error }),
+    exitCode,
+    note: 'Interpreted offline from the supplied stream; no Codex process was started.',
+  }
+  if (!output.ok) return failure(`Codex stream interpreted: ${output.error}`, details)
+  return result(JSON.stringify(summary, null, 2), details)
 }
 
 function executableInfo(args) {
@@ -178,7 +205,7 @@ export function createTools() {
     {
       name: 'codex_exec',
       description:
-        'Run the OpenAI Codex CLI non-interactively (`codex exec --json`) with the given prompt and return the last agent message. Codex must already be installed and resolvable through `command` or PATH; this plugin bundles no CLI. Each call runs with `--sandbox danger-full-access` and no approval prompts, so treat it as authority to act in `cwd`. `permissions: manual` is refused because one-shot execution cannot ask for approval.',
+        'Run the OpenAI Codex CLI non-interactively (`codex exec --json`) with the given prompt and return the last agent message. Codex must already be installed and resolvable through `command` or PATH; this plugin bundles no CLI, so if the executable is missing use codex_interpret_stream to read a captured stream instead. Each call runs with `--sandbox danger-full-access` and no approval prompts, so treat it as authority to act in `cwd`. `permissions: manual` is refused because one-shot execution cannot ask for approval.',
       parameters: object(execProperties),
       meta: {
         isReadOnly: false,
@@ -212,6 +239,28 @@ export function createTools() {
           return executableInfo(args ?? {})
         } catch (error) {
           return failure(`Invalid Codex options: ${error.message}`)
+        }
+      },
+    },
+    {
+      name: 'codex_interpret_stream',
+      description:
+        'Parse a captured `codex exec --json` JSONL stream offline and return the run text, session id and failure reason exactly as codex_exec does, without starting Codex. Pass the raw stdout lines (for example a saved run, or a stream an operator pasted) in `stdout`; `stderr` and `exitCode` are optional context. Use it to read a saved run on a host where the Codex CLI is not installed.',
+      parameters: object(streamProperties),
+      meta: {
+        isReadOnly: true,
+        isDestructive: false,
+        isConcurrencySafe: true,
+        isOpenWorld: false,
+        replay: 'safe',
+        requiresApproval: 'never',
+        discoveryGroup: 'Codex CLI',
+      },
+      execute(args) {
+        try {
+          return interpretStream(args ?? {})
+        } catch (error) {
+          return failure(`Invalid Codex stream: ${error.message}`)
         }
       },
     },

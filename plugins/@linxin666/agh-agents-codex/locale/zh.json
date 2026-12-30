@@ -11,6 +11,10 @@
     "codex_adapter_info": {
       "title": "Codex 适配器信息",
       "description": "显示适配器描述及其将要执行的命令行。"
+    },
+    "codex_interpret_stream": {
+      "title": "解析 Codex 事件流",
+      "description": "离线解析已捕获的 Codex JSONL 流并返回文本与会话 ID。"
     }
   }
 }

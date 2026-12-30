@@ -11,6 +11,10 @@
     "codex_adapter_info": {
       "title": "Codex adapter info",
       "description": "Show the adapter descriptor and the command line it would build."
+    },
+    "codex_interpret_stream": {
+      "title": "Interpret a Codex stream",
+      "description": "Parse a captured Codex JSONL stream offline and return its text and session id."
     }
   }
 }
