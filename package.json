@@ -1,0 +1,82 @@
+{
+  "name": "@linxin666/agh-agents-codex",
+  "version": "0.4.45",
+  "description": "Runs the OpenAI Codex CLI in exec mode from Agnes and reads its JSONL event stream.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./index.mjs",
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20.0.0"
+  },
+  "files": [
+    "index.mjs",
+    "src",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "codex",
+    "codex-cli",
+    "coding-agent",
+    "cli"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zhu1090093659/dsh-web.git"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools"
+        ],
+        "metadata": {
+          "displayName": "Codex CLI",
+          "summary": "Runs the OpenAI Codex CLI non-interactively and returns its agent message.",
+          "description": "Runs the OpenAI Codex CLI non-interactively and returns its agent message.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "Codex CLI",
+              "summary": "以非交互方式运行 OpenAI Codex CLI 并返回其 Agent 消息。",
+              "description": "以非交互方式运行 OpenAI Codex CLI 并返回其 Agent 消息。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Codex CLI",
+      "summary": "Runs the OpenAI Codex CLI non-interactively and returns its agent message.",
+      "description": "Runs the OpenAI Codex CLI non-interactively and returns its agent message.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "Codex CLI",
+          "summary": "以非交互方式运行 OpenAI Codex CLI 并返回其 Agent 消息。",
+          "description": "以非交互方式运行 OpenAI Codex CLI 并返回其 Agent 消息。"
+        }
+      }
+    },
+    "provides": [
+      "tool"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "code",
+    "zh": [
+      "用 codex_exec 让 Codex 修复失败的测试",
+      "修复 add 函数在负数用例上失败的测试",
+      "返回 Codex 最后一条 agent_message 文本与 thread_id 会话标识"
+    ],
+    "en": [
+      "Ask Codex to fix a failing test with codex_exec",
+      "Fix the add test that fails on negative numbers",
+      "Returns Codex final agent_message text with the thread_id session id"
+    ]
+  }
+}
