@@ -1,0 +1,8 @@
+{
+  "client": {
+    "id": "diagrams",
+    "entry": "./index.js",
+    "lifetime": "profile",
+    "slots": []
+  }
+}
