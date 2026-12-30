@@ -6,14 +6,14 @@
 
 ## 提供的能力
 
-- `claude_code_plan`（只读）：返回适配器将使用的命令行参数，包括一次性打印模式和常驻 `claude-stream-json` 启动两套，并带上权限、模型、思考强度、子智能体、设置与额外参数。不会启动任何进程。
+- `claude_code_plan`（只读）：返回适配器将使用的命令行参数，包括一次性打印模式和常驻 `claude-stream-json` 启动两套，并带上权限、模型、思考强度、子智能体、设置与额外参数。任何请求都会额外给出 `manualPermissionMode` 区块：其一次性条目因打印模式无法询问权限而被拒绝（`refused`），其常驻条目展示 `manual` 权限下的启动参数。不会启动任何进程。
 - `claude_code_run`（写入）：按同样规则拼出一次性命令行，把提示写入标准输入，带超时等待进程结束，并返回解析后的信封。
 - 技能 `claude-code-delegation`：说明何时把任务交给命令行、如何填写字段、如何读取结果以及必须说明的限制。
 
 ## 安装
 
 ```sh
-agh plugins add ./linxin666-agh-agents-claude-code-0.4.41.tgz
+agh plugins add ./linxin666-agh-agents-claude-code-0.4.43.tgz
 ```
 
 Claude Code 必须已安装，并能通过 `command` 字段或会话 PATH 找到；本包不内置命令行工具，也不安装运行期依赖。
@@ -32,6 +32,8 @@ Claude Code 必须已安装，并能通过 `command` 字段或会话 PATH 找到
 - `timeoutMs`：中止超时过长的执行（默认五分钟，最长三十分钟）。
 
 ## 结果
+
+`claude_code_plan` 输出 JSON：`adapter`、`command`、`permissions`、`oneShot`、`persistent`、`manualPermissionMode` 与 `notes`。无论请求哪种权限模式，`manualPermissionMode.oneShot.refused` 都给出 `manual` 下的拒绝说明，`manualPermissionMode.persistent.argv` 都给出 `manual` 的启动命令行。
 
 `claude_code_run` 输出一个 JSON 对象：`ok`、`text`、命令行报告时的 `sessionId`、失败时的 `error`、`exitCode` 以及命令名。成功信封转换为 `ok: true` 与 `result` 文本；`is_error: true` 转换为失败，错误内容取 `result` 文本或报告的子类型；输出不是结果信封时，以标准错误第一行或固定提示失败。退出码非零本身不是结论，以信封为准。
 
@@ -52,7 +54,7 @@ Claude Code 必须已安装，并能通过 `command` 字段或会话 PATH 找到
 
 ## 转换说明
 
-本包是上游 Claude Code 适配器包（`@linxin666` 作用域，版本 0.4.41，Apache-2.0）的 Agnes Harness 版本。上游只向另一个宿主插件提供的 agents-harness 服务注册 `claude-code` 适配器，本身没有工具面。转换保留了命令行拼接、权限模式、信封解析与会话 ID 上报的全部规则；注册入口改为两个工具加一个技能，因为 Harness 向插件开放的是工具与技能，没有可挂载的适配器注册服务。没有重命名任何命令行参数、报文格式、环境变量或协议取值。
+本包是上游 Claude Code 适配器包（`@linxin666` 作用域，版本 0.4.43，Apache-2.0）的 Agnes Harness 版本。上游只向另一个宿主插件提供的 agents-harness 服务注册 `claude-code` 适配器，本身没有工具面。转换保留了命令行拼接、权限模式、信封解析与会话 ID 上报的全部规则；注册入口改为两个工具加一个技能，因为 Harness 向插件开放的是工具与技能，没有可挂载的适配器注册服务。没有重命名任何命令行参数、报文格式、环境变量或协议取值。
 
 ## 许可证
 

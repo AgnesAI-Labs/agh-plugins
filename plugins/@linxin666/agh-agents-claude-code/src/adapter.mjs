@@ -47,12 +47,6 @@ export function permissionMode(profile) {
   return profile?.permissions === 'manual' ? 'manual' : 'auto'
 }
 
-function permissionFlags(profile) {
-  return permissionMode(profile) === 'manual'
-    ? ['--permission-prompt-tool=stdio', '--permission-mode', 'default']
-    : ['--dangerously-skip-permissions']
-}
-
 export function settingsArgs(profile) {
   if (isRecord(profile?.settings)) return ['--settings', JSON.stringify(profile.settings)]
   const settingsPath = trimmed(profile?.settingsPath)

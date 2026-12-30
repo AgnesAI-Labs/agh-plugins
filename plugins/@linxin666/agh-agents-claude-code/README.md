@@ -6,14 +6,14 @@ Runs the Claude Code CLI in headless print mode for Agnes Harness: it previews t
 
 ## What it provides
 
-- `claude_code_plan` (read-only): returns the argv the adapter would use, for both the one-shot print mode and the persistent `claude-stream-json` launch, including permission, model, effort, agent, settings and extra-argument flags. Nothing is started.
+- `claude_code_plan` (read-only): returns the argv the adapter would use, for both the one-shot print mode and the persistent `claude-stream-json` launch, including permission, model, effort, agent, settings and extra-argument flags. It also always reports a `manualPermissionMode` block: the one-shot entry is refused because print mode cannot ask for permissions, and the persistent entry shows the manual permission flags. Nothing is started.
 - `claude_code_run` (write): builds the same one-shot argv, writes the prompt to standard input, waits for the process with a timeout and reports the parsed envelope.
 - Skill `claude-code-delegation`: when to hand work to the CLI, how to fill the fields, how to read the result and which limits to state.
 
 ## Install
 
 ```sh
-agh plugins add ./linxin666-agh-agents-claude-code-0.4.41.tgz
+agh plugins add ./linxin666-agh-agents-claude-code-0.4.43.tgz
 ```
 
 Claude Code must already be installed and resolvable through the `command` field or the session PATH; this package bundles no CLI and installs no runtime dependency.
@@ -32,6 +32,8 @@ Claude Code must already be installed and resolvable through the `command` field
 - `timeoutMs`: stops an overlong run (default five minutes, maximum thirty minutes).
 
 ## Result
+
+`claude_code_plan` prints JSON with `adapter`, `command`, `permissions`, `oneShot`, `persistent`, `manualPermissionMode` and `notes`. `manualPermissionMode.oneShot.refused` carries the manual refusal text, and `manualPermissionMode.persistent.argv` the manual launch line, for every request regardless of the requested permission mode.
 
 `claude_code_run` prints a JSON object: `ok`, `text`, `sessionId` when the CLI reports one, `error` on failure, `exitCode` and the command name. A success envelope becomes `ok: true` with the `result` string. `is_error: true` becomes a failure whose error is the `result` text or the reported subtype. Output that is not a result envelope fails with the first stderr line or a fixed message. A non-zero exit code alone is not the verdict; the envelope decides.
 
@@ -52,7 +54,7 @@ Claude Code must already be installed and resolvable through the `command` field
 
 ## Conversion notes
 
-This package is the Agnes Harness conversion of the upstream Claude Code adapter bundle (`@linxin666` scope, version 0.4.41, Apache-2.0). The upstream bundle registered a `claude-code` adapter into an agents-harness service owned by another host plugin and shipped no tool surface of its own. The argv construction, permission modes, envelope interpretation and session-id reporting are preserved verbatim; the registration hook is replaced by two tools plus a skill, because the harness exposes tools and skills to plugins and has no adapter-registration service to attach to. No CLI flag, wire format, environment variable or protocol value was renamed.
+This package is the Agnes Harness conversion of the upstream Claude Code adapter bundle (`@linxin666` scope, version 0.4.43, Apache-2.0). The upstream bundle registered a `claude-code` adapter into an agents-harness service owned by another host plugin and shipped no tool surface of its own. The argv construction, permission modes, envelope interpretation and session-id reporting are preserved verbatim; the registration hook is replaced by two tools plus a skill, because the harness exposes tools and skills to plugins and has no adapter-registration service to attach to. No CLI flag, wire format, environment variable or protocol value was renamed.
 
 ## License
 

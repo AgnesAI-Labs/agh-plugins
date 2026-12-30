@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import {
+  MANUAL_ONE_SHOT_REFUSAL,
   adapterInfo,
   commandOf,
   interpret,
@@ -132,11 +133,17 @@ function planPayload(input) {
     permissions: permissionMode(profile),
     oneShot: oneShot.refused === undefined ? oneShot : { refused: oneShot.refused },
     persistent: streamPlan(profile),
+    /* Always reported, so an auto plan still shows what manual permissions would do. */
+    manualPermissionMode: {
+      oneShot: { refused: MANUAL_ONE_SHOT_REFUSAL },
+      persistent: streamPlan({ ...profile, permissions: 'manual' }),
+    },
     notes: [
       'This package executes the one-shot print mode only; the persistent stream-json plan describes the launch line an external session host would use.',
       oneShot.refused === undefined
-        ? 'auto permissions pass --dangerously-skip-permissions, so the CLI may read, write and run commands without confirmation.'
-        : 'manual permissions cannot be served by the one-shot print mode; only the persistent protocol can answer permission prompts.',
+        ? 'auto permissions pass --dangerously-skip-permissions, so the CLI may read, write and run commands without confirmation; a manual profile is refused by the one-shot print mode.'
+        : 'manual permissions cannot be served by the one-shot print mode, so the one-shot run is refused; only the persistent protocol can answer permission prompts.',
+      'manualPermissionMode always reports the manual launch: its one-shot entry is refused before any process starts, and its persistent entry passes --permission-prompt-tool=stdio --permission-mode default.',
       'Each args entry becomes one argv item verbatim; shell syntax is never interpreted.',
     ],
   }
@@ -162,7 +169,7 @@ function formatOutcome(result, command) {
 export const planTool = {
   name: 'claude_code_plan',
   description:
-    'Show the exact Claude Code command line the claude-code adapter would use, without starting anything. Returns the one-shot print-mode argv (prompt on stdin) and the persistent stream-json launch argv for the given command, model, effort, agent, settings, extra args and permission mode. Use it to check flags or to explain what a run would do before calling claude_code_run. Permission mode auto passes --dangerously-skip-permissions; manual passes --permission-prompt-tool=stdio --permission-mode default and refuses the one-shot path.',
+    'Show the exact Claude Code command line the claude-code adapter would use, without starting anything. Returns the one-shot print-mode argv (prompt on stdin) and the persistent stream-json launch argv for the given command, model, effort, agent, settings, extra args and permission mode, plus a manualPermissionMode block showing that a manual profile is refused by the one-shot print mode and what its persistent launch would pass. Use it to check flags or to explain what a run would do before calling claude_code_run. Permission mode auto passes --dangerously-skip-permissions; manual passes --permission-prompt-tool=stdio --permission-mode default.',
   parameters: planParameters,
   meta: {
     isReadOnly: true,
@@ -196,7 +203,7 @@ export const runTool = {
     if (prompt.trim() === '') return errorResult('claude_code_run needs a non-empty prompt.')
     const profile = profileFromInput(source)
     const plan = oneShotPlan(profile)
-    if (plan.refused !== undefined) return errorResult(plan.refused)
+    if (plan.refused !== undefined) return errorResult('refused: ' + plan.refused)
     const [command, ...args] = plan.argv
     const env = isRecord(source.env) ? { ...process.env, ...source.env } : process.env
     const timeoutMs = source.timeoutMs ?? DEFAULT_TIMEOUT_MS
