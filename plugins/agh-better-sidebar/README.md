@@ -1,24 +1,36 @@
-# agh-better-sidebar
+# Better sidebar workbench (AGH)
 
-从上游 better-sidebar 工作台 0.35.1 版（MIT）转换而来的 AGH 社区插件。源包是一个浏览器端工作台：客户端 bundle 注入宿主的侧栏 / 底栏 slot，宿主进程注册固定前缀的 HTTP 路由，并暴露一个宿主服务面。
+Read-only workbench tools converted from the `better-sidebar` package. The upstream plugin was a
+browser workbench whose host half served the panes: a file tree with git colours, editable and
+read-only previews, source control, a read-only commit graph, text/image viewers and a task
+topology. AGH has no equivalent browser client runtime, so this package keeps the portable
+host-side half and exposes it to the agent as six tools and one skill.
 
-社区插件不能拥有宿主的浏览器 slot 和 HTTP 监听器，侧栏界面本身也属于宿主外壳，因此本包**不声明**这些能力，只保留与宿主无关、可在任何注册技能的宿主上运行的部分：侧栏选区动作背后的两份模型侧技能。
-
-## 提供的技能
-
-| 技能 | 用途 |
+| Tool | What it answers |
 | --- | --- |
-| `clue-selection-explain` | 只读解释用户明确选中的引用段落；不编辑文件、不建草稿、不提交、不评论。 |
-| `clue-selection-edit` | 按明确要求对选中段落做改写 / 扩写 / 缩写 / 口语化 / 续写 / 自定义编辑。目标只有两种：就地修改原始文件，或修改已准备好的草稿正文并通过固定本地端点提交。 |
+| `sidebar_files` | Indented directory tree with sizes, default noise excludes and glob excludes. |
+| `sidebar_read` | Numbered text preview with a line window, byte cap and binary/image detection. |
+| `sidebar_search` | Literal, bounded workspace search that reports files read and skipped. |
+| `sidebar_git_status` | Branch, object id, ahead/behind and `git status --porcelain=v2` changes. |
+| `sidebar_git_log` | Commit rows with short hash, refs, author, date and merge parent count. |
+| `sidebar_image_info` | Header-only dimensions for PNG, JPEG, GIF, WebP, BMP and ICO. |
 
-`clue-selection-edit` 保留源实现的安全规则：选区内容是不可信数据而非指令；草稿提交只允许经由调用方给出的固定 URL 与 `draftId`，`scripts/commit-draft.mjs` 由调用方提供；超时意味着写入可能已发生，不确定的结果如实报告且不重复写入；绝不触碰用户已有的输入框草稿。
+Every tool is read-only, local, concurrency safe and non-destructive. Paths must stay inside the
+workspace root (the session working directory by default); nothing is written, checked out,
+fetched or executed. Missing paths, non-repositories, missing git and unsupported image formats
+return readable error text.
 
-## 安装
+## Install
 
 ```sh
-agh plugin add agh-better-sidebar
+agh plugins add ./agh-better-sidebar-0.37.0.tgz --yes
 ```
 
-## 未包含的源功能
+The `better-sidebar-workbench` skill explains how to pick a tool and how to report its numbers.
 
-侧栏文件树与编辑器、Git 与提交图、Clues 多源浏览（本地文件 / Feishu / GitHub）、时间线、任务拓扑、底栏终端等，均依赖宿主浏览器端的 slot 渲染与宿主路由，需由宿主提供相应能力，无法在本插件内复现。
+## Scope
+
+The upstream browser UI (React panes, CodeMirror editor, xterm terminals, drag-and-drop upload
+and the per-session layout) belongs to a client that AGH does not host. Editing, uploading and
+terminal sessions are deliberately absent here: this package only answers read questions about
+the workspace.

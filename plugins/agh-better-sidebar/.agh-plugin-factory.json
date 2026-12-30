@@ -1,10 +1,9 @@
 {
   "managedBy": "agh-plugin-factory",
   "packageName": "agh-better-sidebar",
-  "version": "0.35.1",
-  "canonicalId": "npm:dsh-better-sidebar@0.35.1",
+  "version": "0.37.0",
+  "canonicalId": "npm:dsh-better-sidebar@0.37.0",
   "originRepo": "omdsh-dev/DSH-better-sidebar",
-  "sourceDigest": "sha256:ea3f6b3fc761f4074dda9483364a33eead3f409c306c2ee422af627f0808b187",
-  "candidateDigest": "sha256:61b7e4299570e0ad81e19c88045bb88eea5b87a0919bd6bfb2c2d2b8a0686a95",
-  "updatedAt": "2026-12-17T15:30:45.315Z"
+  "sourceDigest": "sha256:ac5101a8e45d05b1fb7aaa53d0c664ebe9a7fa749e33632fc7c397d9fdeb1ee3",
+  "candidateDigest": "sha256:37fbaf50c05c796a2256f3da3e214157901363761d15efd6671bd082aba2c816"
 }

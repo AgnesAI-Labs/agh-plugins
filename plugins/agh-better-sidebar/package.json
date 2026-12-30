@@ -1,18 +1,28 @@
 {
   "name": "agh-better-sidebar",
-  "version": "0.35.1",
-  "description": "Selection-action skills from the better sidebar workbench: explain a quoted passage, or apply an explicitly requested edit to it in place or through a prepared draft.",
+  "version": "0.37.0",
+  "description": "Workbench tools from the better-sidebar plugin: file tree, file preview, text search, git status and commit rows, and raster image dimensions for the AGH session workspace.",
   "type": "module",
   "license": "MIT",
   "exports": "./index.mjs",
+  "main": "index.mjs",
   "files": [
     "index.mjs",
     "skills",
     "README.md",
     "LICENSE"
   ],
+  "keywords": [
+    "agnes-plugin",
+    "sidebar",
+    "workbench",
+    "files",
+    "git",
+    "image"
+  ],
   "engines": {
-    "agh": ">=0.1.0 <0.2.0"
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
   },
   "agnes": {
     "plugins": [
@@ -20,36 +30,58 @@
         "export": "main",
         "apiRange": "^5.0.0",
         "inject": [
+          "tools",
           "skills"
         ],
         "metadata": {
-          "displayName": "Better sidebar selection actions",
-          "summary": "Explain or edit a quoted selection, with draft-commit safety rules, as two bundled skills.",
-          "description": "Registers the clue-selection-explain and clue-selection-edit skills: read-only explanation of a quoted passage, and an explicitly requested edit applied either to the original file in place or to a prepared draft body committed through a fixed local endpoint.",
+          "displayName": "Better sidebar workbench",
+          "summary": "Explore files, preview text, search, read git status and commits, and inspect image dimensions from the agent.",
+          "description": "A read-only workbench built from the better-sidebar plugin: one bounded file tree with ignore rules, a numbered text preview, literal workspace search, git branch status and commit rows with parents and refs, and raster image dimensions for PNG, JPEG, GIF, WebP, BMP and ICO. Every tool works on the session workspace, never writes, and reports failures as readable text.",
           "locales": {
             "zh-CN": {
-              "displayName": "侧栏选区动作",
-              "summary": "把「解释选区」与「编辑选区」两套选择动作作为技能随包提供，包含草稿提交的安全规则。",
-              "description": "注册 clue-selection-explain 与 clue-selection-edit 两个技能：只读地解释引用段落；以及按明确要求就地修改原文件，或修改准备好的草稿正文并通过固定本地端点提交。"
+              "displayName": "更好侧边栏工作台",
+              "summary": "在对话里浏览文件、预览文本、搜索、读取 Git 状态与提交、查看图片尺寸。",
+              "description": "由 better-sidebar 插件转换而来的只读工作台：带忽略规则的目录树、带行号的文本预览、字面量全文搜索、Git 分支状态与提交记录（含父提交与引用）、以及 PNG、JPEG、GIF、WebP、BMP、ICO 图片尺寸。全部工具都作用于会话工作区、从不写入，失败时返回可读文本。"
             }
           }
         }
       }
     ],
     "provides": [
-      "skills"
+      "tool"
     ],
     "metadata": {
-      "displayName": "Better sidebar selection actions",
-      "summary": "Explain or edit a quoted selection, with draft-commit safety rules, as two bundled skills.",
-      "description": "Registers the clue-selection-explain and clue-selection-edit skills: read-only explanation of a quoted passage, and an explicitly requested edit applied either to the original file in place or to a prepared draft body committed through a fixed local endpoint.",
+      "displayName": "Better sidebar workbench",
+      "summary": "Explore files, preview text, search, read git status and commits, and inspect image dimensions from the agent.",
+      "description": "A read-only workbench built from the better-sidebar plugin: one bounded file tree with ignore rules, a numbered text preview, literal workspace search, git branch status and commit rows with parents and refs, and raster image dimensions for PNG, JPEG, GIF, WebP, BMP and ICO. Every tool works on the session workspace, never writes, and reports failures as readable text.",
       "locales": {
         "zh-CN": {
-          "displayName": "侧栏选区动作",
-          "summary": "把「解释选区」与「编辑选区」两套选择动作作为技能随包提供，包含草稿提交的安全规则。",
-          "description": "注册 clue-selection-explain 与 clue-selection-edit 两个技能：只读地解释引用段落；以及按明确要求就地修改原文件，或修改准备好的草稿正文并通过固定本地端点提交。"
+          "displayName": "更好侧边栏工作台",
+          "summary": "在对话里浏览文件、预览文本、搜索、读取 Git 状态与提交、查看图片尺寸。",
+          "description": "由 better-sidebar 插件转换而来的只读工作台：带忽略规则的目录树、带行号的文本预览、字面量全文搜索、Git 分支状态与提交记录（含父提交与引用）、以及 PNG、JPEG、GIF、WebP、BMP、ICO 图片尺寸。全部工具都作用于会话工作区、从不写入，失败时返回可读文本。"
         }
       }
     }
+  },
+  "aghMarketExample": {
+    "icon": "file-text",
+    "tool": {
+      "name": "sidebar_files",
+      "input": {
+        "path": ".",
+        "depth": 2,
+        "maxEntries": 20
+      }
+    },
+    "zh": [
+      "列出当前工作区的目录树，看看项目里有哪些文件",
+      "sidebar_files({ path: \".\", depth: 2, maxEntries: 20 })",
+      "返回工作区路径与两层缩进目录树，目录带斜杠、文件带大小，并自动隐藏 node_modules、.git 等目录"
+    ],
+    "en": [
+      "List the workspace tree to see what files the project contains",
+      "sidebar_files({ path: \".\", depth: 2, maxEntries: 20 })",
+      "Returns the workspace path and a two-level indented tree with directory slashes, file sizes, and node_modules/.git hidden"
+    ]
   }
 }
