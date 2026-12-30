@@ -31,7 +31,7 @@ non-interactive automatic permission, so no conflicting `--auto` flag is ever pa
 ## Install
 
 ```sh
-agh plugins add ./agh-agents-kimi-code-0.4.43.tgz
+agh plugins add ./agh-agents-kimi-code-0.4.45.tgz
 ```
 
 The package registers three tools and one skill. It needs no daemon, no route, no

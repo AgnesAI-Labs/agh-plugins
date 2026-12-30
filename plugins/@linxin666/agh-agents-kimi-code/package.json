@@ -1,6 +1,6 @@
 {
   "name": "@linxin666/agh-agents-kimi-code",
-  "version": "0.4.43",
+  "version": "0.4.45",
   "description": "Kimi Code CLI harness adapter for AGH: plans the one-shot and ACP command lines, runs the CLI, and interprets its stream-json event stream.",
   "type": "module",
   "exports": "./index.mjs",
