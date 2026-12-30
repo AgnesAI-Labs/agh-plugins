@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@linxin666/agh-client-ui-plugin-manager",
+  "version": "0.4.45",
+  "canonicalId": "npm:@linxin666/dsh-client-ui-plugin-manager@0.4.45",
+  "originRepo": "zhu1090093659/dsh-web",
+  "sourceDigest": "sha256:6e3f3cc3c60695d723cc5df704f7ed1b8bed9a72c42755d9b88a20e1568f3949",
+  "candidateDigest": "sha256:304290edc9d42c84c12c0fe973120aad4652d6d5369e166912755ccac747ce9e"
+}
