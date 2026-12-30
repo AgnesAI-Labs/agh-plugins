@@ -1,81 +1,93 @@
 ---
 name: agent-squads
-description: Design reusable agent squads and run relay, pincer, race or cover formations with the squads_* and squad_formation_* tools.
+description: Define squads of agent members with briefs and pins, delegate each member with its brief verbatim, and drive a relay, pincer, race or cover formation through its briefing gate, step claims and objective debrief.
 ---
 
 # Agent squads
 
-A squad is a named, ordered set of reusable member definitions sharing one
-workspace. A member carries a runtime binding and a brief that travels with
-every task.
+A squad is a durable definition, not a running process. It holds a name, an optional pinned
+workspace, an optional Lead runtime and a list of members. A member is a reusable definition:
+display name, runtime, preset or harness, permission, model pin, reasoning effort and a brief.
 
-## Member anatomy
+## Read before you write
 
-- `name` — unique inside the squad; the label the Lead sees.
-- `preset` + `permission` — managed binding (`read-only`, `workspace-write`,
-  `danger-full-access`); a teammate inherits its parent's permission.
-- `harness` — external CLI binding, mutually exclusive with `preset` and
-  `permission`; `model` and `reasoningEffort` may still override it.
-- `brief` — reusable rules appended to the concrete task.
+1. `squads_catalog` — limits, permissions, harness adapters, formations, recorded profiles.
+2. `squads_list` — every squad with a compact roster and delegation targets.
+3. `squads_read` — one complete definition, briefs included.
+4. `harness_profiles` — the external CLI profiles a member may reference.
 
-Partial update keeps omitted fields and clears on an empty string. Deletion
-needs `confirm: true` and names what was deleted.
+## Write a brief that survives delegation
 
-## Workflow
+The brief opens the member's first task verbatim. Give it four parts: role, definition of done,
+constraints and reporting. Keep it under 8000 characters; the task is appended after it.
 
-1. `squads_catalog` — read formations, member fields, permissions, squads.
-2. `squads_create` — name the squad; optionally pass `members[]` and the whole
-   roster is validated before the ledger write. Or add members one at a time
-   with `squad_member_add`.
-3. `squads_read` — confirm the roster and every brief.
-4. `squads_run_member` — pass `memberId` and optional `firstMessage`. A member
-   bound to a harness profile spawns that CLI and returns exit code plus
-   output; a managed member returns the prepared brief-prefixed prompt with
-   code `runtime-unavailable`. `squads_run_squad` spawns a harness Lead the same
-   way; `agents_delegate` executes harness-bound members and otherwise returns
-   the prepared task.
+## Pins
 
-## Harness profiles
+- `permission` is one of `read-only`, `workspace-write`, `danger-full-access`. Any other value is
+  refused on create and on update. A delegated teammate inherits the caller permission, so a pin
+  states what the member needs rather than granting it.
+- `model` and `reasoningEffort` are pins.
+- `runtime: "harness"` requires a `harness` profile that exists and is enabled; add one with
+  `harness_profile_add` (adapter `claude-code`, `codex`, `kimi-code` or `antigravity`, transport
+  local or ssh, permissions `auto` or `manual`). A profile whose env names a credential is refused.
 
-`harness_profiles_list` and `harness_profile_save` manage the external CLIs a
-member or Lead can bind. Only the supported adapters are accepted (`codex`,
-`claude`, `kimi`, `antigravity`); arbitrary executables are refused. A profile
-receives the brief-prefixed prompt on stdin.
+## Delegate
 
-## Formations
+- `squads_roster` with a squad id and a goal returns the text a Lead reads: one row per member
+  with runtime, pins, delegation target and the full brief, then the delegation contract.
+- `squads_delegation_plan` returns a member's startup text and the launch contract.
+- `agents_delegate` resolves a target (member name, `<squad> / <member>` handle, member id or
+  `harness:<profileId>`) and opens the prompt with the brief verbatim. A harness target runs its
+  CLI profile for real and returns the settled output. A host member cannot be started here, so it
+  returns the launch contract and stays `awaiting-launch`.
+- `squads_run_member` and `squads_run_squad` record a member or whole-squad run the same way and
+  return the prompt, the roster and the Lead launch contract.
 
-- `relay` sequential with a check between steps; `pincer` parallel by area;
-  `race` parallel worktrees with a comparison reviewer; `cover` engineer step
-  then reviewer check.
-- `squad_formation_plan` requires `formation` and `task`, plus `squadId` or an
-  explicit `candidates[]` list. `scoutTarget` adds a read-only briefing scout.
-  `skills[]` attaches private operation skills whose content is appended to
-  every claimed prompt. `confirmBriefing` defaults to true: the operation opens
-  in phase `briefing`, where only the scout may start until the human gate is
-  released with `squad_formation_step { action: "confirm" }`. Pass
-  `confirmBriefing: false` to open straight into `battle`.
-- `squad_formation_step` action vocabulary: `next` (allowed slots and debrief
-  readiness), `confirm` (release the briefing), `start` (claim `slotKeys` and
-  get target/prompt), `report` (`reports[{slotKey, ok, summary, costCny?,
-  costTokens?}]`; only claimed running slots, failures increment reworks and
-  past `maxRework` pause the operation), `lesson` (`text`, optional `target`),
-  `pause`, `resume` (refuses while over budget), `budget` (user-approved raise
-  of `budgetCny`/`budgetTokens`, clears the budget pause when spend is back
-  under the new cap), `end` (`lost: true` closes as lost).
-- `squad_formation_status` without `operationId` lists presets and the 50 most
-  recent operations.
-- `squad_formation_debrief` runs every objective for real in the workspace with
-  realpath traversal checks and a timeout. All exit 0 wins; failures keep the
-  operation active and record lessons. With no objectives it wins only on
-  `signoff: true`. Reported costs feed `budgetCny`/`budgetTokens`; exceeding a
-  cap pauses with `pauseReason: "budget"`.
+## Formation operations
 
-## Degradation
+`squad_formation_plan` creates an operation. Presets: `relay` (one engineer at a time, checked
+before the next), `pincer` (disjoint areas in parallel, one whole review), `race` (the same task to
+parallel attempts, reviewer picks the winner), `cover` (engineer step then reviewer check).
 
-Managed host sessions, system-prompt brief injection, live CLI streaming and web
-routes are not AGH plugin surfaces. The portable build keeps definitions,
-briefs, formation state, objectives and gates, executes harness-bound members
-and Leads by spawning their configured CLI, and ships a profile home page
-(squad/member editor, run controls and history, harness profiles, formation
-controls) plus a status line. Managed-session runs still return the prepared
-prompt with code `runtime-unavailable`.
+Arguments worth knowing: `engineerTargets` or `engineerCount` (default 3 for relay/pincer/race, 1
+for cover), `reviewerTarget`, `scoutTarget`, `areas` (must be distinct, no `..`), `objectives`,
+`cwd`, `confirmBriefing` (default true), `maxRework` (default 3) and `timeoutMs`.
+
+Then drive it with `squad_formation_step`:
+
+1. `action: "next"` lists the slots allowed right now.
+2. During `briefing` only the scout slot may be claimed; an engineer claim is refused with
+   `formation-gate`. Confirm with `action: "start-briefing"`, which moves the operation to `battle`.
+3. `action: "start"` claims slots atomically and returns the work to launch; launch each claimed
+   slot, then `action: "report"` with `reports: [{ slotKey, ok, summary }]`. A step advances only
+   when every task in it finished ok; a failed task is reworkable until `maxRework`, and each
+   failure leaves a lesson that the next briefing and the retried slot text both carry.
+4. `action: "lesson"`, `"pause"`, `"resume"` and `"end"` are the operator controls.
+
+`squad_formation_status` reads phase, tasks, reworks, lessons, debriefs and the allowed slots.
+
+## Debrief runs real commands
+
+`squad_formation_debrief` refuses while the operation is still in `briefing` or while steps remain.
+Then it executes every objective through a shell inside the workspace root, refusing an absolute
+dir, a `..` segment or a symlink escape, killing a hung command after `timeoutMs` and keeping the
+last 8 KiB of output. The operation is `won` only when every objective exits 0; with no objective,
+`signoff: true` is the only way. A failure stays in `battle` and records the failing tails and
+lessons.
+
+This plugin runs processes in two places: a harness profile you name is spawned one-shot with the
+prompt on stdin (args verbatim, no shell), and a debrief runs the objectives you declared through a
+shell inside the workspace root. Nothing else is executed.
+
+## What stays with the caller
+
+A harness profile is executed for real: the plugin spawns the configured CLI one-shot, feeds the
+prompt on stdin and keeps bounded output tails. Formation playbooks `formation-relay`,
+`formation-pincer`, `formation-race` and `formation-cover` are registered alongside this skill and
+tell you the gates, area ownership and rework rules for the preset you are driving. A host session is not started, so a host member or
+host Lead keeps the launch contract for the caller. The package ships an AGH Web panel (home entry "Agent squads") that queries the read-only service
+`agents.squads` and renders the squads with their members and pins, the recent formation operations
+with phase and step progress, and the recent runs with phase and exit code, plus a refresh action.
+A `status.line` slot reports squad, open-operation and pending-run counts. Changes still go through
+the tools: `squads_create` and `squad_member_add` to edit definitions, `squad_formation_step` to
+drive a formation and `squads_settle_run` to settle a caller-started run.
