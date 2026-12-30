@@ -1,48 +1,41 @@
-# 创意工坊市场（AGH 插件）
+# 集市工作坊 / Market workshop
 
-把上游创意工坊商店卡片的主机半区移植成 AGH 工具与技能：浏览 [https://dsh-market.com](https://dsh-market.com) 的皮肤、宠物、社区插件与预设目录，并把资产原子安装进 AGH 主页目录。
+一个 Agnes Harness 社区插件：在配置档里增加一个「集市工作坊」页面，浏览精选、皮肤、宠物、社区插件与预设，并把资产装进调用方指定的目录。
 
-## 工具
+This package converts the upstream workshop browser card and its loopback install gateway into AGH plugin surfaces:
 
-| 工具 | 作用 | 联网 |
-| --- | --- | --- |
-| `market_sync` | 拉取四个目录、投票与安装计数、编辑推荐、npm 下载量，写入 `<AGH_HOME>/market/catalog.json` | 是 |
-| `market_catalog` | 按种类、搜索词、分类过滤并排序浏览快照 | 否 |
-| `market_show` | 查看单项详情：票数、安装计数、版本、作者、标签、文件清单或插件 npm 规格 | 否 |
-| `market_install` | 把皮肤 / 宠物 / 预设装进主页目录，写 sha256 来源凭据 | 是 |
-| `market_install_all` | 批量补齐缺失资产（默认皮肤），可先 dryRun 预览 | 是 |
-| `market_installed` | 列出本机已装资产与来源核对状态 | 否 |
+| Upstream | Here |
+| --- | --- |
+| card with five tabs (editor picks, skins, pets, plugins, presets) | declared `homeEntries` page (`client/agnes.client.json` + `client/index.js`), same five tabs |
+| loopback HTTP gateway (`/api/market/install-*`) | host tools `market_catalog`, `market_plan`, `market_install` |
+| manifest -> plan -> atomic staging -> provenance | `lib/plan.mjs` + `market_install` |
+| one-click install through the plugin manager | per-card install action that validates the entry, copies the exact `market_install` / `market_plugin_resolve` call and shows it in the page status line |
 
-排序与站点一致：票数降序，其次清单 `rank`（缺 rank 排最后），再按发布顺序；`kind="picks"` 与面板的「编辑推荐」标签按编辑顺序列出精选条目。
+## 工具 / Tools
 
-## 工作台面板
+- `market_plan` — 纯本地校验：类型、id、文件路径，返回计划表（文件、安装路径、集市来源）。不联网、不写盘。只接受带文件清单的 skin / pet / preset。
+- `market_catalog` — 读取集市清单：`skin`、`pet`、`preset` 三种资产，`plugin`（社区插件）与 `picks`（编辑精选）。返回 id、版本、文件数、spec 与作者。
+- `market_plugin_resolve` — 校验社区插件的安装规格（npm 名称加可选版本），返回规范化 spec、包名与版本；安装交给宿主插件管理器。
+- `market_install` — 下载一个资产：写入同卷临时目录、逐文件 sha256、原子改名、写 `market.provenance.json`。`root` 必须由调用方给出绝对路径；本包不读取任何主机环境变量或用户主目录。
 
-`client/agnes.client.json` 声明 `workbench.panel` 面板（`agnes.plugins[0].capabilities.ui = true`），浏览器模块从同一市场源加载四个目录、统计计数、编辑推荐与 npm 下载量，渲染标签页（编辑推荐在最前）、搜索框、带计数的条目与每条的安装提示；安装动作仍由 `market_install` / `market_install_all` 工具执行，因为浏览端不接触文件系统。
+## 安装位置
 
-## 安装布局
+```
+<root>/skins/<id>/...
+<root>/pets/<id>/...
+<root>/agent-presets/<id>/...
+```
 
-- 皮肤 → `<AGH_HOME>/skins/<id>/`
-- 宠物 → `<AGH_HOME>/pets/<id>/`
-- 预设 → `<AGH_HOME>/agent-presets/<id>/`
-- 目录快照 → `<AGH_HOME>/market/catalog.json`
+`market.provenance.json` 记录 `version`、`source`、`kind`、`id`、`installedAt` 与每个文件的 sha256。
 
-每个已安装目录都带 `market.provenance.json`：来源、种类、id、安装时间、`assetVersion`（清单提供时）与每个文件的 sha256。
+## 已知边界 / Known limits
 
-## 与上游卡片的差异
-
-- 上游的浏览器半区（设置页商店卡片、Tab、搜索框、预览、点赞）在 AGH 里没有可承载的宿主文档或 web 槽位，因此转换只保留可执行的主机契约：目录拉取、浏览、安装、来源核对。界面上的点赞、每日匿名心跳与外部浏览器打开都已省略——工具形态下没有对应面。
-- 社区插件的「一键安装」在上游走宿主进程内的插件管理器远程面（`installBundle`）。AGH 没有等价的公开插件写入面，所以插件条目只用于浏览与核对 npm 规格 / 仓库地址，安装由宿主包管理器负责。
-- 上游的 `enabled`、`installTimeoutSec`、`installRetries` 配置项改为工具参数：`timeoutSec`（5 – 300，默认 20）与 `retries`（0 – 4，默认 2）。
-- 上游的来源凭据文件名带组织前缀，这里改名为 `market.provenance.json`；`.gitignore` 里已有的旧文件名不受影响。
-
-## 安全与失败处理
-
-- 下载地址由清单重建，调用方不能提供 URL 或文件列表。
-- 相对路径白名单：拒绝 `..`、绝对路径、空段、`//`、重复路径；单资产最多 2000 个文件，单文件最多 200 MiB，清单最多 1 MiB。
-- 先写同级隐藏临时目录再原子改名；下载失败会清理临时目录，旧目录保持原样。
-- 目标目录已存在时拒绝安装，必须显式 `force`（该工具因此标记为破坏性）。
-- 网络挑战页、清单改版、下载或写入失败都返回可读的中文修复说明，工具不抛未捕获异常。
+- 社区插件（`plugin` 标签）由 npm 规格安装，属于插件管理器的职责；本包提供目录浏览、`market_plugin_resolve` 规格校验与卡片上的 spec 展示，安装步骤由宿主插件管理器执行。
+- 页面模块没有文件写入能力，故每张卡片的安装动作会校验条目并把完整的工具调用复制到状态行，供操作者在会话中执行；本包不声明无法兑现的客户端服务。
+- 「刷新目录」按当前标签取清单：资产标签只替换该标签自己的条目，其余标签保留；「精选」清单是 `{ kind, id }` 引用，页面把它们解析到已有条目上，仅当引用的条目尚未出现时补一张卡片，解析不出合法引用时保持现有目录不动。集市不可达时屏幕上的目录保持不变。
+- 插件卡片显示目录里的真实 npm spec，不合成版本号；插件没有文件清单，因此不产生计划行，规格由 `market_plugin_resolve` 校验。
+- 资产落盘目录完全由 `market_install` 的 `root` 参数决定，本包不假设主机上的资产扫描路径。
 
 ## 许可
 
-上游包清单声明 `BSD-3-Clause`，本插件沿用该 SPDX 标识；仓库里的 LICENSE 文本与包清单声明不一致（见文件内说明）。
+`package.json` 声明 `BSD-3-Clause`，随包的 `LICENSE` 为对应文本。上游 `package.json` 的 `license` 字段同为 `BSD-3-Clause`；其仓库根目录的 `LICENSE` 文件正文是 Apache-2.0，转换时以包清单字段为准并同步了许可证文本。

@@ -1,9 +1,9 @@
 {
   "managedBy": "agh-plugin-factory",
   "packageName": "@linxin666/agh-client-ui-market",
-  "version": "0.4.41",
-  "canonicalId": "npm:@linxin666/dsh-client-ui-market@0.4.41",
+  "version": "0.4.43",
+  "canonicalId": "npm:@linxin666/dsh-client-ui-market@0.4.43",
   "originRepo": "zhu1090093659/dsh-web",
-  "sourceDigest": "sha256:9ce79688d5fa5cfc2ba2aaf9e2412eb135c8bcb2c82dc6c2c2edb22efedcc29f",
-  "candidateDigest": "sha256:e7052d5f3946209b75ef068733b9a5a89676c0d1e9a4a161c13dcfbf65085789"
+  "sourceDigest": "sha256:61a9bcc5ccb0de08ca106fce7c73c68fbb485e3d5e31f1f1330b9ddf99a4e35c",
+  "candidateDigest": "sha256:520d2657b3d35823df1af7fb347b4aae8444494aa81dfc2a7ea08e845d809c97"
 }

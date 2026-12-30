@@ -1,17 +1,39 @@
 {
   "client": {
-    "id": "agh-client-ui-market",
+    "id": "market",
     "entry": "./index.js",
+    "styles": [
+      "./index.css"
+    ],
     "lifetime": "profile",
-    "styles": ["./index.css"],
-    "slots": ["workbench.panel"],
-    "services": [],
-    "projections": [],
+    "slots": [],
+    "homeEntries": [
+      {
+        "id": "market",
+        "placement": "primary",
+        "navigation": {
+          "title": "集市工作坊",
+          "titles": {
+            "zh-CN": "集市工作坊",
+            "en": "Market workshop"
+          },
+          "icon": "globe",
+          "order": 58
+        }
+      }
+    ],
     "publicConfig": {
+      "seedOnly": true,
       "origin": "https://dsh-market.com",
-      "initialKind": "skin",
-      "limit": 24,
-      "showPicks": true
-    }
+      "kinds": [
+        "skin",
+        "pet",
+        "preset",
+        "plugin",
+        "picks"
+      ]
+    },
+    "services": [],
+    "projections": []
   }
 }
