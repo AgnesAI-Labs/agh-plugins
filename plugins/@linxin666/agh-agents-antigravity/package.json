@@ -1,84 +1,163 @@
 {
   "name": "@linxin666/agh-agents-antigravity",
-  "version": "0.4.43",
-  "description": "Antigravity CLI harness adapter for AGH: deterministic one-shot and ACP argv planning, one-shot execution, and JSON result-envelope interpretation for the agy headless CLI.",
-  "icon": "./icon.svg",
+  "description": "Registers the Antigravity CLI as a child-agent provider so sessions can delegate work to the agy headless CLI.",
+  "version": "0.4.44",
   "type": "module",
-  "main": "./index.mjs",
   "exports": "./index.mjs",
-  "license": "Apache-2.0",
-  "aghMarketExample": {
-    "icon": "code",
-    "zh": [
-      "用 antigravity_interpret 解析一次 Antigravity 无头运行的结果信封",
-      "标准输出为 status SUCCESS、response 为已整理三个文档、conversation_id 为 conv-7f3a2b",
-      "返回 ok 为 true、正文为整理结果、sessionId 为 conv-7f3a2b，退出码只回报不参与判断"
-    ],
-    "en": [
-      "Interpret one Antigravity headless run with antigravity_interpret",
-      "Standard output has status SUCCESS, response listing three indexed documents, conversation_id conv-7f3a2b",
-      "The tool returns ok true, the response text and sessionId conv-7f3a2b, reporting the exit code without consulting it"
-    ]
-  },
-  "keywords": [
-    "agh-plugin",
-    "antigravity",
-    "agy",
-    "harness",
-    "cli-adapter"
-  ],
   "files": [
     "index.mjs",
-    "skills",
-    "icon.svg",
     "README.md",
-    "LICENSE"
+    "README.zh.md",
+    "LICENSE",
+    "icon.svg",
+    "locale",
+    "skills"
   ],
+  "license": "Apache-2.0",
   "engines": {
-    "agh": ">=0.1.0 <0.2.0",
-    "node": ">=20"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/zhu1090093659/dsh-web.git"
+    "agh": ">=0.1.0 <0.2.0"
   },
   "agnes": {
+    "provides": [
+      "tool",
+      "skills",
+      "bundle"
+    ],
     "plugins": [
       {
-        "export": "main",
+        "export": "antigravityPlugin",
+        "id": "ext:linxin666.antigravity/main",
+        "runtime": "in-process",
         "apiRange": "^5.0.0",
         "inject": [
+          "providers",
           "tools",
           "skills"
         ],
-        "metadata": {
-          "displayName": "Antigravity CLI Adapter",
-          "summary": "Plan and run the Antigravity headless CLI, and read its JSON result envelope.",
-          "description": "Builds the exact agy argv that the upstream agents harness used for one-shot and ACP sessions, runs the one-shot path with a workspace and timeout, and turns the printed JSON envelope into ok, text, error and session id without guessing.",
-          "locales": {
-            "zh-CN": {
-              "displayName": "Antigravity 命令行适配器",
-              "summary": "为 Antigravity 无头命令行生成参数计划、执行一次性运行并解析 JSON 结果信封。",
-              "description": "按上游 agents harness 的规则生成 agy 一次性运行与 ACP 会话的完整参数，执行一次性运行并带回工作目录与超时，再把标准输出的 JSON 结果信封解析为 ok、正文、错误与会话 id，不做任何猜测。"
+        "configSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Where the Antigravity CLI lives and how a delegated run is launched. Defaults to an ACP session; the one-shot JSON-envelope invocation is the fallback.",
+          "properties": {
+            "command": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "Executable that starts the Antigravity CLI. Defaults to agy on PATH."
+            },
+            "args": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "description": "Extra argv entries appended after the fixed flags, one item per entry and no shell quoting."
+            },
+            "model": {
+              "type": "string",
+              "maxLength": 256,
+              "description": "Model passed as --model when the child request names no model of its own. Empty leaves the CLI default."
+            },
+            "reasoningEffort": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "Reasoning effort passed as --effort when non-empty."
+            },
+            "agent": {
+              "type": "string",
+              "maxLength": 256,
+              "description": "Antigravity agent name passed as --agent when non-empty."
+            },
+            "appDataDir": {
+              "type": "string",
+              "maxLength": 4096,
+              "pattern": "^(/|[A-Za-z]:[\\\\/])",
+              "description": "Absolute directory passed as --app-data-dir to isolate login, settings and state. Empty uses the CLI default."
+            },
+            "settings": {
+              "type": "object",
+              "description": "Settings object serialized into --settings. Takes precedence over settingsPath."
+            },
+            "settingsPath": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "Settings file passed as --settings when settings is not an object."
+            },
+            "permissionMode": {
+              "enum": [
+                "auto",
+                "manual"
+              ],
+              "default": "auto",
+              "description": "auto answers ACP permission requests with the allow option; manual reports waiting_approval and answers with the reject option so no tool runs, and the one-shot transport refuses a manual profile before any process starts."
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 3600000,
+              "default": 600000,
+              "description": "Wall-clock limit of one delegated run, in milliseconds."
+            },
+            "env": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Extra environment entries for the CLI process; they add to the inherited environment."
+            },
+            "transport": {
+              "enum": [
+                "acp",
+                "oneshot"
+              ],
+              "default": "acp",
+              "description": "acp runs a persistent ACP session with follow-up turns; oneshot runs the single JSON-envelope fallback."
+            },
+            "sessionMode": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "ACP session mode applied through session/set_mode when non-empty."
             }
           }
+        },
+        "capabilities": {
+          "childAgents": true
         }
       }
     ],
-    "provides": [
-      "tool",
-      "skills"
-    ],
     "metadata": {
-      "displayName": "Antigravity CLI Adapter",
-      "summary": "Drive the Antigravity headless CLI from an AGH session.",
-      "description": "Four tools cover the portable half of the upstream harness adapter: adapter metadata, argv planning, one-shot execution and envelope interpretation.",
+      "displayName": "Antigravity CLI Agent",
+      "summary": "Runs the Antigravity CLI as an ACP child-agent session with follow-ups or as the one-shot JSON-envelope fallback, and shows the exact launch argv without starting it.",
+      "description": "Registers the antigravity child-agent provider plus a read-only launch-plan tool and a delegation skill. The default ACP transport keeps a persistent session: tasks and follow-ups travel as session/prompt turns, output streams as text, model and reasoning effort are applied through session/set_config_option, sessionMode through session/set_mode, and permission requests follow permissionMode. The one-shot JSON-envelope invocation remains the fallback, refuses an agy-magpie wrapper combined with custom settings, and fails with a readable message when the CLI is absent or prints no envelope.",
       "locales": {
         "zh-CN": {
-          "displayName": "Antigravity 命令行适配器",
-          "summary": "在 AGH 会话中驱动 Antigravity 无头命令行。",
-          "description": "四个工具覆盖上游 harness 适配器中可移植的部分：适配器元数据、参数计划、一次性运行与结果信封解析。"
+          "displayName": "Antigravity CLI 智能体",
+          "summary": "以 ACP 常驻会话（支持后续消息）或一次性 JSON 信封回退运行 Antigravity CLI，并可在不启动进程的情况下查看完整 argv。",
+          "description": "注册 antigravity 子智能体 provider，并提供一个只读的启动计划工具与一份委派技能。默认 ACP 传输保持常驻会话：任务与后续消息作为 session/prompt 轮次发送，输出流式返回，模型与推理强度通过 session/set_config_option 应用，sessionMode 通过 session/set_mode 应用，权限请求按 permissionMode 处理。一次性 JSON 信封调用保留为回退，遇到 agy-magpie 包装程序与自定义设置并用时拒绝启动，并在 CLI 缺失或未输出信封时返回可读错误。"
         }
+      }
+    },
+    "hostProvidedExternals": {
+      "@agnes/extension-api": "^5.0.0"
+    }
+  },
+  "aghMarketExample": {
+    "icon": "file-text",
+    "zh": [
+      "查看子智能体调用 Antigravity 时到底执行什么命令",
+      "antigravity_launch_plan：transport=acp、task=修复构建报错",
+      "返回 transport、可执行文件与完整 argv，不启动任何进程"
+    ],
+    "en": [
+      "See exactly which command a delegated Antigravity run would execute",
+      "antigravity_launch_plan with transport=acp and task fix the build error",
+      "returns the transport, executable and full argv without starting anything"
+    ],
+    "tool": {
+      "name": "antigravity_launch_plan",
+      "input": {
+        "transport": "acp",
+        "task": "fix the build error"
       }
     }
   }

@@ -1,9 +1,9 @@
 {
   "managedBy": "agh-plugin-factory",
   "packageName": "@linxin666/agh-agents-antigravity",
-  "version": "0.4.43",
-  "canonicalId": "npm:@linxin666/dsh-agents-antigravity@0.4.43",
+  "version": "0.4.44",
+  "canonicalId": "npm:@linxin666/dsh-agents-antigravity@0.4.44",
   "originRepo": "zhu1090093659/dsh-web",
-  "sourceDigest": "sha256:293eee72acc7e234eba0245bbafcb0bd1c1c426fb716c1b7f6219578ebb29281",
-  "candidateDigest": "sha256:6aec18fed561c495a4d61d2727672b9921b18e777bb4b042ad49572d34539064"
+  "sourceDigest": "sha256:8cbfe99dea28a0195ff4e40dd4c1499332bd8507f1f721bab3044254afc447ee",
+  "candidateDigest": "sha256:94e06afde289fd577ca0dea0b19e41f13acfc91e8413047a2ad8e6ba0cfa4c17"
 }
