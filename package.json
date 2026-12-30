@@ -1,0 +1,69 @@
+{
+  "name": "@linxin666/agh-agents-claude-code",
+  "version": "0.4.44",
+  "description": "Claude Code CLI delegation for AGH: build headless argv for one-shot or stream-json runs, run print-mode tasks, and read JSON result envelopes.",
+  "icon": "icon.svg",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "src",
+    "README.md",
+    "LICENSE",
+    "icon.svg"
+  ],
+  "license": "Apache-2.0",
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "keywords": [
+    "claude-code",
+    "agent-cli",
+    "delegation",
+    "agh-plugin"
+  ],
+  "agnes": {
+    "provides": [
+      "tool"
+    ],
+    "plugins": [
+      {
+        "export": "main",
+        "runtime": "in-process",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools"
+        ]
+      }
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "code",
+    "zh": [
+      "为 Claude Code 生成一次无头运行的命令行：模型 opus、推理档位 high、权限 auto，并原样追加两个自定义参数。",
+      "示例输入：mode=one-shot，model=opus，reasoningEffort=high，args=[\"--max-turns\",\"4\"]。预期结果：返回 argv 计划，包含 -p、--output-format json、--dangerously-skip-permissions、--model opus、--effort high 与追加参数，并标注提示词经 stdin 传入。",
+      "读取一段 print 模式的 JSON 结果信封，判断本次委派是否成功以及会话 ID。",
+      "示例输入：stdout={\"type\":\"result\",\"result\":\"已整理三处测试缺口\",\"session_id\":\"demo-session\",\"is_error\":false}。预期结果：ok=true，返回结果文本与 sessionId。"
+    ],
+    "en": [
+      "Build the command line for one Claude Code headless run: model opus, reasoning effort high, automatic permissions, plus two extra arguments.",
+      "Sample input: mode=one-shot, model=opus, reasoningEffort=high, args=[\"--max-turns\",\"4\"]. Expected outcome: an argv plan with -p, --output-format json, --dangerously-skip-permissions, --model opus, --effort high and the appended arguments, noting that the prompt travels on stdin.",
+      "Read a print-mode JSON result envelope and report whether the delegation succeeded, with its session id.",
+      "Sample input: stdout={\"type\":\"result\",\"result\":\"listed three test gaps\",\"session_id\":\"demo-session\",\"is_error\":false}. Expected outcome: ok=true with the result text and sessionId."
+    ],
+    "tool": {
+      "name": "claude_code_launch_plan",
+      "input": {
+        "mode": "one-shot",
+        "model": "opus",
+        "reasoningEffort": "high",
+        "permissions": "auto",
+        "args": [
+          "--max-turns",
+          "4"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@linxin666/agh-agents-claude-code",
+  "version": "0.4.44",
+  "canonicalId": "npm:@linxin666/dsh-agents-claude-code@0.4.44",
+  "originRepo": "zhu1090093659/dsh-web",
+  "sourceDigest": "sha256:c5cd594dbbcdbd61d57fdc0da54040a533a745b17e5416ae8998e77701a3ad5e",
+  "candidateDigest": "sha256:8f904f2a48cb52955088c01c4f663bb54b5741ec5329363f4f2160ee389a21f3"
+}
