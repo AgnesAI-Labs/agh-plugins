@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@agh-remote/webrtc",
+  "version": "0.5.21",
+  "canonicalId": "npm:@ds-harness-remote/webrtc@0.5.21",
+  "originRepo": "liguobao/ds-harness-remote",
+  "sourceDigest": "sha256:cc639da09878d8bea54008d3a6c2fe1de8d2d7c5353b21b067fa6d6a0288cde9",
+  "candidateDigest": "sha256:0eb349b77b43361d599ec291d8edee0e28073263dc694f994c8ecda5347c79ca"
+}
