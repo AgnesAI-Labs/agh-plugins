@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@linxin666/agh-client-ui-diagrams",
+  "version": "0.4.43",
+  "canonicalId": "npm:@linxin666/dsh-client-ui-diagrams@0.4.43",
+  "originRepo": "zhu1090093659/dsh-web",
+  "sourceDigest": "sha256:fa091efbe12f651a485e3808a5da44345a9f93e9ea67f8e3a6a44a0920217daf",
+  "candidateDigest": "sha256:7b2b8ce4e941435d803d7e20775cbcea695bc465dde239ea7030ee5d232dbeab"
+}
