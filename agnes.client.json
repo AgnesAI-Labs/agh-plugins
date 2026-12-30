@@ -1,0 +1,25 @@
+{
+  "client": {
+    "id": "task-board-ssh",
+    "entry": "./client.js",
+    "lifetime": "profile",
+    "slots": [],
+    "homeEntries": [
+      {
+        "id": "task-board-ssh",
+        "placement": "primary",
+        "navigation": {
+          "title": "Remote task board",
+          "order": 55,
+          "icon": "plugin"
+        }
+      }
+    ],
+    "publicConfig": {
+      "actions": "create,bind,read,run,status,log,followup,cancel",
+      "modes": "direct,proxy",
+      "agents": "dsh,claude,codex,custom",
+      "workspaces": "in-place,git"
+    }
+  }
+}

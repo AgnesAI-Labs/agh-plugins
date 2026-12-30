@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@linxin666/agh-client-ui-task-board-ssh",
+  "version": "0.4.45",
+  "canonicalId": "npm:@linxin666/dsh-client-ui-task-board-ssh@0.4.45",
+  "originRepo": "zhu1090093659/dsh-web",
+  "sourceDigest": "sha256:83b5e0c7d1effc674b09731833c41d0815c77d3b75ca97583e5fbaa04c82fd6f",
+  "candidateDigest": "sha256:f2d29ac2b146537206c36e6786b3ef51c46fb9b2d0eb8c78783bca33ebe48388"
+}
