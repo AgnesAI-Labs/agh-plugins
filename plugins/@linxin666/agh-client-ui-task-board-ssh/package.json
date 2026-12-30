@@ -1,0 +1,99 @@
+{
+  "name": "@linxin666/agh-client-ui-task-board-ssh",
+  "version": "0.4.45",
+  "description": "Task board provider that runs a pinned card as a headless agent session on a remote host reached over SSH, with a POSIX launcher that survives the local host going away.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "client.js",
+    "agnes.client.json",
+    "src",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=24.10"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills",
+          "projections"
+        ],
+        "metadata": {
+          "displayName": "Remote task board (SSH)",
+          "summary": "Runs a task on a remote host over SSH with a POSIX launcher and reads it back.",
+          "description": "Runs a task on a remote host over SSH with a POSIX launcher and reads it back.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "远端任务看板（SSH）",
+              "summary": "经 SSH 在远端主机上启动任务并以 POSIX 启动器托管，随时回读状态与日志。",
+              "description": "经 SSH 在远端主机上启动任务并以 POSIX 启动器托管，随时回读状态与日志。"
+            }
+          }
+        },
+        "id": "ext:@linxin666/agh-client-ui-task-board-ssh/main",
+        "runtime": "in-process",
+        "capabilities": {
+          "ui": true,
+          "projections": [
+            {
+              "name": "taskboard.ssh.cards",
+              "inputEventTypes": [
+                "tool/result"
+              ],
+              "maxStateBytes": 120000
+            }
+          ]
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "ui"
+    ],
+    "metadata": {
+      "displayName": "Remote task board (SSH)",
+      "summary": "Runs a task on a remote host over SSH with a POSIX launcher and reads it back.",
+      "description": "Runs a task on a remote host over SSH with a POSIX launcher and reads it back.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "远端任务看板（SSH）",
+          "summary": "经 SSH 在远端主机上启动任务并以 POSIX 启动器托管，随时回读状态与日志。",
+          "description": "经 SSH 在远端主机上启动任务并以 POSIX 启动器托管，随时回读状态与日志。"
+        }
+      }
+    },
+    "clientDescriptors": [
+      {
+        "rowId": "ext:@linxin666/agh-client-ui-task-board-ssh/main",
+        "path": "./agnes.client.json"
+      }
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "code",
+    "tool": {
+      "name": "task_board_ssh_runs",
+      "input": {}
+    },
+    "zh": [
+      "用 task_board_ssh_runs 列出本机记录下来的远端运行账本，确认每次运行的主机、阶段与退出码",
+      "task_board_ssh_runs 空参数",
+      "返回一张运行账本表，逐行给出运行标识、主机、代理、阶段、退出码与更新时间"
+    ],
+    "en": [
+      "Use task_board_ssh_runs to list the local ledger of remote runs and check each host, phase and exit code",
+      "task_board_ssh_runs with no arguments",
+      "Returns a run ledger table with run id, host, agent, phase, exit code and update time per row"
+    ]
+  }
+}
