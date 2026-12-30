@@ -1,0 +1,77 @@
+{
+  "name": "@agh-harness-remote/protocol",
+  "version": "0.5.21",
+  "description": "Remote Harness wire protocol reference: frame envelopes, byte limits, duplicate-key-safe JSON, base64url codecs, close semantics and capability negotiation as offline AGH tools",
+  "keywords": [
+    "agnes-plugin",
+    "wire-protocol",
+    "conformance",
+    "webrtc-control-channel",
+    "base64url"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "SKILL.md",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Remote Harness protocol",
+          "summary": "Check wire frames, limits, close codes, error codes and capability negotiation offline.",
+          "description": "Ports the upstream protocol package into seven read-only AGH tools: envelope inspection with byte ceilings and duplicate-key rejection, capability and version negotiation, WebSocket close classification by (code, reason) pair, the §24 default limits table, the §23 error-code catalog, the rpc/event/control/message catalogs, and base64url encode or decode. Everything runs locally with no network access, no filesystem writes and no credentials; violations come back as readable problems instead of exceptions.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "远程 Harness 协议",
+              "summary": "离线校验线协议帧、字节上限、关闭码、错误码与能力协商。",
+              "description": "把上游协议包转换为七个只读 AGH 工具：带字节上限与重复键拒绝的信封检查、能力与版本协商、按（代码、原因）对判定的 WebSocket 关闭语义、§24 默认限额表、§23 错误码目录、rpc/事件/控制帧/消息目录，以及 base64url 编解码。全部在本地运行，不联网、不写文件、不需要凭据；不合规之处以可读问题列表返回，不抛异常。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "Remote Harness protocol",
+      "summary": "Offline conformance checks for the Remote Harness wire protocol.",
+      "description": "Seven read-only tools that answer the protocol questions a client or host implementation has to get right: does this frame conform, which capabilities may be selected, what does this close pair mean, which limits apply, which error code belongs to which group, which rpc method or event exists, and what does this base64url value decode to. No network, no writes, no credentials."
+    }
+  },
+  "aghMarketExample": {
+    "icon": "globe",
+    "zh": [
+      "核对远程 Harness 控制帧是否合规并列出 §24 默认限额。",
+      "{\"tool\":\"protocol_limits\",\"input\":{\"query\":\"heartbeat\"}}",
+      "返回 hello 超时、心跳间隔与心跳断连阈值三个限额行；帧检查会同时给出 UTF-8 字节数与超限提示。"
+    ],
+    "en": [
+      "Check whether a Remote Harness control frame conforms and list the §24 default limits.",
+      "{\"tool\":\"protocol_limits\",\"input\":{\"query\":\"heartbeat\"}}",
+      "Returns the hello timeout, heartbeat interval and heartbeat disconnect limit rows; frame inspection also reports the UTF-8 byte count and any ceiling violation."
+    ],
+    "tool": {
+      "name": "protocol_limits",
+      "input": {}
+    }
+  }
+}
