@@ -1,60 +1,92 @@
 {
   "name": "agh-whale-widget",
-  "version": "0.4.3",
-  "description": "「小鲸鱼记账挂件」的知识与契约随包技能：DeepSeek 余额/今日已用/峰谷定价观测、逐轮消耗聚合、自定义泡泡模块与厂商余额/额度模板。",
+  "version": "0.5.1",
+  "description": "小鲸鱼余额挂件：余额/额度查询、按币种与观测窗口记账的用量汇总、提醒语义与配置自检，外加右下角挂件客户端组件。",
+  "keywords": [
+    "agnes-plugin",
+    "balance",
+    "usage",
+    "widget",
+    "deepseek",
+    "quota"
+  ],
   "type": "module",
-  "license": "MIT",
-  "icon": "./icon.png",
   "exports": "./index.mjs",
+  "icon": "./assets/icon.png",
   "files": [
     "index.mjs",
+    "lib",
+    "client",
+    "assets",
     "SKILL.md",
     "README.md",
-    "LICENSE",
-    "icon.png"
+    "LICENSE"
   ],
-  "engines": {
-    "agh": ">=0.1.0 <0.2.0"
-  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget"
+    "url": "git+https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget.git"
+  },
+  "homepage": "https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget#readme",
+  "license": "MIT",
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
   },
   "agnes": {
     "plugins": [
       {
         "export": "main",
         "apiRange": "^5.0.0",
-        "id": "ext:agh-whale-widget/main",
         "inject": [
-          "skills"
+          "tools",
+          "skills",
+          "slots",
+          "services",
+          "hooks",
+          "eventLog"
         ],
         "metadata": {
-          "displayName": "小鲸鱼记账挂件",
-          "summary": "DeepSeek 余额、今日已用、峰谷定价与逐轮消耗的观测契约，连同自定义泡泡模块和厂商余额/额度模板。",
-          "description": "注册 whale-widget 技能：说明余额观测（下降计消费、上升记调整）、逐轮 token 用量换算、工作日峰谷时段、泡泡模块类型与加权随机、以及 34 个厂商模板的余额/额度接口形态与字段路径。挂件自身的网页挂载与本地 HTTP 接口属于宿主 UI 面，本包不声明。",
+          "displayName": "小鲸鱼余额挂件",
+          "summary": "余额/额度查询、按币种与观测窗口的账本汇总、提醒语义、自检，加右下角鲸鱼与状态行。",
+          "description": "上游是宿主插件 + 客户端组件的挂件：取余额、按密钥指纹分本记账、在轮次结束/提问/授权/余额过低/预算超支时弹泡泡，另有 Electron 桌面模式。本插件搬入 Agnes 可用面：whale_balance 用内置 DeepSeek 模板或 api.json 模型查余额与额度（凭据只从 AGH 凭据或 keyRef 环境变量解析并按端点白名单发送）；whale_usage_summary 合并当前/归档/旧版账本，按币种分组、只合并窗口不重叠的同币种本；whale_reminder_policy 解释提醒阈值；whale_setup_check 报就位情况；客户端组件声明右下角鲸鱼与泡泡，状态行常驻今日消费。桌面律动与 MOD 依赖 Electron 壳，见技能。",
           "locales": {
-            "zh-CN": {
-              "displayName": "小鲸鱼记账挂件",
-              "summary": "DeepSeek 余额、今日已用、峰谷定价与逐轮消耗的观测契约，连同自定义泡泡模块和厂商余额/额度模板。",
-              "description": "注册 whale-widget 技能：说明余额观测（下降计消费、上升记调整）、逐轮 token 用量换算、工作日峰谷时段、泡泡模块类型与加权随机、以及 34 个厂商模板的余额/额度接口形态与字段路径。"
-            },
             "en": {
               "displayName": "Whale balance widget",
-              "summary": "Observation contracts for DeepSeek balance, today's spend, peak/off-peak pricing and per-turn cost, plus custom bubble modules and vendor balance/quota templates.",
-              "description": "Registers the whale-widget skill: balance observation (drops count as spend, increases as adjustments), per-turn token costing, weekday peak/off-peak windows, bubble module types with weighted random selection, and 34 vendor templates' balance/quota endpoints and field paths. The widget's own page mount and local HTTP endpoints belong to a host UI surface and are not declared here."
+              "summary": "Balance and quota lookup, currency-aware ledger aggregation, reminder semantics, self-check, corner whale and status line.",
+              "description": "Upstream is a host plugin plus client component: it polls the balance, keeps one ledger book per key fingerprint, pops bubbles on turn end, questions, approvals, low balance and budget overrun, and ships an Electron desktop mode. This plugin maps that onto Agnes surfaces: whale_balance reads balance and quota with the built-in DeepSeek template or an api.json model, resolving credentials only from the AGH credential store or the keyRef environment variable and sending them only to allowlisted endpoints; whale_usage_summary merges current, archived and legacy ledgers per currency and adds only same-currency books with non-overlapping windows; whale_reminder_policy explains reminder thresholds; whale_setup_check reports readiness; the client component declares the corner whale and bubble, and the status line shows today spend. Desktop rhythm and mods need the Electron shell."
             }
           }
         }
       }
     ],
-    "provides": [
-      "skills"
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-whale-widget/main",
+        "path": "./client/agnes.client.json"
+      }
     ],
-    "metadata": {
-      "displayName": "小鲸鱼记账挂件",
-      "summary": "DeepSeek 余额、今日已用、峰谷定价与逐轮消耗的观测契约，连同自定义泡泡模块和厂商余额/额度模板。",
-      "description": "注册 whale-widget 技能：说明余额观测、逐轮 token 用量换算、工作日峰谷时段、泡泡模块类型与加权随机、以及 34 个厂商模板的余额/额度接口形态与字段路径。"
+    "provides": [
+      "tool",
+      "skills",
+      "ui"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "sparkles",
+    "theme": "dark",
+    "zh": [
+      "看一下小鲸鱼挂件现在的账本与配置是否就位。",
+      "{ \"tool\": \"whale_setup_check\", \"input\": {} }",
+      "返回数据目录、可用余额模型（含内置模板）、账本来源与素材就位情况，并说明桌面模式与 MOD 只在挂件本体里。"
+    ],
+    "en": [
+      "Check whether the whale widget ledger and configuration are in place.",
+      "{ \"tool\": \"whale_setup_check\", \"input\": {} }",
+      "Returns the data directory, available balance models including the built-in template, ledger sources and asset readiness, and notes that desktop mode and mods stay inside the widget itself."
+    ],
+    "tool": {
+      "name": "whale_setup_check",
+      "input": {}
     }
   }
 }

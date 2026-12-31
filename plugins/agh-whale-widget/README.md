@@ -1,19 +1,33 @@
-# agh-whale-widget
+# 小鲸鱼余额挂件
 
-「小鲸鱼记账挂件」的 AGH 社区插件包（MIT）。源包是一个网页界面右下角的常驻挂件，
-其页面挂载、首页注入、本地 HTTP 接口与宿主凭据读写属于旧宿主的网页/凭据面；AGH 的社区
-插件面没有对应入口，因此本包**只保留可复用的知识与数据契约**，以一份随包技能交付：
+把上游挂件的余额/额度查询、用量账本、提醒与挂件界面搬到 Agnes：四个只读工具、一个常驻状态行、
+一个客户端挂件页与插槽，以及一个自己写账本的观察循环。
 
-- DeepSeek 余额观测（`GET https://api.deepseek.com/user/balance`）与今日已用累计口径；
-- 按真实 token 用量换算的逐轮对话消耗；
-- 工作日峰谷时段（北京时间 09:00–12:00、14:00–18:00；2026-08-23 起周末全天谷价）；
-- 自定义泡泡模块、加权随机出泡、布局与样式约定；
-- 34 个厂商余额/额度/订阅模板的接口形态与字段路径；
-- 提示与音效事件的音量、开关、保存/取消语义。
+## 工具
 
-安装后宿主会注册一个技能 `whale-widget`。本包不注册工具、不发起网络请求、不写文件，
-也不声明 `webServer`、凭据或会话面。
+| 工具 | 只读 | 出网 | 说明 |
+| --- | --- | --- | --- |
+| `whale_balance` | 是 | 是 | 内置 DeepSeek/modelgo/openrouter 模板或 `api.json` 模型；凭据只从 AGH 凭据存储解析 |
+| `whale_usage_summary` | 是 | 否 | 合并 `state.json`、`usage-archive.json` 与旧版 `usage.json`，按币种与不重叠窗口汇总 |
+| `whale_reminder_policy` | 是 | 否 | 解释余额、预算与轮次提醒的开关与阈值 |
+| `whale_setup_check` | 是 | 否 | 数据目录、模型、账本、素材与客户端组件是否就位 |
+
+## 数据目录
+
+只有一个：`<AGH_HOME>/data/whale-widget/`（`AGH_HOME` 未设置时是 `~/.agh`）。
+
+- `state.json`：观察循环写的账本（`accounting.books`）、最近余额、`reminders`、`lastError`；
+- `usage-archive.json`：归档账本，参与汇总；
+- `usage.json`：旧版账本与提醒设置；
+- `api.json`：余额模型注册表（`models[]`、`active`）。
+
+## 界面与服务
+
+- 客户端模块 `client/index.js` 的 `apply(ctx, config)` 注册 homeEntries 页面 `whale-widget` 与
+  `conversation.chat.turnTail` 插槽；样式只有 `client/index.css`。
+- 数据来自声明过的 profile 服务 `whale.state`（`client/agnes.client.json` 里声明了 `services` 与 `slots`）。
+- 插件内核每 60 秒及每次轮次结束时观察一次余额，写入 `state.json`；命中阈值写入 `reminders`。
 
 ## 许可
 
-MIT，见 [LICENSE](LICENSE)。原创作者与来源见 `repository` 字段。
+MIT（代码）。角色图与两段切入音效按 MIT 随包分发，其余素材沿用上游各自的许可。
