@@ -1,0 +1,124 @@
+{
+  "name": "agh-connect-workbuddy",
+  "version": "5.43.13",
+  "description": "读取本机 WorkBuddy 桌面端登录态，注册 workbuddy / workbuddy-global 两条模型供应商路由，并提供七个工具：本机体检、模型目录与积分倍率、只读积分余额、国内版每日签到状态（claim=true 才签到）、生图/改图、生视频、本机 CodeBuddy CLI 桥接（默认关闭）。凭据只在本机读取、不写入文件；上游 401/403/429/6004、凭据缺失、字段加密、网络不可达都以可读文本报告。设置面板、输入框积分胶囊、web_search 接管、多账号自动换号未移植。",
+  "type": "module",
+  "license": "MIT",
+  "author": "dingminhua",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agnes-plugin",
+    "workbuddy",
+    "codebuddy",
+    "credits",
+    "model-catalog"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "id": "ext:agh-connect-workbuddy/main",
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "providers",
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "WorkBuddy 连接器",
+          "summary": "读取本机 WorkBuddy 登录态：两条模型供应商路由、模型目录、只读积分、签到、生图/生视频与 CLI 桥接。",
+          "description": "读取本机 WorkBuddy 桌面端登录态，注册 workbuddy / workbuddy-global 两条模型供应商路由，并提供七个工具：本机体检、模型目录与积分倍率、只读积分余额、国内版每日签到状态（claim=true 才签到）、生图/改图、生视频、本机 CodeBuddy CLI 桥接（默认关闭）。凭据只在本机读取、不写入文件；上游 401/403/429/6004、凭据缺失、字段加密、网络不可达都以可读文本报告。设置面板、输入框积分胶囊、web_search 接管、多账号自动换号未移植。",
+          "locales": {
+            "en": {
+              "displayName": "WorkBuddy Connector",
+              "summary": "Local WorkBuddy connector: two model provider routes, catalog, read-only credits, check-in, image/video generation and a CLI bridge.",
+              "description": "Reads the WorkBuddy desktop login state on this machine, registers the workbuddy and workbuddy-global model provider routes, and ships seven tools: a local health check, the model catalog with credit multipliers, a read-only credit balance, the domestic daily check-in status (claim=true actually claims), image generation/editing, video generation, and a local CodeBuddy CLI bridge (off by default). The credential is only read locally and never written; a missing or encrypted credential, an unreachable gateway and upstream 401/403/429/6004 are reported as readable text. The settings panel, composer credit capsule, web_search takeover and account-pool rotation are not ported."
+            }
+          }
+        },
+        "configSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "authFile": {
+              "type": "string",
+              "description": "直接指定 WorkBuddy 登录态文件；省略时按平台默认目录探测。"
+            },
+            "cnBase": {
+              "type": "string",
+              "description": "国内版计费/网关主机覆盖（默认 www.codebuddy.cn），用于公司网络 SNI 拦截时的备选主机。"
+            },
+            "requestTimeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "default": 20000,
+              "description": "单次上游请求超时（毫秒）。"
+            },
+            "cliBridge": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "本机 CodeBuddy CLI 桥接（codebuddy_ask）的开关与可执行文件路径。",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "true 才允许 codebuddy_ask 调用本机 CLI。"
+                },
+                "bin": {
+                  "type": "string",
+                  "description": "CLI 可执行文件路径；省略时用 PATH 里的 codebuddy。"
+                }
+              }
+            },
+            "models": {
+              "type": "array",
+              "description": "供应商路由暴露的模型 id 列表（由宿主 profile 选定路由时读取）。",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "model-adapter",
+      "tool",
+      "skills"
+    ],
+    "hostProvidedExternals": {
+      "@agnes/plugin-runtime": "0.0.0",
+      "@agnes/extension-api": "^5.0.0",
+      "@agnes/protocol": "0.0.0"
+    }
+  },
+  "aghMarketExample": {
+    "icon": "sparkles",
+    "zh": [
+      "看一下本机 WorkBuddy 登录态和区域配置，确认能不能直接开始用",
+      "调用 workbuddy_status，不带任何参数",
+      "返回本机平台、按顺序探测的登录态目录及其中命中的文件、国内版与国际版的上游主机，以及可用的工具清单；只报告凭据是否存在，不输出 token 内容，不发起网络请求"
+    ],
+    "en": [
+      "Check the local WorkBuddy login and region settings to see whether I can start using it",
+      "Call workbuddy_status with no arguments",
+      "Returns the host platform, the login-state directories probed in order plus which of them resolved, the domestic and international upstream hosts, and the available tool list; it reports only whether a credential exists, never prints token content, and makes no network request"
+    ]
+  },
+  "dependencies": {
+    "@agnes/plugin-runtime": "0.0.0",
+    "@agnes/extension-api": "^5.0.0",
+    "@agnes/protocol": "0.0.0"
+  }
+}

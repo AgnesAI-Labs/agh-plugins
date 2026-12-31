@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-connect-workbuddy",
+  "version": "5.43.13",
+  "canonicalId": "npm:dsh-connect-workbuddy@5.43.13",
+  "originRepo": "dingminhua/dsh-connect-workbuddy",
+  "sourceDigest": "sha256:efe4c89f1d5f788adbb5fcdfc10847c7744e76fefab1696c622242c835eae062",
+  "candidateDigest": "sha256:e72f2ffa6327289b9f5021ed9fb4a34abf3ceb1c2be41f21a9e31a243933504e"
+}
