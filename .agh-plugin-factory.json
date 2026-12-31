@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-tauri-remote",
+  "version": "0.6.7",
+  "canonicalId": "npm:dsh-tauri-remote@0.6.7",
+  "originRepo": "dsh-tauri/deepseek-harness-desktop",
+  "sourceDigest": "sha256:a33e4d42b506047e0f7162f77ce4fa1c7809e81f1ffc789bce5e570d9aa1abaf",
+  "candidateDigest": "sha256:eeb513db71a4821bb50421192541a34a68c7ba7fda56ecc71fd212339902519c"
+}
