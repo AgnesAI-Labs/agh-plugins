@@ -1,0 +1,113 @@
+{
+  "name": "agh-connect-workbuddy",
+  "version": "5.43.12",
+  "description": "WorkBuddy tools, model routes and a tool-result panel for AGH: measured credits, catalogue, ledger, pool, check-in, growth, travel, benefits, media, search and the local CodeBuddy CLI bridge.",
+  "author": "dingminhua",
+  "copyright": "Copyright (c) 2026 LaoDing",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE",
+    "client"
+  ],
+  "keywords": [
+    "workbuddy",
+    "codebuddy",
+    "credits",
+    "model-catalog"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:agh-connect-workbuddy/main",
+        "inject": [
+          "tools",
+          "skills",
+          "providers",
+          "projections",
+          "eventLog"
+        ],
+        "metadata": {
+          "displayName": "WorkBuddy connector",
+          "summary": "WorkBuddy catalogue, credits and media tools",
+          "description": "WorkBuddy tools, model routes and a tool-result panel for AGH: measured credits, catalogue, ledger, pool, check-in, growth, travel, benefits, media, search and the local CodeBuddy CLI bridge.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "WorkBuddy 连接器",
+              "summary": "WorkBuddy 目录、积分与媒体工具",
+              "description": "面向 AGH 的 WorkBuddy 工具、模型路由与结果面板：实测积分、目录、账本、账号池、签到、成长、旅行、福利、生图生视频、检索与本机 CodeBuddy CLI 桥。"
+            }
+          }
+        },
+        "capabilities": {
+          "projections": [
+            {
+              "name": "workbuddy.credits",
+              "inputEventTypes": [
+                "workbuddy/credits-read"
+              ],
+              "maxStateBytes": 4096
+            }
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "WorkBuddy connector",
+      "summary": "WorkBuddy catalogue, credits and media tools",
+      "description": "WorkBuddy tools, model routes and a tool-result panel for AGH: measured credits, catalogue, ledger, pool, check-in, growth, travel, benefits, media, search and the local CodeBuddy CLI bridge.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "WorkBuddy 连接器",
+          "summary": "WorkBuddy 目录、积分与媒体工具",
+          "description": "面向 AGH 的 WorkBuddy 工具、模型路由与结果面板：实测积分、目录、账本、账号池、签到、成长、旅行、福利、生图生视频、检索与本机 CodeBuddy CLI 桥。"
+        }
+      }
+    },
+    "provides": [
+      "model-adapter"
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-connect-workbuddy/main",
+        "path": "./client/agnes.client.json"
+      }
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "sparkles",
+    "tool": {
+      "name": "workbuddy_accounts",
+      "input": {}
+    },
+    "zh": [
+      "看看本机 WorkBuddy 的登录状态",
+      "输入：无参数，读取本机数据目录。",
+      "输出：国内版与国际版各自的凭据文件、大小与可用状态表。"
+    ],
+    "en": [
+      "Show the local WorkBuddy login state",
+      "Input: no arguments, reads the local data directory.",
+      "Output: a table of each region credential file, size and availability."
+    ]
+  },
+  "peerDependencies": {
+    "@agnes/extension-api": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@agnes/extension-api": {
+      "optional": true
+    }
+  }
+}
