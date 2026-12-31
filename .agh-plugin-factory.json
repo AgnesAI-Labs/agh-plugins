@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-bili-scroll",
+  "version": "2.5.5",
+  "canonicalId": "npm:dsh-bili-scroll@2.5.5",
+  "originRepo": "c1overzz/dsh-bili-scroll",
+  "sourceDigest": "sha256:1cf59a54150b7e913ea31126d46cd7e90f1d6c4bddce16bed69e0daa99f13830",
+  "candidateDigest": "sha256:253f9f21975f6ab1f840c178e853978d5c9cc34c820049bf034207fb71ab557e"
+}

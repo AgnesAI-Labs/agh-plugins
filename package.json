@@ -1,0 +1,65 @@
+{
+  "name": "agh-bili-scroll",
+  "version": "2.5.5",
+  "description": "刷B站：替你把 B站 上值得看的视频挑出来——读标题/简介/字幕/评论，写一份 Markdown 日报，并记住每条看过没有。",
+  "type": "module",
+  "exports": "./index.mjs",
+  "license": "MIT",
+  "author": "c1overzz",
+  "keywords": [
+    "agh",
+    "agh-plugin",
+    "bilibili",
+    "daily-digest",
+    "subtitle",
+    "comments"
+  ],
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=22"
+  },
+  "agnes": {
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "hostProvidedExternals": {
+      "@sinclair/typebox": "0.34.33"
+    },
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "刷B站",
+          "summary": "每天替你刷一轮 B站：读字幕与评论挑出值得看的、写成 Markdown 日报、记下哪些已经看过。",
+          "description": "把源插件的「每天刷一轮 B站」能力映射到 AGH 插件面：搜索/热门候选、视频详情、字幕、评论读取走 B站 公开接口，日报与判重台账落在本地数据目录，以上能力注册为只读工具与两个写工具；源插件的设置页与定时调度在 AGH 插件面没有对应注入，改由技能体内的流程纪律承担（何时跑、挑几条、怎么写报告）。"
+        }
+      }
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "sparkles",
+    "zh": [
+      "帮我刷一轮 B站：找几条讲「手冲咖啡」的视频，读字幕挑出值得看的，写成今天的日报。",
+      "输入：关键词「手冲咖啡」，挑 3 条",
+      "输出：bili_search_videos 返回候选列表 → bili_video_subtitles 读到字幕 → bili_report_write 写成带「为什么值得」的 Markdown 日报，并在台账里记下已看过的 BV 号。"
+    ],
+    "en": [
+      "Give me today's Bilibili sweep: find videos about pour-over coffee, read the subtitles, and keep the three worth watching in a report.",
+      "Input: keyword \"pour-over coffee\", keep 3",
+      "Output: bili_search_videos lists candidates, bili_video_subtitles returns subtitle text, and bili_report_write saves a Markdown digest with a one-line reason per pick, while the seen ledger records each BV id."
+    ]
+  }
+}
