@@ -1,9 +1,9 @@
 {
   "name": "@model-go/agh-modelgo-provider",
-  "version": "0.10.0",
+  "version": "0.16.0",
   "type": "module",
   "license": "MIT",
-  "description": "ModelGo model provider for AGH: the ModelGo model list in the picker, an OpenAI-compatible streaming adapter, image generation, and site diagnostics.",
+  "description": "ModelGo model provider for AGH: the ModelGo model catalog in the picker, a streaming OpenAI-compatible adapter with tool calls, reasoning and image input, image generation, and site diagnostics.",
   "author": "modelgo",
   "engines": {
     "node": ">=24.10",
@@ -52,6 +52,10 @@
             "imageModel": {
               "type": "string",
               "default": ""
+            },
+            "imageDir": {
+              "type": "string",
+              "default": ""
             }
           },
           "additionalProperties": false
@@ -60,11 +64,12 @@
           "baseURL": "https://api.modelgo.ai",
           "apiKeyEnv": "MODELGO_API_KEY",
           "catalogTtlMs": 600000,
-          "imageModel": ""
+          "imageModel": "",
+          "imageDir": ""
         },
         "metadata": {
           "displayName": "ModelGo provider",
-          "summary": "Serves ModelGo models to the model picker and generates images through ModelGo.",
+          "summary": "Serves ModelGo models over the protocol each model advertises, the catalog in the picker, and image generation.",
           "description": "Serves the ModelGo model catalog to the model picker through a streaming OpenAI-compatible adapter, with image generation and site diagnostics.",
           "locales": {
             "zh-CN": {
@@ -72,6 +77,17 @@
               "summary": "把 ModelGo 模型接入模型选择器，并支持图片生成。",
               "description": "通过流式 OpenAI 兼容适配器把 ModelGo 模型目录接入模型选择器，并提供图片生成与站点诊断。"
             }
+          }
+        },
+        "capabilities": {
+          "tools": {
+            "prefix": "",
+            "names": [
+              "modelgo_generate_image",
+              "modelgo_list_image_models",
+              "modelgo_list_models",
+              "modelgo_site_info"
+            ]
           }
         }
       }

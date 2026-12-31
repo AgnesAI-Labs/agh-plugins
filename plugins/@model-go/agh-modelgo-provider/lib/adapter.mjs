@@ -1,58 +1,85 @@
-import { apiKeyFor, fetchModels, modelsFromList, settingsOf, shippedModels, siteRoot, ROUTE_ID, WIRE_ID } from './config.mjs'
+/**
+ * The ModelGo model adapter: contributes the site's catalog and streams each
+ * model over the protocol it advertises.
+ */
+import { apiKeyFor, chatEntries, fetchModels, fillProtocols, modelRecord, protocolOf, settingsOf, shippedModels, siteRoot, ROUTE_ID, WIRE_ID } from './config.mjs'
 import { streamChat } from './wire.mjs'
 
 export const pluginState = {
   config: settingsOf(),
   catalog: null,
   catalogAt: 0,
-  shipped: {},
+  profiles: {},
+  prices: {},
+  outputLimits: {},
 }
 
 export function configure(config, shipped = {}) {
   pluginState.config = settingsOf(config)
-  pluginState.shipped = shipped
+  pluginState.profiles = shipped.profiles ?? {}
+  pluginState.prices = shipped.prices ?? {}
+  pluginState.outputLimits = shipped.outputLimits ?? {}
   pluginState.catalog = null
   pluginState.catalogAt = 0
 }
 
-function modelListFor(baseURL, config) {
-  const now = Date.now()
-  if (pluginState.catalog && now - pluginState.catalogAt < config.catalogTtlMs) return pluginState.catalog
-  return shippedModels(baseURL, pluginState.shipped)
+const options = () => ({
+  baseURL: pluginState.config.baseURL,
+  profiles: pluginState.profiles,
+  prices: pluginState.prices,
+  outputLimits: pluginState.outputLimits,
+})
+
+/** Models served now: the last site read while it is fresh, else the shipped catalog. */
+export function currentModels() {
+  const config = pluginState.config
+  if (pluginState.catalog && Date.now() - pluginState.catalogAt < config.catalogTtlMs) return pluginState.catalog
+  return shippedModels(options())
 }
 
-export function contributedRoute(baseURL, config) {
+export function contributedRoute() {
   return {
     route: ROUTE_ID,
     api: WIRE_ID,
-    baseUrl: baseURL,
+    baseUrl: pluginState.config.baseURL,
     displayName: 'ModelGo',
     keyless: true,
-    models: modelListFor(baseURL, config),
+    models: currentModels(),
+  }
+}
+
+/** Read the site's list and the protocols of the models this key may use. */
+async function refresh(signal) {
+  const config = pluginState.config
+  const key = apiKeyFor(config)
+  if (!key) return undefined
+  try {
+    const entries = chatEntries(await fetchModels({ baseURL: config.baseURL, apiKey: key, signal }))
+    await fillProtocols(entries, { baseURL: config.baseURL, apiKey: key, signal })
+    const models = []
+    for (const entry of entries) {
+      const model = modelRecord(entry, { ...options(), protocols: entry.protocols })
+      if (model) models.push(model)
+    }
+    if (models.length) {
+      pluginState.catalog = models
+      pluginState.catalogAt = Date.now()
+    }
+    return models
+  } catch (error) {
+    if (signal?.aborted) throw error
+    return undefined
   }
 }
 
 export const modelgoAdapter = {
   id: WIRE_ID,
   wireApi: WIRE_ID,
-  version: '0.10.0',
+  version: '0.16.0',
   capabilities: { imageInput: true, tools: true, streaming: true },
   async contributeRoutes(signal) {
-    const config = pluginState.config
-    const key = apiKeyFor(config)
-    if (key) {
-      try {
-        const body = await fetchModels({ baseURL: config.baseURL, apiKey: key, signal })
-        const models = modelsFromList(body, config.baseURL, pluginState.shipped)
-        if (models.length) {
-          pluginState.catalog = models
-          pluginState.catalogAt = Date.now()
-        }
-      } catch (error) {
-        if (signal?.aborted) throw error
-      }
-    }
-    return [contributedRoute(config.baseURL, config)]
+    await refresh(signal)
+    return [contributedRoute()]
   },
   create(config) {
     const lifetime = new AbortController()
@@ -64,12 +91,12 @@ export const modelgoAdapter = {
           route: route.route || ROUTE_ID,
           api: WIRE_ID,
           baseUrl: siteRoot(route.baseUrl || pluginState.config.baseURL),
-          models: Array.isArray(route.models) && route.models.length
-            ? route.models.map((model) => ({ ...model, api: WIRE_ID, route: route.route || ROUTE_ID }))
-            : modelListFor(siteRoot(route.baseUrl || pluginState.config.baseURL), pluginState.config),
+          models: Array.isArray(route.models) && route.models.length ? route.models.map((model) => ({ ...model, route: route.route || ROUTE_ID })) : currentModels(),
         }))
-      : [contributedRoute(pluginState.config.baseURL, pluginState.config)]
+      : [contributedRoute()]
     const byRoute = new Map(routes.map((route) => [route.route, route]))
+    const known = new Map()
+    for (const route of routes) for (const model of route.models ?? []) known.set(model.id, model)
 
     return {
       id: WIRE_ID,
@@ -82,13 +109,7 @@ export const modelgoAdapter = {
       async *stream(route, request, options) {
         const decl = byRoute.get(route)
         if (!decl) {
-          yield {
-            type: 'error',
-            reason: 'error',
-            code: 'NO_MODEL',
-            message: `ModelGo: no route named "${route}" is configured`,
-            retryable: false,
-          }
+          yield { type: 'error', reason: 'error', code: 'NO_MODEL', message: `ModelGo: no route named "${route}" is configured`, retryable: false }
           return
         }
         const signal = options?.signal
@@ -106,7 +127,11 @@ export const modelgoAdapter = {
           }
           return
         }
-        yield* streamChat({ route, request, options: { ...options, signal }, apiKey: key, baseURL: decl.baseUrl })
+        // The gateway refuses a call made on a protocol the model does not advertise.
+        // The protocol this model advertises; the contributed route id is the adapter's own.
+        const api = protocolOf.get(request?.model) ?? 'openai-completions'
+        const entry = known.get(request?.model)
+        yield* streamChat({ route, request, options: { ...options, signal }, apiKey: key, api, baseURL: decl.baseUrl, model: entry })
       },
       dispose() {
         lifetime.abort()

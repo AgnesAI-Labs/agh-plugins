@@ -35,32 +35,6 @@
         "supportsStrictTools": true
       }
     },
-    "claude-fable-5.1": {
-      "api": "anthropic-messages",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": null,
-        "xhigh": "xhigh",
-        "max": "max"
-      },
-      "compat": {
-        "forceAdaptiveThinking": true,
-        "supportsStrictTools": true
-      }
-    },
-    "claude-fable-5.2": {
-      "api": "anthropic-messages",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": null,
-        "xhigh": "xhigh",
-        "max": "max"
-      },
-      "compat": {
-        "forceAdaptiveThinking": true,
-        "supportsStrictTools": true
-      }
-    },
     "claude-haiku-4.5": {
       "api": "anthropic-messages",
       "contextWindow": 200000,
@@ -71,18 +45,6 @@
       ],
       "reasoning": true,
       "compat": {
-        "supportsStrictTools": true
-      }
-    },
-    "claude-haiku-5.5": {
-      "api": "anthropic-messages",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "xhigh": "xhigh",
-        "max": "max"
-      },
-      "compat": {
-        "forceAdaptiveThinking": true,
         "supportsStrictTools": true
       }
     },
@@ -173,19 +135,6 @@
         "supportsStrictTools": true
       }
     },
-    "claude-opus-5.5": {
-      "api": "anthropic-messages",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "xhigh": "xhigh",
-        "max": "max"
-      },
-      "compat": {
-        "forceAdaptiveThinking": true,
-        "supportsTemperature": false,
-        "supportsStrictTools": true
-      }
-    },
     "claude-sonnet-4.5": {
       "api": "anthropic-messages",
       "contextWindow": 200000,
@@ -234,18 +183,6 @@
         "supportsStrictTools": true
       }
     },
-    "claude-sonnet-5.5": {
-      "api": "anthropic-messages",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "xhigh": "xhigh",
-        "max": "max"
-      },
-      "compat": {
-        "forceAdaptiveThinking": true,
-        "supportsStrictTools": true
-      }
-    },
     "deepseek-v4-flash": {
       "api": "openai-completions",
       "contextWindow": 1048576,
@@ -267,40 +204,6 @@
     "deepseek-v4-pro": {
       "api": "openai-completions",
       "contextWindow": 1048576,
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "minimal": null,
-        "low": null,
-        "medium": null,
-        "high": "high",
-        "max": "max"
-      },
-      "compat": {
-        "supportsStore": false,
-        "supportsDeveloperRole": false,
-        "requiresReasoningContentOnAssistantMessages": true,
-        "thinkingFormat": "deepseek"
-      }
-    },
-    "deepseek-v4.1-flash": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "minimal": null,
-        "low": null,
-        "medium": null,
-        "high": "high",
-        "max": "max"
-      },
-      "compat": {
-        "supportsStore": false,
-        "supportsDeveloperRole": false,
-        "requiresReasoningContentOnAssistantMessages": true,
-        "thinkingFormat": "deepseek"
-      }
-    },
-    "deepseek-v4.1-flash-1017": {
-      "api": "openai-completions",
       "reasoning": true,
       "thinkingLevelMap": {
         "minimal": null,
@@ -529,41 +432,6 @@
         "supportsDeveloperRole": false
       }
     },
-    "gemini-3.7-flash": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false
-      }
-    },
-    "gemini-4-argon": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false
-      }
-    },
-    "gemini-4-carbon": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false
-      }
-    },
-    "gemini-4-hydrogen": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false
-      }
-    },
-    "gemini-4-neon": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false
-      }
-    },
     "glm-4.5v": {
       "api": "openai-completions",
       "input": [
@@ -646,49 +514,6 @@
     "glm-5.2": {
       "api": "openai-completions",
       "contextWindow": 1048576,
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false,
-        "supportsReasoningEffort": false,
-        "supportsStore": false,
-        "thinkingFormat": "zai"
-      }
-    },
-    "glm-5.2-fast-preview": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false,
-        "supportsReasoningEffort": false,
-        "supportsStore": false,
-        "thinkingFormat": "zai"
-      }
-    },
-    "glm-5.3": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false,
-        "supportsReasoningEffort": false,
-        "supportsStore": false,
-        "thinkingFormat": "zai"
-      }
-    },
-    "glm-5.3-flash": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false,
-        "supportsReasoningEffort": false,
-        "supportsStore": false,
-        "thinkingFormat": "zai"
-      },
-      "thinkingLevelMap": {
-        "off": null
-      }
-    },
-    "glm-5.3-prime": {
-      "api": "openai-completions",
       "reasoning": true,
       "compat": {
         "supportsDeveloperRole": false,
@@ -883,32 +708,6 @@
         "max": null
       }
     },
-    "gpt-5.4": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": "none",
-        "minimal": null,
-        "low": "low",
-        "medium": "medium",
-        "high": "high",
-        "xhigh": "xhigh",
-        "max": null
-      }
-    },
-    "gpt-5.4-mini": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": "none",
-        "minimal": null,
-        "low": "low",
-        "medium": "medium",
-        "high": "high",
-        "xhigh": "xhigh",
-        "max": null
-      }
-    },
     "gpt-5.4-nano": {
       "api": "openai-completions",
       "contextWindow": 400000,
@@ -939,19 +738,6 @@
         "off": null,
         "minimal": null,
         "low": null,
-        "medium": "medium",
-        "high": "high",
-        "xhigh": "xhigh",
-        "max": null
-      }
-    },
-    "gpt-5.5": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": "none",
-        "minimal": null,
-        "low": "low",
         "medium": "medium",
         "high": "high",
         "xhigh": "xhigh",
@@ -1010,118 +796,6 @@
         "high": "high",
         "xhigh": "xhigh",
         "max": "max"
-      }
-    },
-    "gpt-6-astra": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": null,
-        "minimal": null,
-        "low": "low",
-        "medium": "medium",
-        "high": "high",
-        "xhigh": "xhigh",
-        "max": "max"
-      }
-    },
-    "gpt-6-luna": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": "none",
-        "minimal": null,
-        "low": "low",
-        "medium": "medium",
-        "high": "high",
-        "xhigh": "xhigh",
-        "max": "max"
-      }
-    },
-    "gpt-6-sol": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": "none",
-        "minimal": null,
-        "low": "low",
-        "medium": "medium",
-        "high": "high",
-        "xhigh": "xhigh",
-        "max": "max"
-      }
-    },
-    "gpt-6.1-sol": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": null,
-        "minimal": null,
-        "low": "low",
-        "medium": "medium",
-        "high": "high",
-        "xhigh": "xhigh",
-        "max": "max"
-      }
-    },
-    "gpt-6.1-terra": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": null,
-        "minimal": null,
-        "low": "low",
-        "medium": "medium",
-        "high": "high",
-        "xhigh": "xhigh",
-        "max": "max"
-      }
-    },
-    "gpt-6.2-astra": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": null,
-        "minimal": null,
-        "low": "low",
-        "medium": "medium",
-        "high": "high",
-        "xhigh": "xhigh",
-        "max": "max"
-      }
-    },
-    "gpt-6.2-sol": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": null,
-        "minimal": null,
-        "low": "low",
-        "medium": "medium",
-        "high": "high",
-        "xhigh": "xhigh",
-        "max": "max"
-      }
-    },
-    "grok-4.5": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false
-      }
-    },
-    "grok-4.6": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false
-      }
-    },
-    "grok-4.7": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false
       }
     },
     "kimi-k2.5": {
@@ -1226,69 +900,6 @@
         "deferredToolsMode": "kimi"
       }
     },
-    "kimi-k3.1-pro": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": null,
-        "minimal": null,
-        "low": "low",
-        "medium": null,
-        "high": "high",
-        "xhigh": null,
-        "max": "max"
-      },
-      "compat": {
-        "supportsDeveloperRole": false,
-        "supportsReasoningEffort": true,
-        "supportsStore": false,
-        "maxTokensField": "max_tokens",
-        "supportsStrictMode": false,
-        "thinkingFormat": "openai",
-        "requiresReasoningContentOnAssistantMessages": true,
-        "deferredToolsMode": "kimi"
-      }
-    },
-    "kimi-k3.1-pro-highspeed": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "thinkingLevelMap": {
-        "off": null,
-        "minimal": null,
-        "low": "low",
-        "medium": null,
-        "high": "high",
-        "xhigh": null,
-        "max": "max"
-      },
-      "compat": {
-        "supportsDeveloperRole": false,
-        "supportsReasoningEffort": true,
-        "supportsStore": false,
-        "maxTokensField": "max_tokens",
-        "supportsStrictMode": false,
-        "thinkingFormat": "openai",
-        "requiresReasoningContentOnAssistantMessages": true,
-        "deferredToolsMode": "kimi"
-      }
-    },
-    "mimo-v2-6-flash": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false
-      },
-      "thinkingLevelMap": {
-        "minimal": null
-      }
-    },
-    "mimo-v2-6-pro": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false
-      }
-    },
     "minimax-m2": {
       "api": "openai-completions",
       "contextWindow": 204800,
@@ -1330,35 +941,6 @@
         "supportsReasoningEffort": false,
         "supportsStore": false,
         "thinkingFormat": "deepseek"
-      }
-    },
-    "minimax-m3": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false,
-        "supportsReasoningEffort": false,
-        "supportsStore": false,
-        "thinkingFormat": "deepseek"
-      },
-      "thinkingLevelMap": {
-        "minimal": null,
-        "low": null,
-        "medium": null,
-        "high": null
-      }
-    },
-    "minimax-m3.1-flash": {
-      "api": "openai-completions",
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false,
-        "supportsReasoningEffort": false,
-        "supportsStore": false,
-        "thinkingFormat": "deepseek"
-      },
-      "thinkingLevelMap": {
-        "off": null
       }
     },
     "qwen3-coder-plus": {
@@ -1417,9 +999,6 @@
         "supportsDeveloperRole": false,
         "supportsStore": false,
         "thinkingFormat": "qwen"
-      },
-      "thinkingLevelMap": {
-        "medium": null
       }
     },
     "qwen3.6-max-preview": {
@@ -1470,6 +1049,652 @@
         "thinkingFormat": "qwen"
       }
     },
+    "qwen3.8-max": {
+      "api": "openai-completions",
+      "contextWindow": 1000000,
+      "input": [
+        "text",
+        "image"
+      ],
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsStore": false,
+        "thinkingFormat": "qwen"
+      }
+    }
+  },
+  "manual": {
+    "amazon.ergo-1.0": {
+      "api": "openai-completions",
+      "reasoning": false,
+      "compat": {
+        "supportsDeveloperRole": false
+      }
+    },
+    "claude-fable-5.1": {
+      "api": "anthropic-messages",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "xhigh": "xhigh",
+        "max": "max"
+      },
+      "compat": {
+        "forceAdaptiveThinking": true,
+        "supportsStrictTools": true
+      }
+    },
+    "claude-fable-5.2": {
+      "api": "anthropic-messages",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "xhigh": "xhigh",
+        "max": "max"
+      },
+      "compat": {
+        "forceAdaptiveThinking": true,
+        "supportsStrictTools": true
+      }
+    },
+    "claude-haiku-5.5": {
+      "api": "anthropic-messages",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "xhigh": "xhigh",
+        "max": "max"
+      },
+      "compat": {
+        "forceAdaptiveThinking": true,
+        "supportsStrictTools": true
+      }
+    },
+    "claude-opus-5.5": {
+      "api": "anthropic-messages",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "xhigh": "xhigh",
+        "max": "max"
+      },
+      "compat": {
+        "forceAdaptiveThinking": true,
+        "supportsTemperature": false,
+        "supportsStrictTools": true
+      }
+    },
+    "claude-opus-5.6": {
+      "api": "anthropic-messages",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      },
+      "compat": {
+        "forceAdaptiveThinking": true,
+        "supportsTemperature": false,
+        "supportsStrictTools": true
+      }
+    },
+    "claude-sonnet-5.5": {
+      "api": "anthropic-messages",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "xhigh": "xhigh",
+        "max": "max"
+      },
+      "compat": {
+        "forceAdaptiveThinking": true,
+        "supportsStrictTools": true
+      }
+    },
+    "claude-sonnet-5.6": {
+      "api": "anthropic-messages",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      },
+      "compat": {
+        "forceAdaptiveThinking": true,
+        "supportsTemperature": false,
+        "supportsStrictTools": true
+      }
+    },
+    "deepseek-flash": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "vendorDefault": true,
+      "thinkingLevelMap": {
+        "minimal": null,
+        "low": "low",
+        "medium": null,
+        "high": "high",
+        "max": "max"
+      },
+      "compat": {
+        "supportsStore": false,
+        "supportsDeveloperRole": false,
+        "requiresReasoningContentOnAssistantMessages": true,
+        "thinkingFormat": "deepseek"
+      }
+    },
+    "deepseek-v4.1-flash": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "minimal": null,
+        "low": null,
+        "medium": null,
+        "high": "high",
+        "max": "max"
+      },
+      "compat": {
+        "supportsStore": false,
+        "supportsDeveloperRole": false,
+        "requiresReasoningContentOnAssistantMessages": true,
+        "thinkingFormat": "deepseek"
+      }
+    },
+    "deepseek-v4.1-flash-1017": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "minimal": null,
+        "low": null,
+        "medium": null,
+        "high": "high",
+        "max": "max"
+      },
+      "compat": {
+        "supportsStore": false,
+        "supportsDeveloperRole": false,
+        "requiresReasoningContentOnAssistantMessages": true,
+        "thinkingFormat": "deepseek"
+      }
+    },
+    "gemini-3.7-flash": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false
+      }
+    },
+    "gemini-4-argon": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false
+      }
+    },
+    "gemini-4-carbon": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false
+      }
+    },
+    "gemini-4-hydrogen": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false
+      }
+    },
+    "gemini-4-neon": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false
+      }
+    },
+    "glm-5.2-fast-preview": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "supportsStore": false,
+        "thinkingFormat": "zai"
+      }
+    },
+    "glm-5.3": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "supportsStore": false,
+        "thinkingFormat": "zai"
+      }
+    },
+    "glm-5.3-flash": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "supportsStore": false,
+        "thinkingFormat": "zai"
+      },
+      "thinkingLevelMap": {
+        "off": null
+      }
+    },
+    "glm-5.3-prime": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "supportsStore": false,
+        "thinkingFormat": "zai"
+      }
+    },
+    "glm-5.4": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": null,
+        "high": "high",
+        "max": "max"
+      },
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsStore": false,
+        "thinkingFormat": "zai",
+        "forceAdaptiveThinking": true
+      }
+    },
+    "gpt-5.4": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": "none",
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": null
+      }
+    },
+    "gpt-5.4-mini": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": "none",
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": null
+      }
+    },
+    "gpt-5.5": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": "none",
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": null
+      }
+    },
+    "gpt-6-astra": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      }
+    },
+    "gpt-6-luna": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": "none",
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      }
+    },
+    "gpt-6-sol": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": "none",
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      }
+    },
+    "gpt-6.1-sol": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      }
+    },
+    "gpt-6.1-terra": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      }
+    },
+    "gpt-6.2-astra": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      }
+    },
+    "gpt-6.2-sol": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      }
+    },
+    "gpt-6.3-astra": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      },
+      "compat": {
+        "forceAdaptiveThinking": true
+      }
+    },
+    "grok-4.5": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false
+      }
+    },
+    "grok-4.6": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false
+      }
+    },
+    "grok-4.7": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false
+      }
+    },
+    "kimi-k2.6": {
+      "fixedParams": [
+        "temperature",
+        "top_p",
+        "n",
+        "presence_penalty",
+        "frequency_penalty"
+      ]
+    },
+    "kimi-k2.7-code": {
+      "fixedParams": [
+        "temperature",
+        "top_p",
+        "n",
+        "presence_penalty",
+        "frequency_penalty"
+      ]
+    },
+    "kimi-k2.7-code-highspeed": {
+      "fixedParams": [
+        "temperature",
+        "top_p",
+        "n",
+        "presence_penalty",
+        "frequency_penalty"
+      ]
+    },
+    "kimi-k3": {
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true,
+        "supportsStore": false,
+        "maxTokensField": "max_tokens",
+        "supportsStrictMode": false,
+        "thinkingFormat": "openai",
+        "requiresReasoningContentOnAssistantMessages": true,
+        "deferredToolsMode": "kimi",
+        "forceAdaptiveThinking": true
+      },
+      "fixedParams": [
+        "temperature",
+        "top_p",
+        "n",
+        "presence_penalty",
+        "frequency_penalty"
+      ]
+    },
+    "kimi-k3.1-pro": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": null,
+        "high": "high",
+        "xhigh": null,
+        "max": "max"
+      },
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true,
+        "supportsStore": false,
+        "maxTokensField": "max_tokens",
+        "supportsStrictMode": false,
+        "thinkingFormat": "openai",
+        "requiresReasoningContentOnAssistantMessages": true,
+        "deferredToolsMode": "kimi",
+        "forceAdaptiveThinking": true
+      },
+      "fixedParams": [
+        "temperature",
+        "top_p",
+        "n",
+        "presence_penalty",
+        "frequency_penalty"
+      ]
+    },
+    "kimi-k3.1-pro-highspeed": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": null,
+        "high": "high",
+        "xhigh": null,
+        "max": "max"
+      },
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true,
+        "supportsStore": false,
+        "maxTokensField": "max_tokens",
+        "supportsStrictMode": false,
+        "thinkingFormat": "openai",
+        "requiresReasoningContentOnAssistantMessages": true,
+        "deferredToolsMode": "kimi",
+        "forceAdaptiveThinking": true
+      },
+      "fixedParams": [
+        "temperature",
+        "top_p",
+        "n",
+        "presence_penalty",
+        "frequency_penalty"
+      ]
+    },
+    "kimi-k3.2-flash": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      },
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true,
+        "supportsStore": false,
+        "maxTokensField": "max_tokens",
+        "supportsStrictMode": false,
+        "thinkingFormat": "openai",
+        "requiresReasoningContentOnAssistantMessages": true,
+        "deferredToolsMode": "kimi",
+        "forceAdaptiveThinking": true
+      },
+      "fixedParams": [
+        "temperature",
+        "top_p",
+        "n",
+        "presence_penalty",
+        "frequency_penalty"
+      ]
+    },
+    "mimo-v2-6-flash": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false
+      },
+      "thinkingLevelMap": {
+        "minimal": null
+      }
+    },
+    "mimo-v2-6-pro": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false
+      }
+    },
+    "minimax-m3": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "supportsStore": false,
+        "thinkingFormat": "deepseek"
+      },
+      "thinkingLevelMap": {
+        "minimal": null,
+        "low": null,
+        "medium": null,
+        "high": null
+      }
+    },
+    "minimax-m3.1-flash": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "supportsStore": false,
+        "thinkingFormat": "deepseek"
+      },
+      "thinkingLevelMap": {
+        "off": null
+      }
+    },
+    "minimax-m4": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      },
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsStore": false,
+        "forceAdaptiveThinking": true
+      }
+    },
+    "qwen3.6-flash": {
+      "thinkingLevelMap": {
+        "medium": null
+      }
+    },
     "qwen3.8-2.4t-a95b": {
       "api": "openai-completions",
       "reasoning": true,
@@ -1500,20 +1725,6 @@
         "thinkingFormat": "qwen"
       }
     },
-    "qwen3.8-max": {
-      "api": "openai-completions",
-      "contextWindow": 1000000,
-      "input": [
-        "text",
-        "image"
-      ],
-      "reasoning": true,
-      "compat": {
-        "supportsDeveloperRole": false,
-        "supportsStore": false,
-        "thinkingFormat": "qwen"
-      }
-    },
     "qwen3.8-max-0902": {
       "api": "openai-completions",
       "reasoning": true,
@@ -1521,6 +1732,23 @@
         "supportsDeveloperRole": false,
         "supportsStore": false,
         "thinkingFormat": "qwen"
+      }
+    },
+    "qwen4-35b-a3b": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "minimal": null,
+        "low": "low",
+        "medium": null,
+        "high": "high",
+        "xhigh": "xhigh"
+      },
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsStore": false,
+        "thinkingFormat": "qwen",
+        "forceAdaptiveThinking": true
       }
     },
     "qwen4-max": {
@@ -1537,6 +1765,23 @@
       "reasoning": true,
       "compat": {
         "supportsDeveloperRole": false
+      }
+    },
+    "step-5": {
+      "api": "openai-completions",
+      "reasoning": true,
+      "thinkingLevelMap": {
+        "off": null,
+        "minimal": null,
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "xhigh",
+        "max": "max"
+      },
+      "compat": {
+        "supportsDeveloperRole": false,
+        "forceAdaptiveThinking": true
       }
     },
     "step-5-preview": {
@@ -1558,5 +1803,84 @@
     "date": "2026-11-20",
     "method": "scripts/live-conformance.mjs (tool round trip at each reasoning level; image input)",
     "note": "Levels a model does not have were removed. New models were exercised level by level, then one or two models per family on api.modelgo.ai."
+  },
+  "outputLimits": {
+    "checked_on": "2026-12-26",
+    "source": "https://modelgo-web-api.modelgo.ai/api/v1/catalog/models (max_output_tokens)",
+    "method": "One short request per model on api.modelgo.ai with the catalog's limit as its output cap: each was accepted. Not proof that a model writes that much.",
+    "note": "Bounds what a user sets as maxTokens; the default cap does not follow it. For the models in `wholeContext` the limit is the whole context; a little less was sent. Left out, as the request gave no result (none was refused for its cap): mimo-v2-6-pro (empty reply), qwen3.8-max (connection lost), gpt-5.4-pro (over the budget of the key used). claude-sonnet-4.6 took 128,000 here; `sites` keeps its default at 64,000, all the site took when that was written.",
+    "wholeContext": [
+      "grok-4.6",
+      "grok-4.7",
+      "kimi-k2.6",
+      "kimi-k2.7-code",
+      "kimi-k2.7-code-highspeed"
+    ],
+    "models": {
+      "amazon.ergo-1.0": 131072,
+      "claude-fable-5.1": 128000,
+      "claude-fable-5.2": 128000,
+      "claude-opus-5.5": 128000,
+      "claude-opus-5.6": 128000,
+      "claude-sonnet-4.6": 128000,
+      "claude-sonnet-5.5": 128000,
+      "claude-sonnet-5.6": 128000,
+      "deepseek-flash": 393216,
+      "deepseek-v4-pro": 393216,
+      "gemini-3.1-flash-lite": 65535,
+      "gemini-3.5-flash": 65536,
+      "gemini-3.5-flash-lite": 65536,
+      "gemini-3.7-flash": 65536,
+      "gemini-4-argon": 65536,
+      "gemini-4-carbon": 65536,
+      "gemini-4-hydrogen": 65536,
+      "gemini-4-neon": 65536,
+      "glm-5": 128000,
+      "glm-5-turbo": 131072,
+      "glm-5.1": 131072,
+      "glm-5.2": 131072,
+      "glm-5.2-fast-preview": 128000,
+      "glm-5.3": 131072,
+      "glm-5.3-flash": 131072,
+      "glm-5.3-prime": 128000,
+      "glm-5.4": 128000,
+      "gpt-5.2": 128000,
+      "gpt-5.3-codex": 128000,
+      "gpt-5.5": 128000,
+      "gpt-5.6-luna": 128000,
+      "gpt-5.6-sol": 128000,
+      "gpt-5.6-terra": 128000,
+      "gpt-6-astra": 128000,
+      "gpt-6-luna": 128000,
+      "gpt-6-sol": 128000,
+      "gpt-6.1-sol": 128000,
+      "gpt-6.1-terra": 128000,
+      "gpt-6.2-astra": 128000,
+      "gpt-6.2-sol": 128000,
+      "gpt-6.3-astra": 128000,
+      "grok-4.6": 500000,
+      "grok-4.7": 500000,
+      "kimi-k2.6": 262144,
+      "kimi-k2.7-code": 262144,
+      "kimi-k2.7-code-highspeed": 262144,
+      "kimi-k3": 262144,
+      "kimi-k3.1-pro": 131072,
+      "kimi-k3.1-pro-highspeed": 131072,
+      "kimi-k3.2-flash": 131072,
+      "mimo-v2-6-flash": 131072,
+      "minimax-m2.7": 131072,
+      "qwen3.6-flash": 65536,
+      "qwen3.6-plus": 64000,
+      "qwen3.7-max": 64000,
+      "qwen3.7-plus": 64000,
+      "qwen3.8-2.4t-a95b": 131072,
+      "qwen3.8-27b": 131072,
+      "qwen3.8-flash": 131072,
+      "qwen3.8-max-0902": 131072,
+      "qwen4-35b-a3b": 131072,
+      "qwen4-max": 131072,
+      "step-5": 64000,
+      "step-5-preview": 64000
+    }
   }
 }
