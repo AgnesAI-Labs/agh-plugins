@@ -1,615 +1,520 @@
-// Agnes community plugin: browse the curated community plugin index.
-//
-// The upstream package is a visual market for one particular host: it mounts
-// HTTP routes on that host's web server, injects a front-end bundle and drives
-// that host's plugin profile (install, update, enable/disable, theme switch,
-// backup, favorites). None of those host surfaces exist for an Agnes community
-// plugin, so this conversion keeps what does stand on its own — the curated
-// public index and the knowledge needed to decide whether an entry can be
-// installed on Agnes at all — and exposes it as read-only tools plus one skill.
-//
-// Format-1 parsing follows the upstream contract exactly: versions are ordered
-// by SemVer (not by array position), popularity comes from sortKeys.stars and
-// sortKeys.downloads, localized text accepts BCP-47 keys and maps them to base
-// codes, and an entry whose newest version is git-only installs from its
-// pinned git spec instead of a package name.
-//
-// The index lists packages for a different host. Most of them cannot be
-// installed on Agnes: an Agnes package must declare an `agnes` manifest. The
-// tools therefore never claim an entry is installable and print the manifest
-// check (`agh package inspect`) that has to pass before `agh plugins add`.
+/**
+ * Plugin market for AGH.
+ *
+ * The upstream package is a visual storefront inside its own host: an HTTP
+ * route tree, a React client, an installer that drives the host package
+ * manager. AGH already owns installation, packaging and approval, so this
+ * conversion keeps the part that is genuinely about the catalog — discovery,
+ * comparison and a correct install command — and exposes it as tools the
+ * model can call in the middle of a conversation.
+ *
+ * Read-only by construction: nothing here installs, edits or removes a
+ * package. The agent shows the command; the user runs it.
+ */
 
-import { readFileSync } from 'node:fs'
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
+import { planTarget, targetFromInstallCommand } from './lib/targets.mjs'
+import {
+  SORTS,
+  categoriesOf,
+  categoryLabel,
+  countCategories,
+  describe,
+  findEntry,
+  installTargetOf,
+  searchCatalog,
+} from './lib/search.mjs'
 
-const Kind = Symbol.for('TypeBox.Kind')
-const Optional = Symbol.for('TypeBox.Optional')
+const KIND = Symbol.for('TypeBox.Kind')
+const DEFAULT_LIMIT = 10
+const MAX_LIMIT = 30
 
-/** Format-1 index of the curated community catalog. Wire format and URL are the catalog's own. */
-const INDEX_URL = 'https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json'
-/** Human-readable catalog site, named in fallback advice. */
-const CATALOG_SITE = 'https://awesome-dsh-plugin.com/'
-const CACHE_TTL_MS = 10 * 60 * 1000
-const FETCH_TIMEOUT_MS = 8 * 1000
-const MAX_RESULTS = 25
-const COMMIT_RE = /^[0-9a-f]{40}$/u
-const SUBPATH_RE = /^[A-Za-z0-9._/-]+$/u
-/** Upstream `NPM_NAME_RE`: the only names a format-1 entry may carry. */
-const NPM_NAME_RE = /^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/u
+/* ---------- schemas ---------- */
 
-let cache = { at: 0, entries: null, meta: null, categories: null }
-
-function text(body) {
-  return { content: [{ type: 'text', text: body }] }
+function obj(properties, required = []) {
+  return { [KIND]: 'Object', type: 'object', properties, required, additionalProperties: false }
 }
 
-function failure(body) {
-  return { content: [{ type: 'text', text: body }], isError: true }
+function str(description) {
+  return { [KIND]: 'String', type: 'string', description }
 }
 
-function isPlainObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
+function int(description, minimum, maximum) {
+  return { [KIND]: 'Integer', type: 'integer', description, minimum, maximum }
 }
 
-function describeFetchError(error) {
-  if (error?.name === 'TimeoutError' || error?.name === 'AbortError') return `请求超时（${FETCH_TIMEOUT_MS / 1000} 秒）`
-  const cause = error?.cause?.code || error?.cause?.message || error?.code
-  return cause ? String(cause) : (error?.message || String(error))
+function bool(description) {
+  return { [KIND]: 'Boolean', type: 'boolean', description }
 }
 
-/** Upstream `localizedTextToRecord`: a string maps to both codes; object keys map to base codes. */
-function localizedRecord(value, maxLen) {
-  if (typeof value === 'string') {
-    const trimmed = value.trim()
-    return trimmed === '' ? null : { zh: trimmed.slice(0, maxLen), en: trimmed.slice(0, maxLen) }
-  }
-  if (!isPlainObject(value)) return null
-  const out = {}
-  for (const [lang, raw] of Object.entries(value)) {
-    if (typeof raw !== 'string') continue
-    const trimmed = raw.trim()
-    if (trimmed === '') continue
-    out[lang] = trimmed.slice(0, maxLen)
-  }
-  if (Object.keys(out).length === 0) return null
-  for (const [lang, mapped] of Object.entries(out)) {
-    const base = lang.toLowerCase().split(/[-_]/u)[0]
-    if (base !== undefined && base !== '' && out[base] === undefined) out[base] = mapped
-  }
-  return out
+function strList(description) {
+  return { [KIND]: 'Array', type: 'array', items: { [KIND]: 'String', type: 'string' }, description }
 }
 
-function pickText(record, ...codes) {
-  if (!record) return ''
-  for (const code of codes) {
-    if (typeof record[code] === 'string' && record[code] !== '') return record[code]
-  }
-  return ''
+/* ---------- results ---------- */
+
+function textResult(text, isError = false) {
+  const payload = { content: [{ type: 'text', text: String(text) }] }
+  return isError ? { ...payload, isError: true } : payload
 }
 
-function parseSemver(value) {
-  const match = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/u.exec(value.trim())
-  if (!match) return null
-  return {
-    major: Number(match[1]),
-    minor: Number(match[2]),
-    patch: Number(match[3]),
-    pre: match[4] ? match[4].split('.') : [],
-  }
-}
-
-function comparePrerelease(a, b) {
-  const len = Math.max(a.length, b.length)
-  for (let index = 0; index < len; index += 1) {
-    const left = a[index]
-    const right = b[index]
-    if (left === undefined) return -1
-    if (right === undefined) return 1
-    const leftNum = /^\d+$/u.test(left)
-    const rightNum = /^\d+$/u.test(right)
-    if (leftNum && rightNum) {
-      const diff = Number(left) - Number(right)
-      if (diff !== 0) return diff
-    } else if (leftNum) {
-      return -1
-    } else if (rightNum) {
-      return 1
-    } else if (left !== right) {
-      return left < right ? -1 : 1
+function guarded(handler) {
+  return async (args = {}) => {
+    try {
+      return await handler(args)
+    } catch (err) {
+      return textResult(redact(err?.message || String(err)), true)
     }
+  }
+}
+
+function redact(text) {
+  return String(text).replace(/\b(sk-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|Bearer\s+[A-Za-z0-9._-]{8,})/g, '[redacted]')
+}
+
+/* ---------- formatting ---------- */
+
+function cell(value, width = 48) {
+  const text = String(value ?? '')
+    .replace(/\s+/gu, ' ')
+    .replace(/\|/gu, '/')
+    .trim()
+  return text.length > width ? `${text.slice(0, width - 1)}…` : text
+}
+
+function table(headers, rows) {
+  const head = `| ${headers.map((header) => cell(header, 40)).join(' | ')} |`
+  const rule = `| ${headers.map(() => '---').join(' | ')} |`
+  const body = rows.map((row) => `| ${row.map((value, index) => cell(value, index === 0 ? 44 : 76)).join(' | ')} |`)
+  return [head, rule, ...body].join('\n')
+}
+
+function stamp(iso) {
+  const time = Date.parse(iso || '')
+  return Number.isFinite(time) ? new Date(time).toISOString().replace('T', ' ').replace(/\.\d+Z$/, 'Z') : 'unknown'
+}
+
+function age(ms) {
+  if (!Number.isFinite(ms) || ms < 0) return 'unknown'
+  const minutes = Math.round(ms / 60_000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 120) return `${minutes}m ago`
+  const hours = Math.round(minutes / 60)
+  if (hours < 48) return `${hours}h ago`
+  return `${Math.round(hours / 24)}d ago`
+}
+
+function sourceLine(loaded) {
+  const parts = [
+    `${loaded.catalog.plugins.length} entries`,
+    `source ${loaded.source}`,
+    `fetched ${stamp(loaded.fetchedAt)}`,
+  ]
+  if (loaded.fromCache) parts.push(`cache ${age(loaded.ageMs)}`)
+  if (loaded.warning) parts.push(`note: ${loaded.warning}`)
+  return parts.join(' · ')
+}
+
+function notesBlock(notes) {
+  const rows = (Array.isArray(notes) ? notes : []).filter((note) => typeof note === 'string' && note.trim() !== '')
+  return rows.length > 0 ? `\n\n${rows.map((note) => `- ${note}`).join('\n')}` : ''
+}
+
+/* ---------- catalog helpers ---------- */
+
+async function catalogModule() {
+  return await import('./lib/catalog.mjs')
+}
+
+async function loadCatalog(args = {}) {
+  const { loadCatalog: load } = await catalogModule()
+  const loaded = await load({ force: args.refresh === true })
+  return loaded
+}
+
+function normalizeLanguage(language) {
+  return String(language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en'
+}
+
+function limitOf(value) {
+  const parsed = Number(value)
+  if (!Number.isFinite(parsed)) return DEFAULT_LIMIT
+  return Math.min(Math.max(Math.trunc(parsed), 1), MAX_LIMIT)
+}
+
+function compareVersions(installed, latest) {
+  const a = String(installed || '').replace(/^v/u, '').split(/[.+-]/u)
+  const b = String(latest || '').replace(/^v/u, '').split(/[.+-]/u)
+  for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
+    const left = a[index] ?? '0'
+    const right = b[index] ?? '0'
+    const leftNumber = Number(left)
+    const rightNumber = Number(right)
+    if (Number.isFinite(leftNumber) && Number.isFinite(rightNumber)) {
+      if (leftNumber !== rightNumber) return leftNumber < rightNumber ? -1 : 1
+      continue
+    }
+    if (left !== right) return left < right ? -1 : 1
   }
   return 0
 }
 
-function compareSemver(a, b) {
-  const left = parseSemver(a)
-  const right = parseSemver(b)
-  if (left === null || right === null) return a < b ? -1 : a > b ? 1 : 0
-  if (left.major !== right.major) return left.major - right.major
-  if (left.minor !== right.minor) return left.minor - right.minor
-  if (left.patch !== right.patch) return left.patch - right.patch
-  if (left.pre.length === 0 && right.pre.length === 0) return 0
-  if (left.pre.length === 0) return 1
-  if (right.pre.length === 0) return -1
-  return comparePrerelease(left.pre, right.pre)
+function packageIdentity(value) {
+  const text = String(value || '').trim()
+  if (!text) return { name: '', version: '' }
+  const withoutPrefix = text.toLowerCase().startsWith('npm:') ? text.slice(4) : text
+  // Split on the last `@` that is not the leading scope marker.
+  const at = withoutPrefix.indexOf('@', withoutPrefix.startsWith('@') ? withoutPrefix.indexOf('/') + 1 : 0)
+  if (at <= 0) return { name: withoutPrefix, version: '' }
+  return { name: withoutPrefix.slice(0, at), version: withoutPrefix.slice(at + 1) }
 }
 
-function cleanSubpath(raw) {
-  if (typeof raw !== 'string') return null
-  const cleaned = raw.trim().replace(/^\/+|\/+$/gu, '')
-  if (cleaned === '') return ''
-  if (!SUBPATH_RE.test(cleaned)) return null
-  if (cleaned.split('/').some((segment) => segment === '' || segment === '.' || segment === '..')) return null
-  return cleaned
-}
+/* ---------- tool handlers ---------- */
 
-/** Upstream `format1GitSpec`: https URL, no credentials/query/hash, 40-hex commit, optional path. */
-function gitSpecOf(source) {
-  if (typeof source.url !== 'string' || typeof source.commit !== 'string') return null
-  const commit = source.commit.trim().toLowerCase()
-  if (!COMMIT_RE.test(commit)) return null
-  let parsed
-  try {
-    parsed = new URL(source.url.trim())
-  } catch {
-    return null
+async function searchTool(args = {}) {
+  const lang = normalizeLanguage(args.language)
+  const loaded = await loadCatalog(args)
+  const query = typeof args.query === 'string' ? args.query.trim() : ''
+  const category = typeof args.category === 'string' ? args.category.trim() : ''
+  const capability = typeof args.capability === 'string' ? args.capability.trim() : ''
+  const sort = query ? args.sort || 'relevance' : args.sort || 'downloads'
+  const limit = limitOf(args.limit)
+
+  const result = searchCatalog(loaded.catalog, { query, category, capability, sort, limit, lang })
+  const header = `${sourceLine(loaded)}`
+  const context = [
+    query ? `terms: ${result.terms.join(', ')}` : sort === 'downloads' ? 'browse: most downloaded first' : 'browse: no query, filtered only',
+    category ? `category: ${category}` : null,
+    capability ? `declared capability: ${capability}` : null,
+    `sort: ${SORTS.includes(sort) ? sort : 'relevance'}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  if (result.hits.length === 0) {
+    return textResult(
+      `${header}\n${context}\n\nNo catalog entry matched this request. Try fewer terms, a category id from market_categories, or drop the capability filter.`,
+    )
   }
-  if (parsed.protocol !== 'https:') return null
-  if (parsed.username !== '' || parsed.password !== '' || parsed.search !== '' || parsed.hash !== '') return null
-  if (!/^[A-Za-z0-9[]/u.test(parsed.hostname)) return null
-  let subpath = ''
-  if (source.path !== undefined) {
-    const cleaned = cleanSubpath(source.path)
-    if (cleaned === null) return null
-    subpath = cleaned
+
+  const rows = result.hits.map((hit) => [
+    hit.entry.name,
+    hit.categories.join(', ') || 'uncategorised',
+    hit.entry.version ? String(hit.entry.version) : 'unlisted',
+    typeof hit.entry.stars === 'number' ? hit.entry.stars : 'n/a',
+    typeof hit.entry.downloads === 'number' ? hit.entry.downloads : 'n/a',
+    installTargetOf(hit.entry) || 'unknown',
+  ])
+
+  const reasons = result.hits
+    .slice(0, 5)
+    .map((hit) => `- ${hit.entry.name}: ${hit.description || 'no description in the catalog'}`)
+    .join('\n')
+
+  return textResult(
+    [
+      header,
+      context,
+      `showing ${result.hits.length} of ${result.matched} matches`,
+      '',
+      table(['Plugin', 'Category', 'Version', 'Stars', 'Downloads', 'Install target'], rows),
+      '',
+      reasons,
+      '',
+      'Open one entry with market_show for declared capabilities, then market_target for the exact install command.',
+    ].join('\n'),
+  )
+}
+
+async function showTool(args = {}) {
+  const lang = normalizeLanguage(args.language)
+  const loaded = await loadCatalog(args)
+  const wanted = typeof args.name === 'string' ? args.name.trim() : ''
+  if (!wanted) return textResult('market_show needs a plugin name, npm package name or owner/repo.', true)
+
+  const entry = findEntry(loaded.catalog, wanted)
+  if (!entry) {
+    const near = searchCatalog(loaded.catalog, { query: wanted, limit: 5, lang })
+    const guess = near.hits.length > 0
+      ? `\n\nClosest catalog names: ${near.hits.map((hit) => hit.entry.name).join(', ')}.`
+      : ''
+    return textResult(`No catalog entry matches "${wanted}".${guess}\n\n${sourceLine(loaded)}`)
   }
-  return `git+${parsed.href}#${commit}${subpath !== '' ? `&path:/${subpath}` : ''}`
+
+  const categories = loaded.catalog.categories || {}
+  const label = (id) => categoryLabel(categories, id, lang)
+  const capabilities = Array.isArray(entry.capabilities) && entry.capabilities.length > 0
+    ? entry.capabilities.join(', ')
+    : 'none declared'
+  const redLines = Array.isArray(entry.capabilityRedLines) && entry.capabilityRedLines.length > 0
+    ? entry.capabilityRedLines.join(', ')
+    : 'none declared'
+  const target = installTargetOf(entry)
+  const planned = target ? planTarget({ target, version: entry.npm ? entry.version || '' : '' }) : { ok: false, error: 'the catalog entry has no install target' }
+
+  const lines = [
+    `## ${entry.name}`,
+    '',
+    `- category: ${categoriesOf(entry).map(label).join(', ') || 'uncategorised'}`,
+    `- repository: ${entry.url || 'unknown'}`,
+    `- catalog page: ${entry.page || 'unknown'}`,
+    `- npm package: ${entry.npm || 'none (installs from the repository)'}`,
+    `- catalog version: ${entry.version || 'unlisted'}`,
+    `- stars: ${typeof entry.stars === 'number' ? entry.stars : 'n/a'} · 30-day downloads: ${typeof entry.downloads === 'number' ? entry.downloads : 'n/a'}`,
+    `- added to the catalog: ${entry.added || 'unknown'}`,
+    `- declared capabilities: ${capabilities}`,
+    `- declared red lines: ${redLines}`,
+    `- upstream install target: ${target || 'unknown'}`,
+    `- AGH command: ${planned.ok ? planned.command : `cannot be derived (${planned.error})`}`,
+    '',
+    `Description (${lang}): ${describe(entry, lang)}`,
+    `Description (${lang === 'zh' ? 'en' : 'zh'}): ${describe(entry, lang === 'zh' ? 'en' : 'zh')}`,
+    '',
+    sourceLine(loaded),
+  ]
+
+  if (Array.isArray(entry.screenshots) && entry.screenshots.length > 0) {
+    lines.splice(lines.length - 2, 0, `- screenshots: ${entry.screenshots.slice(0, 3).join(' ')}`)
+  }
+  if (entry.deprecated) {
+    lines.splice(lines.length - 2, 0, `- deprecated: ${entry.replacement ? `suggested replacement ${entry.replacement}` : 'the catalog marks this entry deprecated'}`)
+  }
+  return textResult(lines.join('\n'))
 }
 
-function timestampMs(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 0
-  return value > 1e12 ? value : value * 1000
+async function categoriesTool(args = {}) {
+  const lang = normalizeLanguage(args.language)
+  const loaded = await loadCatalog(args)
+  const categories = loaded.catalog.categories || {}
+  const counts = countCategories(loaded.catalog)
+  const cap = args.limit === undefined ? MAX_LIMIT : limitOf(args.limit)
+  const rows = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, cap)
+    .map(([id, count]) => [categoryLabel(categories, id, lang), id, count])
+  const missing = Object.keys(categories).filter((id) => !counts.has(id))
+  if (missing.length > 0) rows.push(...missing.map((id) => [categoryLabel(categories, id, lang), id, 0]))
+
+  return textResult(
+    [
+      sourceLine(loaded),
+      '',
+      table(['Category', 'Id', 'Plugins'], rows),
+      '',
+      'Pass one of these ids to market_search as `category`.',
+    ].join('\n'),
+  )
 }
 
-/** Upstream version rule: keep valid npm/git versions, sort by SemVer then publish time, take the highest. */
-function latestVersion(versions) {
-  const valid = []
-  for (const raw of versions) {
-    if (!isPlainObject(raw)) continue
-    const version = typeof raw.version === 'string' ? raw.version.trim() : ''
-    if (parseSemver(version) === null) continue
-    if (!isPlainObject(raw.source)) continue
-    const publishMs = timestampMs(raw.publishTimestamp)
-    if (raw.source.type === 'npm') {
-      valid.push({ version, publishMs, kind: 'npm' })
-    } else if (raw.source.type === 'git') {
-      const spec = gitSpecOf(raw.source)
-      if (spec !== null) valid.push({ version, publishMs, kind: 'git', spec })
+function targetTool(args = {}) {
+  const planned = planTarget({ target: args.target, version: args.version })
+  if (!planned.ok) return textResult(`Cannot map this target: ${planned.error}`, true)
+  return textResult(
+    [
+      table(['Field', 'Value'], planned.rows),
+      notesBlock(planned.notes),
+      '',
+      'Nothing was installed. Run the command yourself after reading the capabilities.',
+    ].join('\n'),
+  )
+}
+
+async function updatesTool(args = {}) {
+  const requested = Array.isArray(args.packages) ? args.packages.filter((item) => typeof item === 'string' && item.trim() !== '') : []
+  if (requested.length === 0) {
+    return textResult('Pass the installed packages to compare, for example ["example-plugin@1.2.0"]. The catalog version is read once and compared without touching the installation.')
+  }
+  const loaded = await loadCatalog(args)
+  const rows = []
+  const unknown = []
+  for (const item of requested.slice(0, MAX_LIMIT)) {
+    const { name, version } = packageIdentity(item)
+    const entry = findEntry(loaded.catalog, name)
+    if (!entry) {
+      unknown.push(name)
+      continue
     }
+    const latest = entry.version || ''
+    if (!latest) {
+      unknown.push(name)
+      continue
+    }
+    if (version && compareVersions(version, latest) >= 0) continue
+    const target = installTargetOf(entry)
+    const planned = target ? planTarget({ target, version: entry.npm ? latest : '' }) : { ok: false }
+    rows.push([entry.name, version || 'unrecorded', latest, planned.ok ? planned.command : 'map the target with market_target'])
   }
-  if (valid.length === 0) return null
-  valid.sort((a, b) => compareSemver(b.version, a.version) || b.publishMs - a.publishMs)
-  return valid[0]
-}
 
-function normalizeEntry(raw) {
-  if (!isPlainObject(raw) || typeof raw.name !== 'string') return null
-  // Upstream drops any entry whose name is not a valid npm package name, so a
-  // catalog cannot hand `../bad` or `-x` to the package manager as a target.
-  const name = raw.name
-  if (!NPM_NAME_RE.test(name)) return null
-  const latest = latestVersion(Array.isArray(raw.versions) ? raw.versions : [])
-  if (latest === null) return null
-  const description = localizedRecord(raw.description, 400) ?? localizedRecord(raw.title, 200) ?? {}
-  const metadata = isPlainObject(raw.metadata) ? raw.metadata : {}
-  const sortKeys = isPlainObject(metadata.sortKeys) ? metadata.sortKeys : {}
-  const repository = isPlainObject(raw.repository) ? raw.repository : {}
-  const rawCategory = metadata.category
-  const categories = (Array.isArray(rawCategory) ? rawCategory : [rawCategory])
-    .filter((item) => typeof item === 'string' && item.trim() !== '')
-    .map((item) => item.trim())
-  // The format-1 contract names these `stars` / `downloads`; the published
-  // catalog also emits `github_stars` / `downloads_30d` for the same numbers.
-  const starValue = typeof sortKeys.stars === 'number' ? sortKeys.stars : sortKeys.github_stars
-  const downloadValue = typeof sortKeys.downloads === 'number' ? sortKeys.downloads : sortKeys.downloads_30d
-  const stars = typeof starValue === 'number' && Number.isFinite(starValue) && starValue >= 0
-    ? Math.trunc(starValue) : null
-  const downloads = typeof downloadValue === 'number' && Number.isFinite(downloadValue) && downloadValue >= 0
-    ? Math.trunc(downloadValue) : null
-  const author = typeof raw.author === 'string'
-    ? raw.author.trim()
-    : isPlainObject(raw.author) && typeof raw.author.name === 'string' ? raw.author.name.trim() : ''
-  return {
-    name,
-    version: latest.version,
-    kind: latest.kind,
-    target: latest.kind === 'npm' ? name : latest.spec,
-    categories: categories.length > 0 ? categories : ['other'],
-    description,
-    keywords: Array.isArray(metadata.keywords) ? metadata.keywords.filter((x) => typeof x === 'string') : [],
-    stars,
-    downloads,
-    author,
-    repo: typeof repository.url === 'string' ? repository.url : '',
-    page: typeof raw.homepage === 'string' ? raw.homepage : '',
+  const head = sourceLine(loaded)
+  if (rows.length === 0) {
+    return textResult(`${head}\n\nEvery listed package is at the catalog version${unknown.length > 0 ? `; not in the catalog: ${unknown.join(', ')}` : ''}.`)
   }
+  return textResult(
+    [
+      head,
+      '',
+      table(['Plugin', 'Installed', 'Catalog', 'Command'], rows),
+      unknown.length > 0 ? `\nNot in the catalog: ${unknown.join(', ')}` : '',
+      '',
+      'The catalog version is what its maintainers publish, not a promise about this machine.',
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  )
 }
 
-async function loadIndex() {
-  const now = Date.now()
-  if (cache.entries && now - cache.at < CACHE_TTL_MS) return cache
-  let response
-  try {
-    response = await fetch(INDEX_URL, {
-      headers: { accept: 'application/json' },
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    })
-  } catch (error) {
-    throw new Error(
-      `无法读取插件目录：${INDEX_URL} 请求失败（${describeFetchError(error)}）。\n` +
-        `目录是公开只读 JSON，不需要密钥；请检查网络或代理后重试，也可以在 ${CATALOG_SITE} 上浏览。`,
-    )
+async function statusTool() {
+  const { catalogStatus } = await catalogModule()
+  const status = catalogStatus()
+  const lines = [
+    '## Catalog source',
+    `- URLs tried in order: ${status.config.urls.join(', ')}`,
+    status.config.file ? `- local file override: ${status.config.file}` : '- local file override: none',
+    `- cache file: ${status.cacheFile}`,
+    `- cache state: ${status.cached ? `present, ${age(status.ageMs)}` : 'empty'}`,
+    `- freshness window: ${Math.round(status.config.ttlMs / 60_000)}m`,
+    `- request timeout: ${Math.round(status.config.timeoutMs / 1000)}s`,
+  ]
+  if (status.config.file) {
+    lines.push('- the local file override is in force; the cache copy is neither read nor refreshed')
+  } else if (status.meta) {
+    lines.push(`- last fetch: ${stamp(status.meta.fetchedAt)} from ${status.meta.source}${status.meta.count ? ` (${status.meta.count} entries)` : ''}`)
+    lines.push(`- next read: ${status.fresh ? 'serves the cached copy as is' : 'refetches, because the copy is older than the window'}`)
+  } else {
+    lines.push('- next read: fetches the catalog, because no copy exists yet')
   }
-  if (!response.ok) {
-    throw new Error(
-      `无法读取插件目录：${INDEX_URL} 返回 HTTP ${response.status}。\n` +
-        `这是目录服务的问题，稍后重试；急切时可在 ${CATALOG_SITE} 上按关键词浏览。`,
-    )
-  }
-  let payload
-  try {
-    payload = await response.json()
-  } catch {
-    throw new Error(
-      `无法读取插件目录：${INDEX_URL} 返回的不是 JSON（可能是网络中间页或代理拦截）。\n` +
-        `请重试；若持续出现，检查代理设置，或在 ${CATALOG_SITE} 上浏览。`,
-    )
-  }
-  const rawList = Array.isArray(payload?.plugins) ? payload.plugins : Array.isArray(payload) ? payload : null
-  if (rawList === null) throw new Error(`无法读取插件目录：${INDEX_URL} 的响应里没有 plugins 列表，请稍后重试。`)
-  const entries = rawList.map(normalizeEntry).filter(Boolean)
-  if (entries.length === 0) throw new Error(`无法读取插件目录：${INDEX_URL} 的 plugins 列表为空，请稍后重试。`)
-  const categories = {}
-  const rawCategories = isPlainObject(payload?.metadata?.categories) ? payload.metadata.categories : {}
-  for (const [id, value] of Object.entries(rawCategories)) {
-    const title = isPlainObject(value) ? value.title : value
-    const record = localizedRecord(title, 120)
-    categories[id] = record ? (pickText(record, 'zh', 'en') || id) : id
-  }
-  cache = {
-    at: now,
-    entries,
-    categories,
-    meta: {
-      count: entries.length,
-      updated: null,
-      format: payload?.format ?? null,
-    },
-  }
-  return cache
+  lines.push('', 'Run market_search to fill or refresh the copy.')
+  return textResult(lines.join('\n'))
 }
 
-function popularity(entry) {
-  return Math.max(entry.stars ?? -1, entry.downloads ?? -1)
-}
+/* ---------- plugin ---------- */
 
-function categoryLabel(entry) {
-  return entry.categories.join('/')
-}
-
-function summaryLine(entry) {
-  const one = pickText(entry.description, 'zh', 'en')
-  return one.length > 200 ? `${one.slice(0, 197)}…` : one
-}
-
-/** What the entry actually is, and the two-step gate that keeps a foreign package out of Agnes. */
-function installPlan(entry) {
-  const kind = entry.kind === 'npm' ? 'npm 包' : 'git 检出（无 npm 包）'
-  return [
-    `最新版本：${entry.version}（${kind}）`,
-    `安装目标：${entry.target}`,
-    `先校验：agh package inspect ${entry.target}`,
-    `校验通过（含 agnes 清单）后：agh plugins add ${entry.target}`,
-    '目录面向另一个宿主，多数条目没有 agnes 清单，校验不通过就不能装进 Agnes。',
-  ].join('\n')
-}
-
-function formatHit(entry, index) {
-  const signals = []
-  if (entry.stars !== null) signals.push(`${entry.stars} stars`)
-  if (entry.downloads !== null) signals.push(`${entry.downloads} 次下载`)
-  const lines = [`${index}. ${entry.name} v${entry.version} — ${categoryLabel(entry)}${signals.length ? ` — ${signals.join('，')}` : ''}`]
-  const summary = summaryLine(entry)
-  if (summary) lines.push(`   ${summary}`)
-  lines.push(`   安装目标：${entry.target}`)
-  if (entry.repo) lines.push(`   仓库：${entry.repo}`)
-  return lines.join('\n')
-}
-
-function matches(entry, needle) {
-  if (!needle) return true
-  return [
-    entry.name,
-    entry.description.en,
-    entry.description.zh,
-    entry.categories.join(' '),
-    entry.keywords.join(' '),
-    entry.repo,
-  ].join(' ').toLowerCase().includes(needle)
-}
-
-const searchParameters = {
-  [Kind]: 'Object',
-  type: 'object',
-  properties: {
-    query: { [Kind]: 'String', type: 'string', maxLength: 200, [Optional]: true, description: '关键词，匹配名称、说明、分类、标签与仓库地址' },
-    category: { [Kind]: 'String', type: 'string', maxLength: 60, [Optional]: true, description: '按分类过滤，例如 ui / theme / workflow' },
-    sort: { [Kind]: 'String', type: 'string', enum: ['relevance', 'stars', 'downloads', 'name'], [Optional]: true },
-    limit: { [Kind]: 'Number', type: 'number', minimum: 1, maximum: MAX_RESULTS, [Optional]: true },
-  },
-  required: [],
-  additionalProperties: false,
-}
-
-const pluginParameters = {
-  [Kind]: 'Object',
-  type: 'object',
-  properties: {
-    name: { [Kind]: 'String', type: 'string', maxLength: 200, [Optional]: true, description: '目录里的条目名或安装目标' },
-  },
-  required: [],
-  additionalProperties: false,
-}
-
-const categoryParameters = {
-  [Kind]: 'Object',
-  type: 'object',
-  properties: {
-    limit: { [Kind]: 'Number', type: 'number', minimum: 1, maximum: MAX_RESULTS, [Optional]: true },
-  },
-  required: [],
-  additionalProperties: false,
-}
-
-const readOnlyMeta = {
-  isReadOnly: true,
-  isDestructive: false,
-  isConcurrencySafe: true,
-  isOpenWorld: true,
-}
-
-const installParameters = {
-  [Kind]: 'Object',
-  type: 'object',
-  properties: {
-    name: { [Kind]: 'String', type: 'string', minLength: 1, maxLength: 200, description: '目录里的条目名或安装目标' },
-    dryRun: { [Kind]: 'Boolean', type: 'boolean', [Optional]: true, description: '只做清单校验，不执行安装' },
-  },
-  required: ['name'],
-  additionalProperties: false,
-}
-
-const installMeta = {
-  isReadOnly: false,
-  isDestructive: true,
-  isConcurrencySafe: false,
-  isOpenWorld: true,
-}
-
-const runAghAsync = promisify(execFile)
-
-/** Run the host' own package manager and report both streams, never throwing. */
-async function runAgh(args) {
-  const bin = process.env.AGH_BIN || 'agh'
-  try {
-    const result = await runAghAsync(bin, args, {
-      timeout: 120_000,
-      maxBuffer: 4 * 1024 * 1024,
-      env: process.env,
-    })
-    return { ok: true, code: 0, output: `${result.stdout ?? ''}${result.stderr ?? ''}`.trim() }
-  } catch (error) {
-    const stdout = typeof error?.stdout === 'string' ? error.stdout : ''
-    const stderr = typeof error?.stderr === 'string' ? error.stderr : ''
-    const code = typeof error?.code === 'number' ? error.code : 1
-    return { ok: false, code, output: `${stdout}${stderr}`.trim() || (error?.message ?? String(error)) }
-  }
-}
-
-const SEARCH_USAGE =
-  'market_search 需要至少一个条件：query（关键词）或 category（分类）。\n' +
-  '例：market_search({"query":"通知"})，或 market_search({"category":"theme","sort":"stars"})。'
-
-const PLUGIN_USAGE =
-  'market_plugin 需要条目名：market_plugin({"name":"条目名"})。\n' +
-  '先用 market_search 找一个条目，再把它的 name 传进来。'
-
-const SKILL_URL = new URL('./SKILL.md', import.meta.url)
-
-const SKILL_DESCRIPTION =
-  '在公开社区插件目录里按关键词或分类找插件、读条目详情、看清安装目标；目录检索只读，安装走带 agnes 清单校验的 market_install。'
+const readMeta = { isReadOnly: true, isDestructive: false, isConcurrencySafe: true, isOpenWorld: true }
+const localMeta = { isReadOnly: true, isDestructive: false, isConcurrencySafe: true, isOpenWorld: false }
 
 export const main = {
-  inject: ['tools', 'skills'],
+  name: 'market',
   apply(ctx) {
     ctx.tools.register({
       name: 'market_search',
       description:
-        'Search the curated community plugin index by keyword or category; returns the newest version, popularity, install target and repository. Read-only: it reads a public JSON index and never installs or enables anything.',
-      parameters: searchParameters,
-      meta: readOnlyMeta,
-      async execute({ query, category, sort = 'relevance', limit = 10 } = {}) {
-        const needle = typeof query === 'string' ? query.trim().toLowerCase() : ''
-        const wanted = typeof category === 'string' ? category.trim().toLowerCase() : ''
-        if (!needle && !wanted) return failure(SEARCH_USAGE)
-        try {
-          const { entries, meta } = await loadIndex()
-          let hits = entries.filter((entry) => {
-            if (wanted && !entry.categories.some((value) => value.toLowerCase() === wanted)) return false
-            return matches(entry, needle)
-          })
-          if (sort === 'name') {
-            hits = [...hits].sort((a, b) => a.name.localeCompare(b.name))
-          } else if (sort === 'stars') {
-            hits = [...hits].sort((a, b) => (b.stars ?? -1) - (a.stars ?? -1))
-          } else if (sort === 'downloads') {
-            hits = [...hits].sort((a, b) => (b.downloads ?? -1) - (a.downloads ?? -1))
-          } else {
-            hits = [...hits].sort((a, b) => {
-              const exact = Number(b.name.toLowerCase() === needle) - Number(a.name.toLowerCase() === needle)
-              return exact !== 0 ? exact : popularity(b) - popularity(a)
-            })
-          }
-          const asked = [needle ? `关键词「${query}」` : '', wanted ? `分类「${category}」` : ''].filter(Boolean).join(' + ')
-          if (hits.length === 0) {
-            return text(
-              `目录里没有匹配 ${asked} 的插件。\n` +
-                `目录共 ${meta.count} 条（format ${meta.format ?? '?'}）。\n` +
-                `下一步：换一个更短的关键词，或只用 category 参数按分类浏览（market_categories 可列出分类）。`,
-            )
-          }
-          const shown = hits.slice(0, Math.max(1, Math.min(Number(limit) || 10, MAX_RESULTS)))
-          const body = shown.map((entry, index) => formatHit(entry, index + 1)).join('\n\n')
-          return text(
-            `目录命中 ${hits.length} 条，显示前 ${shown.length} 条（共 ${meta.count} 条）：\n\n${body}\n\n` +
-              '以上为只读结果；条目来自面向另一个宿主的目录，装进 Agnes 前必须用 agh package inspect 确认它带 agnes 清单。',
-          )
-        } catch (error) {
-          return failure(error?.message ?? `搜索失败：${String(error)}`)
-        }
-      },
+        'Search the public community plugin catalog by what the user wants ("notifications", "图片生成"), narrowing by category id or a declared capability. Returns a ranked table with the install target of each entry. Reads the live catalog, or a cached copy up to AGHMARKET_CACHE_TTL_MS old.',
+      parameters: obj(
+        {
+          query: str('What the plugin should do, in English or Chinese. Filler words are dropped and common intents expand to their synonyms.'),
+          category: str('Category id from market_categories, for example "ui".'),
+          capability: str('Only entries that declare this capability: shell, network, fs-read, fs-write, env or llm.'),
+          language: str('Description language for the extra lines: "en" (default) or "zh".'),
+          sort: str('relevance (default when a query is given), stars, downloads (default without a query) or fresh.'),
+          limit: int('Rows to return, 1-30 (default 10).', 1, MAX_LIMIT),
+          refresh: bool('Refetch the catalog instead of using the cached copy.'),
+        },
+        [],
+      ),
+      meta: readMeta,
+      execute: guarded(searchTool),
     })
 
     ctx.tools.register({
-      name: 'market_plugin',
+      name: 'market_show',
       description:
-        'Show one community index entry: Chinese and English description, category, newest version, popularity, repository and the exact install target with its manifest check. Read-only.',
-      parameters: pluginParameters,
-      meta: readOnlyMeta,
-      async execute({ name } = {}) {
-        const wanted = typeof name === 'string' ? name.trim().toLowerCase() : ''
-        if (!wanted) return failure(PLUGIN_USAGE)
-        try {
-          const { entries } = await loadIndex()
-          const entry =
-            entries.find((item) => item.name.toLowerCase() === wanted) ||
-            entries.find((item) => item.target.toLowerCase() === wanted) ||
-            entries.find((item) => item.name.toLowerCase().includes(wanted)) ||
-            null
-          if (!entry) {
-            return failure(
-              `目录里没有名为「${name}」的插件。\n` +
-                '下一步：先用 market_search 用关键词搜一次；新发布的条目通常要一天才会被目录收录。',
-            )
-          }
-          const lines = [
-            `${entry.name}${entry.author ? `（${entry.author}）` : ''}`,
-            `分类：${categoryLabel(entry)}`,
-          ]
-          const zh = pickText(entry.description, 'zh')
-          const en = pickText(entry.description, 'en')
-          if (zh) lines.push(`中文说明：${zh}`)
-          if (en) lines.push(`English: ${en}`)
-          if (entry.stars !== null) lines.push(`GitHub stars：${entry.stars}`)
-          if (entry.downloads !== null) lines.push(`下载量：${entry.downloads}`)
-          if (entry.keywords.length) lines.push(`关键词：${entry.keywords.join(', ')}`)
-          if (entry.repo) lines.push(`仓库：${entry.repo}`)
-          if (entry.page) lines.push(`目录页：${entry.page}`)
-          lines.push(installPlan(entry))
-          return text(lines.join('\n'))
-        } catch (error) {
-          return failure(error?.message ?? `读取条目失败：${String(error)}`)
-        }
-      },
+        'Show one catalog entry in full: repository, npm package, catalog version, stars, downloads, declared capabilities and red lines, plus the AGH install command derived from its install target.',
+      parameters: obj(
+        {
+          name: str('Plugin name, npm package name or owner/repo.'),
+          language: str('Preferred description language: "en" (default) or "zh".'),
+          refresh: bool('Refetch the catalog instead of using the cached copy.'),
+        },
+        ['name'],
+      ),
+      meta: readMeta,
+      execute: guarded(showTool),
     })
 
     ctx.tools.register({
       name: 'market_categories',
-      description:
-        'List the categories of the curated community plugin index with how many entries each has. Read-only.',
-      parameters: categoryParameters,
-      meta: readOnlyMeta,
-      async execute({ limit } = {}) {
-        try {
-          const { entries, categories } = await loadIndex()
-          const counts = new Map()
-          for (const entry of entries) {
-            for (const category of entry.categories) counts.set(category, (counts.get(category) ?? 0) + 1)
-          }
-          const rows = [...counts.entries()]
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, Math.max(1, Math.min(Number(limit) || 30, 60)))
-            .map(([id, count]) => `- ${id}${categories[id] ? `（${categories[id]}）` : ''}：${count} 条`)
-          return text(`目录分类（按条目数排序）：\n${rows.join('\n')}\n\n用 market_search({"category":"<分类 id>"}) 浏览其中一个分类。`)
-        } catch (error) {
-          return failure(error?.message ?? `读取分类失败：${String(error)}`)
-        }
-      },
+      description: 'List the catalog categories with the number of plugins in each, so a search can be narrowed by category id.',
+      parameters: obj(
+        {
+          language: str('Label language: "en" (default) or "zh".'),
+          limit: int('Rows to return, up to 30.', 1, MAX_LIMIT),
+          refresh: bool('Refetch the catalog instead of using the cached copy.'),
+        },
+        [],
+      ),
+      meta: readMeta,
+      execute: guarded(categoriesTool),
     })
 
     ctx.tools.register({
-      name: 'market_install',
+      name: 'market_target',
       description:
-        'Install one catalog entry on Agnes after confirming it declares an agnes manifest: runs `agh package inspect`, then `agh plugins add`, and returns both outputs. Changes the machine only after the manifest check passes.',
-      parameters: installParameters,
-      meta: installMeta,
-      async execute({ name, dryRun = false } = {}) {
-        const wanted = typeof name === 'string' ? name.trim().toLowerCase() : ''
-        if (!wanted) return failure('market_install 需要条目名：market_install({"name":"条目名"})。先用 market_search 找一个条目。')
-        try {
-          const { entries } = await loadIndex()
-          // Exact name or exact install target only: a destructive action must
-          // never resolve a partial name to somebody else's package.
-          const entry = entries.find((item) => item.name.toLowerCase() === wanted)
-            ?? entries.find((item) => item.target.toLowerCase() === wanted)
-            ?? null
-          if (entry === null) {
-            const near = entries
-              .filter((item) => item.name.toLowerCase().includes(wanted))
-              .slice(0, 8)
-              .map((item) => `- ${item.name} v${item.version}（${item.target}）`)
-            return failure(
-              `没有名为「${name}」的精确条目，未做任何变更。\n` +
-                (near.length > 0
-                  ? `相似候选（请用完整条目名重试）：\n${near.join('\n')}`
-                  : '下一步：先用 market_search 按关键词搜索，再把完整条目名传进来。'),
-            )
-          }
-          const inspect = await runAgh(['package', 'inspect', entry.target])
-          if (!inspect.ok) {
-            return failure(
-              `未安装：agh package inspect ${entry.target} 未通过（退出码 ${inspect.code}）。\n` +
-                '该条目没有可用的 agnes 清单，装进 Agnes 也无法加载；请改用仓库地址或另选条目。\n' +
-                inspect.output.slice(0, 2000),
-            )
-          }
-          if (dryRun) {
-            return text(`清单校验通过；dryRun 未做任何变更。\n将执行：agh plugins add ${entry.target}\n\n${inspect.output.slice(0, 1500)}`)
-          }
-          const add = await runAgh(['plugins', 'add', entry.target, '--yes'])
-          const verify = await runAgh(['plugins', 'list'])
-          const body = [
-            add.ok ? `已执行：agh plugins add ${entry.target}` : `安装命令失败（退出码 ${add.code}）：agh plugins add ${entry.target}`,
-            '',
-            '安装输出：',
-            add.output.slice(0, 2000) || '(空)',
-            '',
-            '当前插件列表（确认条目在、且已启用）：',
-            verify.ok ? verify.output.slice(0, 2000) : `agh plugins list 失败：${verify.output.slice(0, 800)}`,
-          ].join('\n')
-          return add.ok ? text(body) : failure(body)
-        } catch (error) {
-          return failure(error?.message ?? `安装失败：${String(error)}`)
-        }
-      },
+        'Map a catalog install target to the exact AGH install command, without any network call: npm name, npm:name@version, owner/repo, Git URL, release archive or local folder. Reports the source kind, the pinned version and the review step.',
+      parameters: obj(
+        {
+          target: str('Catalog install target: npm name, owner/repo, Git URL, archive URL or local path.'),
+          version: str('Optional version or tag to pin, for npm targets.'),
+        },
+        ['target'],
+      ),
+      meta: localMeta,
+      execute: guarded(targetTool),
     })
 
-    const body = readFileSync(SKILL_URL, 'utf8')
-    ctx.skills.register({
-      name: 'plugin-market',
-      description: SKILL_DESCRIPTION,
-      body,
+    ctx.tools.register({
+      name: 'market_updates',
+      description:
+        'Compare installed packages with the versions the catalog publishes and return an install command per update. Read-only: it never changes an installation.',
+      parameters: obj(
+        {
+          packages: strList('Installed packages as "name", "name@version" or "npm:name@version".'),
+          refresh: bool('Refetch the catalog instead of using the cached copy.'),
+        },
+        ['packages'],
+      ),
+      meta: readMeta,
+      execute: guarded(updatesTool),
     })
+
+    ctx.tools.register({
+      name: 'market_status',
+      description:
+        'Report the catalog source, cache file, freshness window and last fetch, without any network request. Use it when a search refused for lack of a catalog.',
+      parameters: obj({}),
+      meta: localMeta,
+      execute: guarded(statusTool),
+    })
+
+    try {
+      const body = readSkillBody()
+      if (body && ctx.skills && typeof ctx.skills.register === 'function') {
+        ctx.skills.register({
+          name: 'market-browse-install',
+          description: 'Browse the plugin catalog by intent, check declared capabilities, and hand the user an exact install command instead of installing for them.',
+          body,
+        })
+      }
+    } catch (err) {
+      ctx.logger?.warn?.(`market-browse-install skill was not registered: ${err?.message || err}`)
+    }
   },
 }
+
+/**
+ * Read the bundled skill text at apply time.
+ *
+ * The builtin lookup keeps this module free of static `node:` imports, which
+ * is what lets the same file be imported for the offline market replay. When
+ * no filesystem is reachable the skill is simply skipped, and the tools still
+ * register.
+ */
+function readSkillBody() {
+  if (typeof process === 'undefined' || typeof process.getBuiltinModule !== 'function') return null
+  const fs = process.getBuiltinModule('node:fs')
+  const path = process.getBuiltinModule('node:path')
+  const url = process.getBuiltinModule('node:url')
+  if (!fs || !path || !url) return null
+  const here = path.dirname(url.fileURLToPath(import.meta.url))
+  return fs.readFileSync(path.join(here, 'skills', 'market-browse-install', 'SKILL.md'), 'utf8')
+}
+
+export const plugin = main

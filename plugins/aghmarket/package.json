@@ -1,67 +1,91 @@
 {
   "name": "aghmarket",
-  "version": "1.89.1",
-  "description": "在对话里逛公开社区插件目录：按关键词或分类搜索、查看条目详情与安装目标，先校验 agnes 清单再执行安装；右侧栏面板只读，安装工具会改动机器环境。 · Browse a public community plugin index from chat: search, inspect an entry and its install target, and install only after the agnes-manifest check; the sidebar panel is read-only, the install tool changes the machine.",
-  "type": "module",
+  "version": "1.89.4",
+  "description": "Browse, search and vet community plugins of the public catalog from chat, then turn any catalog entry into the exact AGH install command. · 在对话里逛插件市场：搜索、比较权限、把条目换算成精确的 AGH 安装命令。",
   "license": "MIT",
+  "type": "module",
   "exports": "./index.mjs",
   "files": [
     "index.mjs",
-    "client",
-    "SKILL.md",
-    "assets/logo.svg",
+    "lib",
+    "skills",
+    "test",
     "README.md",
     "LICENSE"
   ],
   "engines": {
-    "agh": ">=0.1.0 <0.2.0"
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=24.0.0"
   },
   "keywords": [
     "marketplace",
-    "market",
-    "plugin-manager",
+    "plugin-market",
     "catalog",
-    "discovery"
+    "discovery",
+    "search",
+    "install",
+    "plugin"
   ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
   "agnes": {
     "plugins": [
       {
         "export": "main",
         "apiRange": "^5.0.0",
-        "id": "ext:aghmarket/main",
         "inject": [
           "tools",
           "skills"
         ],
         "metadata": {
-          "displayName": "插件市场",
-          "summary": "搜索社区插件目录、查看条目详情，按 agnes 清单门禁安装，并提供只读的右侧栏市场面板。",
-          "description": "四个工具、一份技能和一个右侧栏市场面板：market_search 按关键词或分类查找，market_plugin 展示单个条目的中英文说明、最新 SemVer 版本、仓库、热度与安装目标，market_categories 列出分类与条目数，market_install 先跑 agh package inspect 校验 agnes 清单、通过后再执行 agh plugins add 并用 agh plugins list 回读结果（会改动机器环境，isDestructive 为 true，支持 dryRun）。面板只读，负责浏览、筛选与收藏。",
+          "displayName": "Plugin market",
+          "summary": "Search the public plugin catalog, compare declared permissions, and map any entry to an AGH install command.",
+          "description": "Brings the community plugin catalog into chat: keyword and synonym search over the live catalog, per-entry detail with declared capabilities, and a deterministic mapping from catalog targets to AGH install commands.",
           "locales": {
             "zh-CN": {
               "displayName": "插件市场",
-              "summary": "搜索社区插件目录、查看条目详情，按 agnes 清单门禁安装，并提供只读的右侧栏市场面板。",
-              "description": "四个工具、一份技能和一个右侧栏市场面板：market_search 按关键词或分类查找，market_plugin 展示单个条目的中英文说明、最新 SemVer 版本、仓库、热度与安装目标，market_categories 列出分类与条目数，market_install 先跑 agh package inspect 校验 agnes 清单、通过后再执行 agh plugins add 并用 agh plugins list 回读结果（会改动机器环境，isDestructive 为 true，支持 dryRun）。面板只读，负责浏览、筛选与收藏。"
+              "summary": "搜索公共插件目录、比较声明权限，并把任意条目换算成 AGH 安装命令。",
+              "description": "把社区插件目录搬进对话：支持关键词与同义词搜索、单条详情与声明权限，以及把目录条目确定性地换算成 AGH 安装命令。"
             }
           }
         }
       }
     ],
+    "metadata": {
+      "displayName": "Plugin market",
+      "summary": "Search the public plugin catalog, compare declared permissions, and map any entry to an AGH install command.",
+      "description": "Brings the community plugin catalog into chat: keyword and synonym search over the live catalog, per-entry detail with declared capabilities, and a deterministic mapping from catalog targets to AGH install commands.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "插件市场",
+          "summary": "搜索公共插件目录、比较声明权限，并把任意条目换算成 AGH 安装命令。",
+          "description": "把社区插件目录搬进对话：支持关键词与同义词搜索、单条详情与声明权限，以及把目录条目确定性地换算成 AGH 安装命令。"
+        }
+      }
+    },
     "provides": [
       "tool",
-      "skills",
-      "ui"
+      "skills"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "globe",
+    "zh": [
+      "把插件目录里的条目换算成 AGH 安装命令",
+      "输入 npm:example-plugin@1.2.0",
+      "返回 agh package add npm:example-plugin@1.2.0，并标注来源、固定版本与复核提示"
     ],
-    "clientDescriptors": [
-      {
-        "rowId": "ext:aghmarket/main",
-        "path": "./client/agnes.client.json"
+    "en": [
+      "Turn a catalog entry into the exact AGH install command",
+      "Input npm:example-plugin@1.2.0",
+      "Returns agh package add npm:example-plugin@1.2.0 with the source kind, the pinned version and a review note"
+    ],
+    "tool": {
+      "name": "market_target",
+      "input": {
+        "target": "npm:example-plugin@1.2.0"
       }
-    ],
-    "metadata": {
-      "displayName": "插件市场",
-      "summary": "搜索社区插件目录、查看条目详情，按 agnes 清单门禁安装，并提供只读的右侧栏市场面板。",
-      "description": "四个工具、一份技能和一个右侧栏市场面板：market_search 按关键词或分类查找，market_plugin 展示单个条目的中英文说明、最新 SemVer 版本、仓库、热度与安装目标，market_categories 列出分类与条目数，market_install 先跑 agh package inspect 校验 agnes 清单、通过后再执行 agh plugins add 并用 agh plugins list 回读结果（会改动机器环境，isDestructive 为 true，支持 dryRun）。面板只读，负责浏览、筛选与收藏。"
     }
   }
 }
