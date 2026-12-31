@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@yunmiao/studymate",
+  "version": "2.2.1",
+  "canonicalId": "npm:@yunmiao/studymate@2.2.1",
+  "originRepo": "Miaotofu01/Study-Mate",
+  "sourceDigest": "sha256:1437a5463fac0910f224c4901702d310ec0eb05bd740214f5eabe3d87c5c2527",
+  "candidateDigest": "sha256:574211c968258a0346d2fd2166db180ce42329709e73104a398cf8025edc1612"
+}
