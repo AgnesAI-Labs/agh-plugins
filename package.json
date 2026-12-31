@@ -1,0 +1,105 @@
+{
+  "name": "@model-go/agh-modelgo-provider",
+  "version": "0.16.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "ModelGo model provider for AGH: the ModelGo model catalog in the picker, a streaming OpenAI-compatible adapter with tool calls, reasoning and image input, image generation, and site diagnostics.",
+  "author": "modelgo",
+  "engines": {
+    "node": ">=24.10",
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "data",
+    "icon.png",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@agnes/plugin-runtime": "0.0.0",
+    "@agnes/extension-api": "^5.0.0",
+    "@sinclair/typebox": "0.34.33"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "id": "ext:@model-go/agh-modelgo-provider/main",
+        "inject": [
+          "tools",
+          "providers"
+        ],
+        "configSchema": {
+          "type": "object",
+          "properties": {
+            "baseURL": {
+              "type": "string",
+              "default": "https://api.modelgo.ai"
+            },
+            "apiKeyEnv": {
+              "type": "string",
+              "default": "MODELGO_API_KEY"
+            },
+            "catalogTtlMs": {
+              "type": "integer",
+              "minimum": 10000,
+              "default": 600000
+            },
+            "imageModel": {
+              "type": "string",
+              "default": ""
+            },
+            "imageDir": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          "additionalProperties": false
+        },
+        "config": {
+          "baseURL": "https://api.modelgo.ai",
+          "apiKeyEnv": "MODELGO_API_KEY",
+          "catalogTtlMs": 600000,
+          "imageModel": "",
+          "imageDir": ""
+        },
+        "metadata": {
+          "displayName": "ModelGo provider",
+          "summary": "Serves ModelGo models over the protocol each model advertises, the catalog in the picker, and image generation.",
+          "description": "Serves the ModelGo model catalog to the model picker through a streaming OpenAI-compatible adapter, with image generation and site diagnostics.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "ModelGo 模型提供方",
+              "summary": "把 ModelGo 模型接入模型选择器，并支持图片生成。",
+              "description": "通过流式 OpenAI 兼容适配器把 ModelGo 模型目录接入模型选择器，并提供图片生成与站点诊断。"
+            }
+          }
+        },
+        "capabilities": {
+          "tools": {
+            "prefix": "",
+            "names": [
+              "modelgo_generate_image",
+              "modelgo_list_image_models",
+              "modelgo_list_models",
+              "modelgo_site_info"
+            ]
+          }
+        }
+      }
+    ],
+    "hostProvidedExternals": {
+      "@agnes/plugin-runtime": "0.0.0",
+      "@agnes/extension-api": "^5.0.0",
+      "@sinclair/typebox": "0.34.33"
+    },
+    "provides": [
+      "model-adapter",
+      "tool"
+    ]
+  }
+}

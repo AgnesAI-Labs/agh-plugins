@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@model-go/agh-modelgo-provider",
+  "version": "0.16.0",
+  "canonicalId": "npm:@model-go/dsh-modelgo-provider@0.16.0",
+  "originRepo": "modelgo/dsh-modelgo-provider",
+  "sourceDigest": "sha256:179ecb8b6376fc286c5629fa95770a330e5d0cf5c58c283d5b64bba8579060bc",
+  "candidateDigest": "sha256:9768c1cd196cdde3753daf17df9839ef988cc8c3eb193b6f3fb91af472b2f6cb"
+}

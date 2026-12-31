@@ -1,0 +1,455 @@
+{
+  "updated": "2026-12-23",
+  "currency": "USD",
+  "models": {
+    "deepseek-flash": {
+      "input": 0.15,
+      "output": 0.6,
+      "cache_read": 0.003,
+      "vendor": "DeepSeek",
+      "vendor_model": "DeepSeek-V4.1-Flash-1214",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "checked_on": "2026-12-25",
+      "peak_rule": "deepseek-cn-v1"
+    },
+    "deepseek-v4-pro": {
+      "input": 0.66,
+      "output": 1.98,
+      "cache_read": 0.022,
+      "vendor": "DeepSeek",
+      "vendor_model": "DeepSeek-V4-Pro-0813",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "checked_on": "2026-12-25",
+      "peak_rule": "deepseek-cn-v1"
+    }
+  },
+  "catalog_verified": {
+    "amazon.ergo-1.0": {
+      "currency": "USD",
+      "input": 1,
+      "output": 3,
+      "cache_read": 0.03
+    },
+    "claude-fable-5": {
+      "currency": "USD",
+      "input": 10,
+      "output": 50,
+      "cache_read": 1
+    },
+    "claude-fable-5.1": {
+      "currency": "USD",
+      "input": 10,
+      "output": 50,
+      "cache_read": 0.25
+    },
+    "claude-fable-5.2": {
+      "currency": "USD",
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.2
+    },
+    "claude-opus-4.6": {
+      "currency": "USD",
+      "input": 5,
+      "output": 25,
+      "cache_read": 0.5
+    },
+    "claude-opus-4.7": {
+      "currency": "USD",
+      "input": 5,
+      "output": 25,
+      "cache_read": 0.5
+    },
+    "claude-opus-4.8": {
+      "currency": "USD",
+      "input": 5,
+      "output": 25,
+      "cache_read": 0.5
+    },
+    "claude-opus-5": {
+      "currency": "USD",
+      "input": 5,
+      "output": 25,
+      "cache_read": 0.5
+    },
+    "claude-opus-5.5": {
+      "currency": "USD",
+      "input": 4,
+      "output": 20,
+      "cache_read": 0.2
+    },
+    "claude-sonnet-4.6": {
+      "currency": "USD",
+      "input": 3,
+      "output": 15,
+      "cache_read": 0.3
+    },
+    "claude-sonnet-5": {
+      "currency": "USD",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.2
+    },
+    "claude-sonnet-5.5": {
+      "currency": "USD",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.1
+    },
+    "gemini-3.1-flash-lite": {
+      "currency": "USD",
+      "input": 0.25,
+      "output": 1.5,
+      "cache_read": 0.025
+    },
+    "gemini-3.5-flash-lite": {
+      "currency": "USD",
+      "input": 0.3,
+      "output": 2.5,
+      "cache_read": 0.03
+    },
+    "gemini-4-argon": {
+      "currency": "USD",
+      "input": 4,
+      "output": 20,
+      "cache_read": 0.2
+    },
+    "glm-5": {
+      "currency": "CNY",
+      "input": 4,
+      "output": 18,
+      "cache_read": 1,
+      "vendor": "Z.ai",
+      "source": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "checked_on": "2026-12-26"
+    },
+    "glm-5.1": {
+      "currency": "CNY",
+      "input": 6,
+      "output": 24,
+      "cache_read": 1.3,
+      "vendor": "Z.ai",
+      "source": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "checked_on": "2026-12-26"
+    },
+    "glm-5.2": {
+      "currency": "CNY",
+      "input": 8,
+      "output": 28,
+      "cache_read": 2,
+      "vendor": "Z.ai",
+      "source": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "checked_on": "2026-12-26"
+    },
+    "glm-5.3": {
+      "currency": "CNY",
+      "input": 8,
+      "output": 28,
+      "cache_read": 2,
+      "vendor": "Z.ai",
+      "source": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "checked_on": "2026-12-26"
+    },
+    "glm-5.3-flash": {
+      "currency": "CNY",
+      "input": 0.8,
+      "output": 2.8,
+      "cache_read": 0.23,
+      "vendor": "Z.ai",
+      "source": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "checked_on": "2026-12-26"
+    },
+    "glm-5.4": {
+      "currency": "CNY",
+      "input": 8,
+      "output": 28,
+      "cache_read": 2,
+      "vendor": "Z.ai",
+      "source": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "checked_on": "2026-12-26"
+    },
+    "gpt-5.2": {
+      "currency": "USD",
+      "input": 1.75,
+      "output": 14,
+      "cache_read": 0.175
+    },
+    "gpt-5.3-codex": {
+      "currency": "USD",
+      "input": 1.75,
+      "output": 14,
+      "cache_read": 0.175
+    },
+    "gpt-5.4": {
+      "currency": "USD",
+      "input": 2.5,
+      "output": 15,
+      "cache_read": 0.25
+    },
+    "gpt-5.4-mini": {
+      "currency": "USD",
+      "input": 0.75,
+      "output": 4.5,
+      "cache_read": 0.075
+    },
+    "gpt-5.4-pro": {
+      "currency": "USD",
+      "input": 30,
+      "output": 180
+    },
+    "gpt-5.5": {
+      "currency": "USD",
+      "input": 5,
+      "output": 30,
+      "cache_read": 0.5
+    },
+    "gpt-5.6-luna": {
+      "currency": "USD",
+      "input": 0.2,
+      "output": 1.2,
+      "cache_read": 0.02
+    },
+    "gpt-5.6-terra": {
+      "currency": "USD",
+      "input": 2,
+      "output": 12,
+      "cache_read": 0.2
+    },
+    "gpt-6-astra": {
+      "currency": "USD",
+      "input": 10,
+      "output": 50,
+      "cache_read": 1
+    },
+    "gpt-6-luna": {
+      "currency": "USD",
+      "input": 0.1,
+      "output": 0.5,
+      "cache_read": 0.01
+    },
+    "gpt-6-sol": {
+      "currency": "USD",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.2
+    },
+    "gpt-6.1-sol": {
+      "currency": "USD",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.1
+    },
+    "gpt-6.1-terra": {
+      "currency": "USD",
+      "input": 1,
+      "output": 5,
+      "cache_read": 0.05
+    },
+    "gpt-6.2-astra": {
+      "currency": "USD",
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.4
+    },
+    "gpt-6.2-sol": {
+      "currency": "USD",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.1
+    },
+    "gpt-6.3-astra": {
+      "currency": "USD",
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.4
+    },
+    "grok-4.5": {
+      "currency": "USD",
+      "input": 2,
+      "output": 6
+    },
+    "grok-4.6": {
+      "currency": "USD",
+      "input": 2,
+      "output": 6,
+      "cache_read": 0.5
+    },
+    "grok-4.7": {
+      "currency": "USD",
+      "input": 2,
+      "output": 6,
+      "cache_read": 0.5
+    },
+    "kimi-k2.6": {
+      "currency": "CNY",
+      "input": 6.5,
+      "output": 27,
+      "cache_read": 1.1,
+      "vendor": "MoonshotAI",
+      "source": "https://platform.kimi.com/docs/pricing/chat",
+      "checked_on": "2026-12-26"
+    },
+    "kimi-k2.7-code": {
+      "currency": "CNY",
+      "input": 6.5,
+      "output": 27,
+      "cache_read": 1.3,
+      "vendor": "MoonshotAI",
+      "source": "https://platform.kimi.com/docs/pricing/chat",
+      "checked_on": "2026-12-26"
+    },
+    "kimi-k2.7-code-highspeed": {
+      "currency": "CNY",
+      "input": 13,
+      "output": 54,
+      "cache_read": 2.6,
+      "vendor": "MoonshotAI",
+      "source": "https://platform.kimi.com/docs/pricing/chat",
+      "checked_on": "2026-12-26"
+    },
+    "kimi-k3": {
+      "currency": "CNY",
+      "input": 20,
+      "output": 100,
+      "cache_read": 2,
+      "vendor": "MoonshotAI",
+      "source": "https://platform.kimi.com/docs/pricing/chat",
+      "checked_on": "2026-12-26"
+    },
+    "kimi-k3.1-pro": {
+      "currency": "CNY",
+      "input": 13,
+      "output": 68,
+      "cache_read": 1.3,
+      "vendor": "MoonshotAI",
+      "source": "https://platform.kimi.com/docs/pricing/chat",
+      "checked_on": "2026-12-26"
+    },
+    "kimi-k3.1-pro-highspeed": {
+      "currency": "CNY",
+      "input": 26,
+      "output": 136,
+      "cache_read": 1.3,
+      "vendor": "MoonshotAI",
+      "source": "https://platform.kimi.com/docs/pricing/chat",
+      "checked_on": "2026-12-26"
+    },
+    "minimax-m2.7": {
+      "currency": "CNY",
+      "input": 2.1,
+      "output": 8.4,
+      "cache_read": 0.42,
+      "vendor": "MiniMax",
+      "source": "https://models.dev/api.json",
+      "checked_on": "2026-12-26",
+      "unconfirmed": [
+        "input",
+        "output",
+        "cache_read"
+      ]
+    },
+    "minimax-m3": {
+      "currency": "CNY",
+      "input": 2.1,
+      "output": 8.4,
+      "cache_read": 0.42,
+      "vendor": "MiniMax",
+      "source": "https://platform.minimax.cn/docs/pricing/overview",
+      "checked_on": "2026-12-26"
+    },
+    "minimax-m3.1-flash": {
+      "currency": "CNY",
+      "input": 1,
+      "output": 4,
+      "cache_read": 0.1,
+      "vendor": "MiniMax",
+      "source": "https://platform.minimax.cn/docs/pricing/overview",
+      "checked_on": "2026-12-26"
+    },
+    "minimax-m4": {
+      "currency": "CNY",
+      "input": 5,
+      "output": 20,
+      "cache_read": 0.3,
+      "vendor": "MiniMax",
+      "source": "https://platform.minimax.cn/docs/pricing/overview",
+      "checked_on": "2026-12-26"
+    },
+    "qwen3.8-flash": {
+      "currency": "CNY",
+      "input": 0.8,
+      "output": 2.7,
+      "cache_read": 0.1,
+      "vendor": "Qwen",
+      "source": "https://help.aliyun.com/zh/model-studio/model-pricing",
+      "checked_on": "2026-12-26",
+      "unconfirmed": [
+        "cache_read"
+      ]
+    },
+    "qwen3.8-max": {
+      "currency": "CNY",
+      "input": 12,
+      "output": 36,
+      "cache_read": 1.5,
+      "vendor": "Qwen",
+      "source": "https://help.aliyun.com/zh/model-studio/model-pricing",
+      "checked_on": "2026-12-26",
+      "unconfirmed": [
+        "cache_read"
+      ]
+    },
+    "qwen4-35b-a3b": {
+      "currency": "CNY",
+      "input": 0.4,
+      "output": 2.4,
+      "cache_read": 0.02,
+      "vendor": "Qwen",
+      "source": "https://help.aliyun.com/zh/model-studio/model-pricing",
+      "checked_on": "2026-12-26",
+      "unconfirmed": [
+        "cache_read"
+      ]
+    },
+    "qwen4-max": {
+      "currency": "CNY",
+      "input": 10,
+      "output": 30,
+      "cache_read": 0.5,
+      "vendor": "Qwen",
+      "source": "https://help.aliyun.com/zh/model-studio/model-pricing",
+      "checked_on": "2026-12-26",
+      "unconfirmed": [
+        "cache_read"
+      ]
+    },
+    "step-3.7-flash": {
+      "currency": "CNY",
+      "input": 1.35,
+      "output": 8.1,
+      "cache_read": 0.27,
+      "vendor": "StepFun",
+      "source": "https://platform.stepfun.com/docs/zh/guides/pricing/details",
+      "checked_on": "2026-12-26"
+    },
+    "step-5": {
+      "currency": "CNY",
+      "input": 7,
+      "output": 20,
+      "cache_read": 0.7,
+      "vendor": "StepFun",
+      "source": "https://platform.stepfun.com/docs/zh/guides/pricing/details",
+      "checked_on": "2026-12-26"
+    },
+    "step-5-preview": {
+      "currency": "CNY",
+      "input": 7,
+      "output": 20,
+      "cache_read": 0.7,
+      "vendor": "StepFun",
+      "source": "https://platform.stepfun.com/docs/zh/guides/pricing/details",
+      "checked_on": "2026-12-26"
+    }
+  },
+  "catalog_overstated": []
+}
