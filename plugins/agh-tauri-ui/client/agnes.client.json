@@ -1,0 +1,16 @@
+{
+  "client": {
+    "id": "tauri-ui",
+    "entry": "./index.js",
+    "lifetime": "profile",
+    "slots": [
+      "sidebar.settings",
+      "shell.overlay",
+      "settings.general.item"
+    ],
+    "publicConfig": {
+      "title": "Settings",
+      "titleZh": "设置"
+    }
+  }
+}
