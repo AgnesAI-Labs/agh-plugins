@@ -1,0 +1,139 @@
+/* 小鲸鱼挂件：唯一一份样式表（client/agnes.client.json 的 styles 声明）。
+   类名与 client/index.js 渲染的结构一一对应：
+   .agh-whale > __head(> __whale, __title/__note) / __grid / __note / __bubble(> img, ul) / __actions(> button)
+   插槽：.agh-whale__tail (img + 今日消费)。 */
+
+.agh-whale {
+  --agh-whale-ink: var(--agh-fg, #1b2430);
+  --agh-whale-muted: var(--agh-muted, #5a6b80);
+  --agh-whale-line: rgba(24, 60, 120, 0.16);
+  --agh-whale-surface: rgba(24, 60, 120, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 420px;
+  padding: 18px;
+  color: var(--agh-whale-ink);
+  font: 13px/1.6 system-ui, "Noto Sans SC", sans-serif;
+}
+
+.agh-whale__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.agh-whale__whale {
+  width: 88px;
+  height: 88px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.agh-whale__title {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.agh-whale__grid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--agh-whale-line);
+  border-radius: 14px;
+  background: var(--agh-whale-surface);
+}
+
+.agh-whale__grid dt {
+  color: var(--agh-whale-muted);
+}
+
+.agh-whale__grid dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.agh-whale__note {
+  font-size: 12px;
+  color: var(--agh-whale-muted);
+}
+
+.agh-whale__bubble {
+  position: relative;
+  padding: 10px 64px 10px 12px;
+  border: 1px solid var(--agh-whale-line);
+  border-radius: 14px;
+  background: var(--agh-whale-surface);
+}
+
+.agh-whale__bubble img {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.agh-whale__bubble ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+}
+
+.agh-whale__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.agh-whale__actions button {
+  padding: 5px 12px;
+  border: 1px solid var(--agh-whale-line);
+  border-radius: 9px;
+  background: var(--agh-whale-surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.agh-whale__actions button:hover,
+.agh-whale__actions button:focus-visible {
+  background: rgba(24, 60, 120, 0.12);
+}
+
+.agh-whale__tail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--agh-whale-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.agh-whale__tail img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+/* 两种角色：冬装与普通款共用同一套结构，只换素材（灯箱里的色阶略作区分）。 */
+.agh-whale--winter {
+  --agh-whale-surface: rgba(96, 148, 210, 0.1);
+}
+
+.agh-whale--classic {
+  --agh-whale-surface: rgba(24, 60, 120, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agh-whale__actions button {
+    transition: none;
+  }
+}

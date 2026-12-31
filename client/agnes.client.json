@@ -1,0 +1,39 @@
+{
+  "client": {
+    "id": "whale-widget",
+    "entry": "./index.js",
+    "styles": [
+      "./index.css"
+    ],
+    "lifetime": "profile",
+    "slots": [
+      "conversation.chat.turnTail"
+    ],
+    "homeEntries": [
+      {
+        "id": "whale-widget",
+        "placement": "secondary",
+        "navigation": {
+          "title": "小鲸鱼余额挂件",
+          "titles": {
+            "zh-CN": "小鲸鱼余额挂件",
+            "en": "Whale balance widget"
+          },
+          "icon": "sparkles",
+          "order": 70
+        }
+      }
+    ],
+    "publicConfig": {
+      "seedOnly": true,
+      "settings": {
+        "theme": "winter",
+        "sound": true
+      }
+    },
+    "services": [
+      "whale.state"
+    ],
+    "projections": []
+  }
+}
