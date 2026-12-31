@@ -1,0 +1,86 @@
+{
+  "name": "agh-tauri",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Desktop shell bridge helper: link safety, native open, atomic file handoff and OpenCode session header routing.",
+  "author": "Hairyf <wwu710632@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/dsh-tauri/deepseek-harness-desktop/tree/main/packages/builtin-plugin-tauri",
+  "keywords": [
+    "plugin",
+    "tauri",
+    "desktop",
+    "bridge"
+  ],
+  "exports": "./index.mjs",
+  "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24",
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Desktop shell bridge",
+          "summary": "Checks links, opens native targets and inspects OpenCode header routing for desktop shell sessions.",
+          "description": "Checks link safety, opens validated native targets and explains OpenCode session header routing for desktop shell sessions.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "桌面壳桥接",
+              "summary": "检查链接、打开原生目标，并判断 OpenCode 会话头是否适用。",
+              "description": "校验外链安全、打开已验证的原生目标，并说明 OpenCode 会话请求头的适用条件。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Desktop shell bridge",
+      "summary": "Checks links, opens native targets and inspects OpenCode header routing for desktop shell sessions.",
+      "description": "Checks link safety, opens validated native targets and explains OpenCode session header routing for desktop shell sessions.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "桌面壳桥接",
+          "summary": "检查链接、打开原生目标，并判断 OpenCode 会话头是否适用。",
+          "description": "校验外链安全、打开已验证的原生目标，并说明 OpenCode 会话请求头的适用条件。"
+        }
+      }
+    },
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "globe",
+    "zh": [
+      "检查一个外链是否安全可打开",
+      "输入 https://example.com/docs 检查协议与规范化地址",
+      "返回安全标记 true 与规范化后的 https 地址"
+    ],
+    "en": [
+      "Check whether an inbound link is safe to open",
+      "Input https://example.com/docs to inspect protocol and normalized address",
+      "Returns a true safety flag and the normalized https address"
+    ],
+    "tool": {
+      "name": "desktop_link_check",
+      "input": {
+        "url": "https://example.com/docs"
+      }
+    }
+  }
+}
