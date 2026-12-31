@@ -1,0 +1,101 @@
+{
+  "name": "agh-tauri-ui",
+  "version": "1.0.0",
+  "description": "AGH web client settings sidebar shell: a searchable settings rail over the host dialog, plus read-only tools that validate desktop paths and resolve the settings navigation state.",
+  "type": "module",
+  "license": "MIT",
+  "icon": "icon.svg",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "client",
+    "skills",
+    "README.md",
+    "README.zh.md",
+    "LICENSE",
+    "icon.svg"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "peerDependencies": {
+    "react": "18.3.1"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "id": "ext:agh-tauri-ui/main",
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "runtime": "in-process",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "capabilities": {
+          "ui": true
+        },
+        "metadata": {
+          "displayName": "Desktop settings sidebar",
+          "summary": "A settings rail with search, section ordering and a resizable width, plus read-only desktop path validation.",
+          "description": "Ports the desktop settings sidebar: a sidebar trigger opens a full-screen settings rail with search, ordered sections and a draggable 264-420 px width; read-only tools validate absolute desktop paths and resolve the same navigation state.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "桌面设置侧栏",
+              "summary": "带搜索、分区排序与可调宽度的设置侧栏，并提供只读的桌面路径校验。",
+              "description": "移植桌面设置侧栏：侧栏按钮打开全屏设置导航，支持搜索、按 order 排序的分区与 264-420 像素拖拽宽度；只读工具校验绝对桌面路径并复算同一套导航状态。"
+            }
+          }
+        }
+      }
+    ],
+    "clientDescriptors": [
+      {
+        "rowId": "ext:agh-tauri-ui/main",
+        "path": "./client/agnes.client.json"
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "ui"
+    ],
+    "metadata": {
+      "displayName": "Desktop settings sidebar",
+      "summary": "Searchable, resizable settings rail and desktop path validation.",
+      "description": "Settings sidebar shell for the AGH web client with ordered sections, search, a draggable rail width, a Desktop general item and two read-only tools.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "桌面设置侧栏",
+          "summary": "可搜索、可调宽度的设置侧栏与桌面路径校验。",
+          "description": "AGH Web 客户端的设置侧栏外壳：分区排序、搜索、可拖拽栏宽、桌面通用项，以及两个只读工具。"
+        }
+      }
+    }
+  },
+  "aghMarketExample": {
+    "icon": "sparkles",
+    "theme": "light",
+    "zh": [
+      "检查 /data 是否为桌面端可打开的绝对目录路径",
+      "path=/data",
+      "返回 ok，并说明当前主机没有桌面壳的文件夹打开通道"
+    ],
+    "en": [
+      "Check that /data is an absolute directory path the desktop shell could open",
+      "path=/data",
+      "Returns ok and states that this host has no desktop shell folder-open channel"
+    ],
+    "tool": {
+      "name": "desktop_path_check",
+      "input": {
+        "path": "/tmp"
+      }
+    }
+  }
+}
