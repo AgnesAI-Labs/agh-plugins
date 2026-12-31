@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "aghmarket",
+  "version": "1.89.4",
+  "canonicalId": "npm:dshmarket@1.89.4",
+  "originRepo": "dsh-market/dsh-market",
+  "sourceDigest": "sha256:16c3474b0a83012b7fa61e3c3d1081bb1b4654c261c8aa14a7e10215af8fbb00",
+  "candidateDigest": "sha256:6f406acff826eac898cc214e32a835d331292bf5b46f1400b1faf7fff61b59c1"
+}

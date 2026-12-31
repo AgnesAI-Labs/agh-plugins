@@ -1,0 +1,91 @@
+{
+  "name": "aghmarket",
+  "version": "1.89.4",
+  "description": "Browse, search and vet community plugins of the public catalog from chat, then turn any catalog entry into the exact AGH install command. · 在对话里逛插件市场：搜索、比较权限、把条目换算成精确的 AGH 安装命令。",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "test",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=24.0.0"
+  },
+  "keywords": [
+    "marketplace",
+    "plugin-market",
+    "catalog",
+    "discovery",
+    "search",
+    "install",
+    "plugin"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "Plugin market",
+          "summary": "Search the public plugin catalog, compare declared permissions, and map any entry to an AGH install command.",
+          "description": "Brings the community plugin catalog into chat: keyword and synonym search over the live catalog, per-entry detail with declared capabilities, and a deterministic mapping from catalog targets to AGH install commands.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "插件市场",
+              "summary": "搜索公共插件目录、比较声明权限，并把任意条目换算成 AGH 安装命令。",
+              "description": "把社区插件目录搬进对话：支持关键词与同义词搜索、单条详情与声明权限，以及把目录条目确定性地换算成 AGH 安装命令。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Plugin market",
+      "summary": "Search the public plugin catalog, compare declared permissions, and map any entry to an AGH install command.",
+      "description": "Brings the community plugin catalog into chat: keyword and synonym search over the live catalog, per-entry detail with declared capabilities, and a deterministic mapping from catalog targets to AGH install commands.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "插件市场",
+          "summary": "搜索公共插件目录、比较声明权限，并把任意条目换算成 AGH 安装命令。",
+          "description": "把社区插件目录搬进对话：支持关键词与同义词搜索、单条详情与声明权限，以及把目录条目确定性地换算成 AGH 安装命令。"
+        }
+      }
+    },
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "globe",
+    "zh": [
+      "把插件目录里的条目换算成 AGH 安装命令",
+      "输入 npm:example-plugin@1.2.0",
+      "返回 agh package add npm:example-plugin@1.2.0，并标注来源、固定版本与复核提示"
+    ],
+    "en": [
+      "Turn a catalog entry into the exact AGH install command",
+      "Input npm:example-plugin@1.2.0",
+      "Returns agh package add npm:example-plugin@1.2.0 with the source kind, the pinned version and a review note"
+    ],
+    "tool": {
+      "name": "market_target",
+      "input": {
+        "target": "npm:example-plugin@1.2.0"
+      }
+    }
+  }
+}
