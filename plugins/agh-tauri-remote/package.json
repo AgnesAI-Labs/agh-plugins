@@ -1,0 +1,117 @@
+{
+  "name": "agh-tauri-remote",
+  "type": "module",
+  "version": "0.6.7",
+  "description": "SSH remote-host management for AGH: machine records, ~/.ssh/config discovery, connection tests, host-key trust on first use, remote AGH web instance start/restart, loopback tunnels, remote core install and plugin/skill sync.",
+  "author": "Hairyf <wwu710632@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/dsh-tauri/deepseek-harness-desktop/tree/main/packages/dsh-tauri-remote",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dsh-tauri/deepseek-harness-desktop.git"
+  },
+  "exports": "./index.mjs",
+  "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "keywords": [
+    "plugin",
+    "remote",
+    "ssh",
+    "tunnel",
+    "host"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=24.10"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "id": "ext:tauri-remote/main",
+        "apiRange": "^5.0.0",
+        "runtime": "in-process",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "capabilities": {
+          "tools": {
+            "prefix": "remote_",
+            "names": [
+              "remote_machines_list",
+              "remote_machine_save",
+              "remote_machine_remove",
+              "remote_machine_test",
+              "remote_host_trust",
+              "remote_tunnel_start",
+              "remote_tunnel_stop",
+              "remote_instance_probe",
+              "remote_machine_connect",
+              "remote_machine_disconnect",
+              "remote_machine_restart",
+              "remote_core_list",
+              "remote_core_install",
+              "remote_sync_preview",
+              "remote_sync_apply",
+              "remote_settings"
+            ]
+          }
+        },
+        "metadata": {
+          "displayName": "Remote SSH hosts",
+          "summary": "Manage SSH machines, start the remote instance, tunnel it, install its core and push plugins and skills.",
+          "description": "SSH remote-host management for AGH: machine records, ~/.ssh/config discovery, connection tests, host-key trust on first use, remote AGH web instance start/restart, loopback tunnels, remote core install and plugin/skill sync.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "远程 SSH 主机",
+              "summary": "管理 SSH 机器、拉起远端实例、打通隧道、安装内核并推送插件与技能。",
+              "description": "机器记录、ssh 配置发现、连通性测试、首次使用信任、远端实例启动与重启、回环隧道、远端内核安装以及插件与技能同步。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Remote SSH hosts",
+      "summary": "Manage SSH machines, start the remote instance, tunnel it, install its core and push plugins and skills.",
+      "description": "SSH remote-host management for AGH: machine records, ~/.ssh/config discovery, connection tests, host-key trust on first use, remote AGH web instance start/restart, loopback tunnels, remote core install and plugin/skill sync.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "远程 SSH 主机",
+          "summary": "管理 SSH 机器、拉起远端实例、打通隧道、安装内核并推送插件与技能。",
+          "description": "机器记录、ssh 配置发现、连通性测试、首次使用信任、远端实例启动与重启、回环隧道、远端内核安装以及插件与技能同步。"
+        }
+      }
+    },
+    "provides": [
+      "tool"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "globe",
+    "theme": "dark",
+    "tool": {
+      "name": "remote_machines_list",
+      "input": {
+        "includeDiscovered": true
+      }
+    },
+    "zh": [
+      "列出我配置的远程机器，并把 ~/.ssh/config 里能发现的 Host 一起显示出来。",
+      "输入：includeDiscovered=true（未配置任何机器时列出 ssh 配置发现的主机）",
+      "返回一张机器清单表：已配置机器的名称/主机/端口/用户/远端端口/隧道状态，以及仅由 ssh 配置发现的候选主机名。"
+    ],
+    "en": [
+      "List my saved remote machines and show the Host entries discoverable from ~/.ssh/config.",
+      "Input: includeDiscovered=true (with no saved machine, discovery lists the ssh config hosts)",
+      "Returns one machine table: saved name/host/port/user/remote port/tunnel state, plus candidate host names found only in the ssh config."
+    ]
+  }
+}
