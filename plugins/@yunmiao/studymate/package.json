@@ -1,49 +1,69 @@
 {
   "name": "@yunmiao/studymate",
-  "version": "2.2.0",
-  "description": "StudyMate：学习系统的十二个技能（AGH 社区插件）",
+  "version": "2.2.1",
+  "description": "StudyMate 学习技能包：总控、课程设计、课件设计、讲解、出题、验收、资料收集、采图与档案维护的技能集合。",
   "type": "module",
-  "license": "MIT",
   "exports": "./index.mjs",
-  "engines": {
-    "agh": ">=0.1.0 <0.2.0"
-  },
   "files": [
     "index.mjs",
     "skills/**",
-    "README.md",
-    "LICENSE"
+    "README.md"
   ],
-  "keywords": [
-    "agh-plugin",
-    "learning",
-    "skills"
-  ],
+  "license": "MIT",
+  "author": "Cattofu",
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
   "agnes": {
     "plugins": [
       {
-        "id": "ext:yunmiao/studymate",
+        "id": "ext:studymate/main",
         "export": "main",
         "apiRange": "^5.0.0",
         "inject": [
           "skills"
         ],
         "metadata": {
-          "displayName": "StudyMate 学习系统",
-          "summary": "把 StudyMate 的十二个学习技能带进 AGH。",
-          "description": "StudyMate：自学/答疑技能包（总控、课程设计、讲解、出题评估、资料收集、采图、记录维护、答疑）。",
+          "displayName": "StudyMate 学习技能包",
+          "summary": "学习总控与角色技能：课程设计、课件设计、讲解、出题、验收、资料收集、采图与档案维护。",
+          "description": "学习总控与角色技能：课程设计、课件设计、讲解、出题、验收、资料收集、采图与档案维护。",
           "locales": {
             "zh-CN": {
-              "displayName": "StudyMate 学习系统",
-              "summary": "把 StudyMate 的十二个学习技能带进 AGH。",
-              "description": "StudyMate：自学/答疑技能包（总控、课程设计、讲解、出题评估、资料收集、采图、记录维护、答疑）。"
+              "displayName": "StudyMate 学习技能包",
+              "summary": "学习总控与角色技能：课程设计、课件设计、讲解、出题、验收、资料收集、采图与档案维护。",
+              "description": "学习总控与角色技能：课程设计、课件设计、讲解、出题、验收、资料收集、采图与档案维护。"
             }
           }
         }
       }
     ],
+    "metadata": {
+      "displayName": "StudyMate 学习技能包",
+      "summary": "学习总控与角色技能：课程设计、课件设计、讲解、出题、验收、资料收集、采图与档案维护。",
+      "description": "学习总控与角色技能：课程设计、课件设计、讲解、出题、验收、资料收集、采图与档案维护。",
+      "locales": {
+        "zh-CN": {
+          "displayName": "StudyMate 学习技能包",
+          "summary": "学习总控与角色技能：课程设计、课件设计、讲解、出题、验收、资料收集、采图与档案维护。",
+          "description": "学习总控与角色技能：课程设计、课件设计、讲解、出题、验收、资料收集、采图与档案维护。"
+        }
+      }
+    },
     "provides": [
       "skills"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "file-text",
+    "zh": [
+      "我想系统学一门课，从定方向到出题练习都走一遍：先帮我恢复学习状态",
+      "学习系统总控：先读工作区的共享记忆与科目，再决定这次从哪一步继续",
+      "得到一份按科目整理的学习状态摘要，以及下一步该走的角色技能"
+    ],
+    "en": [
+      "I want to study a topic from scratch, from choosing a direction to practising with questions",
+      "Run the learning-system control skill: read shared memory and subjects from the workspace first",
+      "A per-subject learning status summary plus the next role skill to follow"
     ]
   }
 }

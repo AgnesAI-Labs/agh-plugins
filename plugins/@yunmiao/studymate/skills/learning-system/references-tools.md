@@ -1,4 +1,8 @@
-# 原生工具契约（AGH 专属）
+> 本包只随附技能文档：下面这份原生工具契约来自上游插件，记录九个学习工具、五个任务工具
+> 与一个实验工具的返回形状。本移植版未注册这些工具，读它是要知道上游契约长什么样，
+> 不要在会话里声称已调用它们。
+
+# 原生工具契约（AGH 移植说明）
 
 **这份文件是给总控与角色按需读的参考，不是常驻指令**：参数表、返回形状、域边界、错误形状与旧命令对照都在这里；技能正文只留「这件事为什么要做、做到什么算好」。**别把它背进上下文**——要用哪个工具时再读它那一节。
 
@@ -160,7 +164,7 @@ apply_empty_reasons → { subject, node, file, dryRun, ok,
 | `studymate_renumber_lessons` | workspace / curriculum / lessons | `lessons/*` |
 | `studymate_apply_empty_reasons` | workspace / curriculum / lessons | `lessons/*#empty_reason` |
 | `studymate_export` | —（一份学习数据都不读） | `export/**` |
-| `studymate_verify_sources` | workspace / resources（只读 `RESOURCES.md` 这一份清单） | —（结论缓存落在 `<AGH_HOME>/studymate/reach/cache.json`、指纹台账落在同目录的 `verified.json`，那不是学习数据的域） |
+| `studymate_verify_sources` | workspace / resources（只读 `RESOURCES.md` 这一份清单） | —（结论缓存落在 `<DSH_HOME>/studymate/reach/cache.json`、指纹台账落在同目录的 `verified.json`，那不是学习数据的域） |
 | `studymate_lab_run` | workspace / pool / lab / attempts | `attempts/**`（只写「跑」那一格，走 `lib/attempts.ts` 的栅栏） |
 
 域词表（`DOMAINS`）：`workspace`（路径、配置、今天、时区、找科目）、`memory`、`subjects`、`curriculum`、`progress`、`lessons`、`pool`、`assets`、`records`、`reference`（学生自加的资料，ADR-0010）、`misconceptions`、`lab`（`subjects/<slug>/lab/<NNNN>-<短名>/`，读它要同时给 `node`）、`attempts`（`subjects/<slug>/attempts/<NNNN>-<节点id>.json`，读它也要给 `node`）、`handoff`、`export`（**只写**，读它会抛）、`resources`（`RESOURCES.md` 这一份，科目目录里或暂存目录的 `deliver/` 下；不认别的文件名）。新增一个域要同时改域词表与 vault 的读法——词表、guard 与读法的实现在 `lib/host/{domains,access,vault}.ts`（`lib/tools/` 下那三份只做转发，别再往转发处加逻辑）。

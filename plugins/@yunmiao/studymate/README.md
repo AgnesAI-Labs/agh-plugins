@@ -1,45 +1,35 @@
-# StudyMate 学习系统（AGH 社区插件）
+# StudyMate 学习技能包（AGH）
 
-把 StudyMate 的学习技能包带进 AGH：十三个可读的技能（自学总控、课程设计、讲解、出题评估、
-资料收集、采图、记录维护、答疑等），外加一份说明本包在 AGH 里运行边界的技能
-（`agh-runtime-notes`）。
+上游 `@yunmiao/studymate` 是一套面向学习的技能集合：一个总控技能把「学习工作区」里的共享记忆、
+科目、三档进度与误解记录读起来，再按需要路由到课程设计、课件设计、讲解、出题、验收、资料收集、
+采图与档案维护等角色技能。
 
-## 装好之后有什么
+本包是它在 AGH 上的技能面移植：`index.mjs` 在 `apply` 里读 `skills/<name>/SKILL.md`，把 12 份
+技能登记到 `ctx.skills`。技能正文与上游一致，中文原文保留。
 
-- `learning-system` —— 学习模式总控：开场、盘问、调度角色、维护学习工作区；
-- `record-keeping` —— 学习记录与共享记忆的写入规范；
-- `curriculum-designer` —— 课程大纲与实验课节点；
-- `learning-coach` / `lesson-design` —— 讲解与课件写法；
-- `layered-practice` / `practice-evaluator` —— 分层练习与出题、判分；
-- `resource-scout` / `image-scout` —— 资料收集与配图采集；
-- `learning-discovery` / `evidence-check` —— 方向探索与证据核对；
-- `local-qa` —— 阅读端就地答疑；
-- `agh-runtime-notes` —— **先读这条**：本包没有原生工具，学习数据按文件读写。
+## 登记的技能
 
-## 学习工作区
+| 技能 | 作用 |
+| --- | --- |
+| `learning-system` | 总控：开场恢复学习状态，路由到角色技能 |
+| `learning-discovery` | 学生不知道学什么时的方向探索协议 |
+| `curriculum-designer` | 课程设计：生成/调整课程 DAG 与课型 |
+| `lesson-design` | 课件设计规范：着眼点、贯穿线索、复用与骨架 |
+| `learning-coach` | 讲解角色：把一个节点写成课件内容 |
+| `layered-practice` | 题目规范：四层、四种题型、判分轨 |
+| `practice-evaluator` | 题目与实验课验收 |
+| `evidence-check` | 实验课验收协议（以可运行证据为准） |
+| `resource-scout` | 资料收集：权威教材与官方文档 |
+| `image-scout` | 采图：抓图、过滤、命名、写图片库索引 |
+| `record-keeping` | 档案维护：学习状态怎么读写 |
+| `local-qa` | 局部提问与答疑规范 |
 
-工作区是一堆 Markdown + YAML 文件，技能按「文件归属」读写它们：
+## 已知范围
 
-```
-<workspace>/.learning/MEMORY.yaml
-<workspace>/.learning/subjects/<slug>/subject.yaml
-<workspace>/.learning/subjects/<slug>/curriculum.yaml
-<workspace>/.learning/subjects/<slug>/progress.yaml
-<workspace>/.learning/subjects/<slug>/lessons/<NNNN>-<节点 id>.md
-<workspace>/.learning/subjects/<slug>/lessons/<NNNN>-<节点 id>.quiz.json
-<workspace>/.learning/subjects/<slug>/learning-records/*.md
-```
-
-工作区路径的取值顺序：环境变量 `STUDYMATE_WORKSPACE` → `LEARN_WORKSPACE` →
-`$AGH_HOME/studymate-config.yaml` 里的 `workspace:`；都没有时问学生，不猜。
-
-## 与来源包的差异
-
-来源包是宿主插件：它带 `studymate_*` 原生工具、网页阅读端、`/api` 路由、预设作用域与后台
-任务（导出、实验代跑）。这些依赖宿主进程自身的能力，社区插件表达不了，因此本包**只发布技能**，
-不注册工具、不含界面。技能正文里点名工具的地方，由 `agh-runtime-notes` 给出「用文件工具做同一
-件事」的对应做法；本包不谎称 AGH 里有这些工具或入口。
+上游还带一组原生工具（工作区摘要、四个校验器、两个改写工具、导出、链接核验，以及任务域与
+实验域工具）和阅读端路由。它们依赖宿主侧的工作区 vault、schema 运行时与任务模型，本包不注册，
+技能正文里提到的工具调用在纯技能环境下需要按文件工作流手工完成。
 
 ## 许可
 
-MIT，见 `LICENSE`。
+MIT，与上游一致。
