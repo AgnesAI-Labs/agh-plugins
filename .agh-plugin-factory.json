@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@open-pets/cli",
+  "version": "5.0.0",
+  "canonicalId": "npm:@open-pets/cli@5.0.0",
+  "originRepo": "OpenPetsHQ/openpets",
+  "sourceDigest": "sha256:fb700236ae3a3aa7dd18e46fdb01c9729431a6e5400a17deb42dfd5cf795b83c",
+  "candidateDigest": "sha256:a7a4456ab5717d08fbbfa6c4e1071fe54935d65d6bcb0d56d38ea5ccf4e0217b"
+}

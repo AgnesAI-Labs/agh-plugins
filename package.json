@@ -1,0 +1,90 @@
+{
+  "name": "@open-pets/cli",
+  "version": "5.0.0",
+  "description": "OpenPets plugin authoring CLI for Agnes Harness: validate an OpenPets v5 SDK4 plugin manifest and scaffold plugin folders from the upstream starter templates.",
+  "type": "module",
+  "exports": "./index.mjs",
+  "license": "MIT",
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=18"
+  },
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agnes-plugin",
+    "openpets",
+    "plugin-authoring",
+    "manifest-validation",
+    "scaffold",
+    "sdk4"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenPetsHQ/openpets.git"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "OpenPets Plugin Authoring",
+          "summary": "Validate and scaffold OpenPets v5 SDK4 plugins without the desktop app.",
+          "description": "Carries the author-time half of the OpenPets CLI into Agnes Harness: the manifest/asset/panel/locale validator and the SDK4 starter scaffolder, plus an authoring skill.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "OpenPets 插件开发",
+              "summary": "在没有桌面端的情况下校验和脚手架 OpenPets v5 SDK4 插件。",
+              "description": "把 OpenPets CLI 中作者阶段的两件事带进 Agnes Harness：清单/资源/面板/语言包校验器，以及 SDK4 起始模板脚手架，并附带一份开发技能。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "OpenPets Plugin Authoring",
+      "summary": "Validate and scaffold OpenPets v5 SDK4 plugins without the desktop app.",
+      "description": "Carries the author-time half of the OpenPets CLI into Agnes Harness: the manifest/asset/panel/locale validator and the SDK4 starter scaffolder, plus an authoring skill.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "OpenPets 插件开发",
+          "summary": "在没有桌面端的情况下校验和脚手架 OpenPets v5 SDK4 插件。",
+          "description": "把 OpenPets CLI 中作者阶段的两件事带进 Agnes Harness：清单/资源/面板/语言包校验器，以及 SDK4 起始模板脚手架，并附带一份开发技能。"
+        }
+      }
+    },
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "sparkles",
+    "zh": [
+      "帮我检查这个 OpenPets 插件文件夹的清单能不能过校验",
+      "示例输入：目录 demo-plugin，openpets.plugin.json 里 manifestVersion 为 3、sdkVersion 为 4.0.0、permissions 为 [\"pet:speak\",\"commands\"]",
+      "预期结果：返回 ok 为 true，并逐条列出已检查的清单项；若把 sdkVersion 改成 3.0.0 会报错指出该字段要求协议 4",
+      "用 reminder 模板生成一个插件骨架",
+      "示例输入：名称 Demo Reminder，模板 reminder",
+      "预期结果：写入 openpets.plugin.json、index.js、test.js、locales/en.json 等文件，并对生成的清单做一次校验"
+    ],
+    "en": [
+      "Check whether the manifest of this OpenPets plugin folder passes validation",
+      "Sample input: folder demo-plugin with manifestVersion 3, sdkVersion 4.0.0, permissions [\"pet:speak\",\"commands\"]",
+      "Expected: ok is true with the checked manifest reported; changing sdkVersion to 3.0.0 reports that protocol 4 is required",
+      "Scaffold a plugin from the reminder template",
+      "Sample input: name Demo Reminder, template reminder",
+      "Expected: openpets.plugin.json, index.js, test.js and locales/en.json are written, and the generated manifest is validated once"
+    ]
+  }
+}
