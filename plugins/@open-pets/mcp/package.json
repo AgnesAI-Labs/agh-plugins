@@ -1,0 +1,87 @@
+{
+  "name": "@open-pets/mcp",
+  "version": "5.0.0",
+  "description": "AGH 社区插件：把 OpenPets 桌宠的 MCP 服务声明为 AGH 连接，并提供启动环境自检与桌宠互动约定技能。",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "mcp.json",
+    "SETUP.md",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agnes-plugin",
+    "mcp",
+    "openpets",
+    "desktop-pet",
+    "mcp-server"
+  ],
+  "homepage": "https://github.com/OpenPetsHQ/openpets#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenPetsHQ/openpets.git",
+    "directory": "packages/mcp"
+  },
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "aghMarketExample": {
+    "icon": "message-square",
+    "zh": [
+      "用「OpenPets 桌宠接入」检查 MCP 连接是否就绪，并让桌宠说一句短消息",
+      "openpets_connection_status 无参数调用",
+      "返回 mcp.json 声明的启动命令、本机 Node 与 npx 就位情况，以及缺失时的修复步骤"
+    ],
+    "en": [
+      "Check that the OpenPets MCP connection is ready and have the desktop pet say a short line",
+      "openpets_connection_status with no arguments",
+      "Reports the declared launch command, local Node and npx availability, and fix steps when something is missing"
+    ]
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "OpenPets 桌宠接入",
+          "summary": "把 OpenPets 的 MCP 服务（stdio 或本机回环 HTTP）声明为 AGH 连接，附只读自检工具与桌宠互动约定技能。",
+          "description": "上游 @open-pets/mcp 是 OpenPets 桌面应用的 MCP 服务端：默认 stdio，也可用 --transport http 在本机 127.0.0.1 上开一个带 bearer 校验的 Streamable HTTP 端点（默认 7901，路径 /mcp），对外提供 openpets_status、openpets_react、openpets_say 三个工具，并对桌宠说话长度、单行、租约与关闭顺序做约束。本插件用 mcp.json 原样声明上游 stdio 启动命令（npx -y @open-pets/mcp），工具面由服务端在连接启用后按 tools/list 自行注册；另注册一个只读工具报告声明命令、Node/npx 就位情况、@open-pets/client 解析结果与令牌环境变量是否设置，并附带 openpets-companion-messaging 技能说明先查状态、短句发言、不发送代码/日志/密钥/URL/路径的约定。桌面应用未启动或服务未安装时，工具返回可读的修复步骤而不是抛错。",
+          "locales": {
+            "en": {
+              "displayName": "OpenPets companion bridge",
+              "summary": "Declares the OpenPets MCP server (stdio or loopback HTTP) as an AGH connection, plus a read-only readiness tool and a pet interaction protocol skill.",
+              "description": "Upstream @open-pets/mcp is the MCP server for the OpenPets desktop app: stdio by default, or a bearer-guarded Streamable HTTP endpoint on 127.0.0.1 (port 7901, path /mcp) via --transport http. It exposes openpets_status, openpets_react and openpets_say with strict lease, single-line and length rules. This plugin declares the upstream stdio launch command in mcp.json (npx -y @open-pets/mcp), so the tools surface is registered by the server itself via tools/list once the connection is enabled; it also registers one read-only tool that reports the declared command, Node/npx availability, @open-pets/client resolution and whether the optional bearer variable is set, plus an openpets-companion-messaging skill covering status-first calls, short single-line speech and never sending code, logs, secrets, URLs or paths. When the desktop app is not running or the server is missing, the tool returns readable fix steps instead of throwing."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills",
+      "mcp"
+    ],
+    "metadata": {
+      "displayName": "OpenPets 桌宠接入",
+      "summary": "把 OpenPets 的 MCP 服务（stdio 或本机回环 HTTP）声明为 AGH 连接，附只读自检工具与桌宠互动约定技能。",
+      "description": "上游 @open-pets/mcp 是 OpenPets 桌面应用的 MCP 服务端，默认 stdio，也可在本机 127.0.0.1 上开一个带 bearer 校验的 Streamable HTTP 端点。本插件用 mcp.json 声明上游 stdio 启动命令，工具面由服务端自行注册；另附只读连接自检工具与桌宠互动约定技能。",
+      "locales": {
+        "en": {
+          "displayName": "OpenPets companion bridge",
+          "summary": "Declares the OpenPets MCP server (stdio or loopback HTTP) as an AGH connection, plus a read-only readiness tool and a pet interaction protocol skill.",
+          "description": "Upstream @open-pets/mcp is the MCP server for the OpenPets desktop app. This plugin declares its stdio launch command in mcp.json so the server registers its own tools, and adds a read-only readiness tool plus an interaction protocol skill."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "openpets": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@open-pets/mcp"
+      ]
+    }
+  }
+}
