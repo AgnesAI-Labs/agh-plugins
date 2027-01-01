@@ -1,0 +1,73 @@
+{
+  "name": "@open-pets/opencode",
+  "version": "5.0.0",
+  "type": "module",
+  "exports": "./index.mjs",
+  "description": "OpenCode 集成：为项目或全局 OpenCode 配置写入 openpets MCP 服务器、托管指令块与 @open-pets/opencode 插件条目，并提供体检、预览、应用与移除工具。",
+  "license": "MIT",
+  "files": [
+    "index.mjs",
+    "src",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agnes-plugin",
+    "opencode",
+    "openpets",
+    "mcp",
+    "editor-integration"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "OpenCode OpenPets 集成",
+          "summary": "在 OpenCode 项目或全局配置中写入 openpets MCP 服务器、托管指令块和 OpenPets 插件条目，并可体检与移除。",
+          "description": "上游 @open-pets/opencode 负责把 OpenPets 接入 OpenCode 编辑器：生成 openpets 本地 MCP 服务器条目（npx 发布模式或 node 本地模式）、托管 <!-- OPENPETS:START/END --> 指令块、以及 @open-pets/opencode 插件数组条目，并提供状态分类（installed/needs_update/custom/conflict）与全局移除。本插件把同一份配置逻辑移植为 AGH 工具：只读的 opencode_status、opencode_entry_preview、opencode_setup_preview，写入的 opencode_setup_apply 与 opencode_remove。写入前分类并拒绝自定义或冲突条目，已有文件先备份，写入为原子替换并使用 0600/0700 权限，拒绝符号链接与越出项目根的路径。OpenCode 自身的 V2 事件订阅与 @open-pets/client IPC 宠物运行时属于 OpenCode 宿主能力，不在本插件内复刻。"
+        },
+        "id": "ext:@open-pets/opencode/main"
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "OpenCode OpenPets 集成",
+      "summary": "把 openpets MCP 服务器、托管指令块和 OpenPets 插件条目写进 OpenCode 配置，并可体检与移除。",
+      "description": "移植自 npm:@open-pets/opencode@5.0.0。注册三个只读工具与两个写入工具：opencode_status 解析项目或全局 OpenCode 配置并分类 openpets 的 MCP、指令与插件条目；opencode_entry_preview 生成将要写入的 MCP 条目、插件条目与指令块文本；opencode_setup_preview 给出完整的 JSONC 预览而不落盘；opencode_setup_apply 原子写入配置与指令文件并先做备份；opencode_remove 只移除被识别为托管的条目。另有 opencode-setup 技能说明使用顺序。",
+      "locales": {
+        "en": {
+          "displayName": "OpenCode OpenPets integration",
+          "summary": "Writes the openpets MCP server, the managed instruction block and the OpenPets plugin entry into an OpenCode project or global config, with health check and removal.",
+          "description": "Ported from npm:@open-pets/opencode@5.0.0. Registers three read-only tools and two write tools: opencode_status resolves the project or global OpenCode config and classifies the openpets MCP, instruction and plugin entries; opencode_entry_preview builds the MCP entry, plugin entry and instruction block text; opencode_setup_preview returns the full JSONC preview without writing; opencode_setup_apply writes config and instruction files atomically after backing them up; opencode_remove deletes only entries it recognizes as managed. The opencode-setup skill documents the order of use."
+        }
+      }
+    }
+  },
+  "aghMarketExample": {
+    "icon": "code",
+    "zh": [
+      "检查这个 OpenCode 项目里 OpenPets 是否已经装好",
+      "对项目根目录执行 opencode_status，scope=project",
+      "返回 openpets MCP、指令与插件条目的状态与配置文件路径"
+    ],
+    "en": [
+      "Check whether OpenPets is already installed in this OpenCode project",
+      "Run opencode_status with scope=project on the project root",
+      "Returns the status of the openpets MCP, instruction and plugin entries with their config paths"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@open-pets/opencode",
+  "version": "5.0.0",
+  "canonicalId": "npm:@open-pets/opencode@5.0.0",
+  "originRepo": "OpenPetsHQ/openpets",
+  "sourceDigest": "sha256:788fc8185a266416f68213a634e5f547f7ce779ec78dd2f674a5076aca3657c9",
+  "candidateDigest": "sha256:aacb51fc2f6f40541486bcfb867caad765ed7c5e64b50e126bb8c89e43693802"
+}
