@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@open-pets/openclaw",
+  "version": "5.0.0",
+  "canonicalId": "npm:@open-pets/openclaw@5.0.0",
+  "originRepo": "OpenPetsHQ/openpets",
+  "sourceDigest": "sha256:0e1dfff8f0972e76a085976add56d92c3d4fbef84047fe85e05ba709ce1e276e",
+  "candidateDigest": "sha256:42fbb83e02b372c804f8b138f61bdeca50f0dba0cb426f9bc62b7f10c0e20045"
+}

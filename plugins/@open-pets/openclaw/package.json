@@ -1,0 +1,97 @@
+{
+  "name": "@open-pets/openclaw",
+  "version": "5.0.0",
+  "description": "OpenPets companion helpers for AGH: inspect and repair the OpenPets plugin installed on an OpenClaw gateway, with the upstream command shapes, setup states and mutation plans.",
+  "type": "module",
+  "exports": "./index.mjs",
+  "main": "index.mjs",
+  "license": "MIT",
+  "author": "OpenPets",
+  "homepage": "https://github.com/OpenPetsHQ/openpets",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenPetsHQ/openpets.git",
+    "directory": "packages/openclaw"
+  },
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "files": [
+    "index.mjs",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agnes-plugin",
+    "openclaw",
+    "openpets",
+    "companion",
+    "setup"
+  ],
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "OpenPets for OpenClaw",
+          "summary": "Inspect, plan and verify the OpenPets plugin of an OpenClaw gateway from inside AGH.",
+          "description": "Ports the management contract of the OpenPets OpenClaw package: exact `openclaw plugins` command shapes, version gating, cold-inventory parsing, the nine setup states, and install/update/remove planning. Read-only by default, and the optional discovery tool reports a missing `openclaw` CLI as a status instead of failing.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "OpenPets for OpenClaw",
+              "summary": "在 AGH 中检查、规划并验证 OpenClaw 网关上的 OpenPets 插件。",
+              "description": "移植 OpenPets OpenClaw 包的管理契约：精确的 `openclaw plugins` 命令形状、版本门槛、冷清单解析、九种安装状态，以及安装/更新/移除的执行计划。默认只读；可选的探测工具在缺少 `openclaw` 命令时返回状态而不是报错。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "OpenPets for OpenClaw",
+      "summary": "Inspect, plan and verify the OpenPets plugin of an OpenClaw gateway from inside AGH.",
+      "description": "Read-only tools and a setup skill for the OpenPets companion plugin on OpenClaw: command specs, setup-state classification and postcondition-checked mutation plans.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "OpenPets for OpenClaw",
+          "summary": "在 AGH 中检查、规划并验证 OpenClaw 网关上的 OpenPets 插件。",
+          "description": "为 OpenClaw 上的 OpenPets 伴侣插件提供只读工具与安装技能：命令规格、状态分类与带后置校验的变更计划。"
+        }
+      }
+    }
+  },
+  "aghMarketExample": {
+    "icon": "message-square",
+    "zh": [
+      "查看 OpenClaw 上 OpenPets 插件的安装状态",
+      "OpenClaw 版本 2026.7.1，plugins list 返回空列表",
+      "判定为未安装，并给出先 install 后 enable 的命令序列"
+    ],
+    "en": [
+      "Check the OpenPets plugin state on an OpenClaw installation",
+      "OpenClaw version 2026.7.1 with an empty plugins list",
+      "Reports not-installed and the install-then-enable command sequence"
+    ],
+    "tool": {
+      "name": "openclaw_setup_plan",
+      "input": {
+        "version": "2026.7.1",
+        "pluginsList": "{\"plugins\":[]}",
+        "pluginInspect": "{}",
+        "inspectMissing": true,
+        "targetVersion": "5.0.0",
+        "mutation": "configure"
+      }
+    }
+  }
+}
