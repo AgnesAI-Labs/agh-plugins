@@ -1,10 +1,15 @@
 // ByteRover 本地知识树适配插件（AGH 版）。
 //
 // 对应 source/ 的能力矩阵（search / remember / status）：
-//   1. 检查 brv 与本机知识目录是否可用            → brv status
+//   1. 检查 brv 与本机知识目录是否可用            → brv status --format json
 //   2. 查询知识树中与问题相关的上下文             → brv query -- <问题>
 //   3. 把新的结论归档进知识树                     → brv curate -- <内容>
 //   4. 解析实际使用的知识目录（不调用 CLI）       → 目录解析
+//
+// 0.5.15 的 status 改为解析 `brv status --format json` 的结构化输出
+// （command / success / data），并对同一目录做 60 秒缓存，避免重复探测本机守护进程；
+// 这里保持同一语义：只有 command==='status' 且 success===true 且带 data 才算健康，
+// 失败时把 data.error / error / message 里第一个可读原因作为 error 返回。
 //
 // 为什么不使用 source 里的 provider-sdk 注册方式：那套 API 由上游的 Memory Spaces
 // 父插件包提供（peerDependency），属于生态内组合约定而不是 AGH 宿主能力；AGH 侧
@@ -25,7 +30,8 @@ const Kind = Symbol.for('TypeBox.Kind')
 
 const DEFAULT_QUERY_TIMEOUT_MS = 10_000
 const DEFAULT_CURATE_TIMEOUT_MS = 120_000
-const STATUS_TIMEOUT_MS = 15_000
+const STATUS_TIMEOUT_MS = process.platform === 'win32' ? 30_000 : 15_000
+const STATUS_CACHE_TTL_MS = 60_000
 const QUERY_MAX_CHARS = 5_000
 const RESULT_MAX_CHARS = 8_000
 
@@ -120,6 +126,60 @@ function describeError(error) {
   return String(error)
 }
 
+function isRecord(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function nonEmptyString(value) {
+  if (typeof value !== 'string') return undefined
+  const trimmed = value.trim()
+  return trimmed === '' ? undefined : trimmed
+}
+
+// brv 可能输出单个 JSON 对象，也可能输出逐行的 JSON 事件；取最后一条记录。
+function parseJsonStatusOutput(stdout) {
+  try {
+    return { ok: true, value: JSON.parse(stdout) }
+  }
+  catch {
+    const lines = stdout.split(/\r?\n/u).map(line => line.trim()).filter(line => line !== '')
+    if (lines.length <= 1) return { ok: false }
+    let last
+    for (const line of lines) {
+      let parsed
+      try {
+        parsed = JSON.parse(line)
+      }
+      catch {
+        return { ok: false }
+      }
+      if (!isRecord(parsed)) return { ok: false }
+      last = parsed
+    }
+    return { ok: true, value: last }
+  }
+}
+
+function parseByteRoverStatus(stdout) {
+  if (stdout === '') return { healthy: false, error: 'ByteRover 的 status 返回了空输出。' }
+  const parsed = parseJsonStatusOutput(stdout)
+  if (!parsed.ok) return { healthy: false, error: 'ByteRover 的 status 返回了无法解析的 JSON。' }
+  const payload = parsed.value
+  if (!isRecord(payload) || payload.command !== 'status' || typeof payload.success !== 'boolean') {
+    return { healthy: false, error: 'ByteRover 的 status 返回了无法识别的响应结构。' }
+  }
+  const data = isRecord(payload.data) ? payload.data : undefined
+  if (!payload.success) {
+    const error = nonEmptyString(data?.error)
+      ?? nonEmptyString(payload.error)
+      ?? nonEmptyString(payload.message)
+      ?? 'ByteRover 的 status 报告了失败。'
+    return { healthy: false, error }
+  }
+  if (data === undefined) return { healthy: false, error: 'ByteRover 的 status 返回了无法识别的响应结构。' }
+  return { healthy: true, data }
+}
+
 async function guard(run) {
   try {
     return textResult(await run())
@@ -138,7 +198,8 @@ function numberOption(value, fallback, name) {
   return Math.trunc(parsed)
 }
 
-// 插件配置（AGH 中通过插件配置面板写入）与工具参数共同决定一次调用。
+// 配置来源固定为进程环境变量（与 README 的“环境变量”小节一一对应），
+// 工具参数只在单次调用内覆盖超时，避免把配置散落在两处。
 function readSettings(env = process.env) {
   const cliPath = String(env.AGH_BYTEROVER_CLI_PATH ?? '').trim() || 'brv'
   const apiKey = String(env.BRV_API_KEY ?? '').trim()
@@ -190,27 +251,38 @@ export const byteroverPlugin = {
   apply(ctx) {
     // 宿主配置对象在不同 AGH 版本里可能不可读，这里只从环境变量与工具参数取配置。
     const settings = () => readSettings()
+    // 与 source 的 statusCache 等价：同一知识目录 + 同一可执行文件的健康结果缓存 60 秒。
+    const statusCache = new Map()
 
     ctx.tools.register({
       name: 'byterover_status',
-      description: '检查本机 brv CLI 与 ByteRover 知识目录是否可用（执行 brv status），返回健康状态、使用的可执行文件与知识目录。',
+      description: '检查本机 brv CLI 与 ByteRover 知识目录是否可用（执行 brv status --format json 并解析结构化结果），返回健康状态、可执行文件与知识目录。',
       parameters: noParameters,
       meta: statusMeta,
       async execute(_input, extra) {
         return guard(async () => {
           const current = settings()
           const directory = knowledgeDirectory(current)
+          const cacheKey = `${current.cliPath}\u0000${directory}`
+          const cached = statusCache.get(cacheKey)
+          if (cached !== undefined && Date.now() - cached.checkedAt < STATUS_CACHE_TTL_MS) {
+            return { ...cached.value, cached: true }
+          }
+          let value
           try {
-            const stdout = await invokeBrv(current, ['status'], {
+            const stdout = await invokeBrv(current, ['status', '--format', 'json'], {
               directory,
               timeoutMs: STATUS_TIMEOUT_MS,
               signal: extra?.signal,
             })
-            return { healthy: true, cliPath: current.cliPath, directory, output: stdout }
+            value = parseByteRoverStatus(stdout)
           }
           catch (error) {
-            return { healthy: false, cliPath: current.cliPath, directory, error: describeError(error) }
+            value = { healthy: false, error: describeError(error) }
           }
+          if (value.healthy) statusCache.set(cacheKey, { checkedAt: Date.now(), value })
+          else statusCache.delete(cacheKey)
+          return { ...value, cliPath: current.cliPath, directory, cached: false }
         })
       },
     })

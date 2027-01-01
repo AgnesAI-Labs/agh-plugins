@@ -1,6 +1,6 @@
 {
   "name": "agh-mnemon-provider-byterover",
-  "version": "0.5.12",
+  "version": "0.5.15",
   "description": "ByteRover 本地知识树适配插件（AGH 版）：通过 brv CLI 提供状态检查、知识查询与记忆归档。",
   "license": "MIT",
   "type": "module",
@@ -24,6 +24,23 @@
     "byterover",
     "brv"
   ],
+  "aghMarketExample": {
+    "icon": "file-text",
+    "tool": {
+      "name": "byterover_knowledge_dir",
+      "input": {}
+    },
+    "zh": [
+      "我的 ByteRover 知识树到底会读写哪个目录？",
+      "输入：{（无需参数）}",
+      "返回知识目录的绝对路径与目录名，例如 /home/user/.agh/state/byterover/default 与 default，全程不调用 brv、不写文件。"
+    ],
+    "en": [
+      "Which directory will my ByteRover knowledge tree actually read and write?",
+      "Input: {} (no arguments)",
+      "Returns the resolved absolute knowledge directory and its name, for example /home/user/.agh/state/byterover/default and default, without calling brv or writing any file."
+    ]
+  },
   "agnes": {
     "provides": [
       "tool",

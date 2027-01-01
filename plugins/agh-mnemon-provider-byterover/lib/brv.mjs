@@ -102,6 +102,12 @@ function byteRoverLauncher(command) {
 export function resolveBrvInvocation(command, args, env, cwd = process.cwd()) {
   if (process.platform !== 'win32') return { command, args: [...args], env }
   let launcher
+  // 后台调用不让 brv 自己弹更新提示，也不写自动更新日志。
+  const backgroundEnv = {
+    ...Object.fromEntries(Object.entries(env).filter(([key]) => !/^(BRV_DISABLE_AUTOUPDATE|NO_UPDATE_NOTIFIER)$/i.test(key))),
+    BRV_DISABLE_AUTOUPDATE: '1',
+    NO_UPDATE_NOTIFIER: '1',
+  }
   if (/^brv(?:\.cmd)?$/i.test(command)) {
     let found
     let deferred
@@ -129,12 +135,12 @@ export function resolveBrvInvocation(command, args, env, cwd = process.cwd()) {
     if (found === undefined) throw new Error(INSTALL_GUIDANCE)
     command = found
   }
-  if (!/\.cmd$/i.test(command)) return { command, args: [...args], env }
+  if (!/\.cmd$/i.test(command)) return { command, args: [...args], env: backgroundEnv }
   launcher ??= byteRoverLauncher(resolve(cwd, command))
   if (launcher === undefined) {
     throw new Error(`cliPath 不是可识别的 npm/pnpm/yarn brv.cmd 启动器。${INSTALL_GUIDANCE}`)
   }
-  const inherited = Object.fromEntries(Object.entries(env).filter(([key]) => key.toUpperCase() !== 'ELECTRON_RUN_AS_NODE'))
+  const inherited = Object.fromEntries(Object.entries(backgroundEnv).filter(([key]) => key.toUpperCase() !== 'ELECTRON_RUN_AS_NODE'))
   return { command: process.execPath, args: [launcher, ...args], env: { ...inherited, ELECTRON_RUN_AS_NODE: '1' } }
 }
 

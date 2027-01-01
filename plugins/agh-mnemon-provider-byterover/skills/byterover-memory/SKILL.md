@@ -5,7 +5,7 @@ description: 用 ByteRover 本地知识树跨会话保留结论：先确认知�
 
 # ByteRover 记忆归档
 
-ByteRover 把长期记忆放在本机的分层知识目录里，通过 `brv` CLI 访问。本插件暴露三个动作，分别对应 `brv status`、`brv query` 与 `brv curate`。
+ByteRover 把长期记忆放在本机的分层知识目录里，通过 `brv` CLI 访问。本插件暴露三个动作，分别对应 `brv status --format json`、`brv query` 与 `brv curate`。
 
 ## 何时使用
 
@@ -15,7 +15,7 @@ ByteRover 把长期记忆放在本机的分层知识目录里，通过 `brv` CLI
 
 ## 步骤
 
-1. 需要确认环境是否可用时调用 `byterover_status`。返回 `healthy: false` 时，把 `error` 原文转述给用户，并提示安装 `byterover-cli` 或调整 `cliPath`。
+1. 需要确认环境是否可用时调用 `byterover_status`。返回 `healthy: false` 时，把 `error` 原文转述给用户，并提示安装 `byterover-cli` 或调整环境变量 `AGH_BYTEROVER_CLI_PATH`。
 2. 查询使用自然语言问题，例如「支付回调的重试策略是什么」；不要一次塞入大段日志。
 3. 归档内容写成自包含的一段话：背景 + 结论 + 生效范围。过长的内容先摘要。
 4. 归档完成后不要立刻再次查询验证，`brv curate` 是异步抽取，索引可能稍后才就绪。
@@ -24,5 +24,5 @@ ByteRover 把长期记忆放在本机的分层知识目录里，通过 `brv` CLI
 
 - `byterover_curate` 会写本机知识目录，属于破坏性操作；同一目录不要并发写入。
 - 查询超时默认 10 秒，归档默认 120 秒；批量归档请拆分多次调用。
-- 云同步凭据通过插件配置的 `apiKey` 注入为 `BRV_API_KEY`，不要在归档内容里粘贴密钥。
+- 云同步凭据通过环境变量 `BRV_API_KEY` 注入，不要在归档内容里粘贴密钥。
 - `brv` 未安装时工具返回可读错误文本，不要反复重试同一调用。
