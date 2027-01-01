@@ -1,0 +1,82 @@
+{
+  "name": "agh-mnemon-provider-holographic",
+  "version": "0.5.12",
+  "description": "Holographic 本地结构化事实记忆（AGH 版）：带信任评分、实体解析与组合检索的 JSON 事实库。",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "keywords": [
+    "agh",
+    "plugin",
+    "memory",
+    "fact-store",
+    "entities",
+    "holographic"
+  ],
+  "aghMarketExample": {
+    "icon": "sparkles",
+    "zh": [
+      "把“TypeScript 服务用 SQLite 存持久状态”这条决定记下来，以后按实体检索。",
+      "输入：{ content: \"TypeScript service uses SQLite for durable state.\", category: \"decision\", tags: [\"architecture\"], entities: [\"TypeScript\", \"SQLite\"], importance: 4 }",
+      "返回 action=stored、事实 id（holo- 前缀）与 trustScore=0.8，写入 <AGH 状态目录>/holographic/store.json；重复写入同样内容返回 action=skipped。"
+    ],
+    "en": [
+      "Remember the decision that the TypeScript service uses SQLite for durable state, then recall it by entity.",
+      "Input: { content: \"TypeScript service uses SQLite for durable state.\", category: \"decision\", tags: [\"architecture\"], entities: [\"TypeScript\", \"SQLite\"], importance: 4 }",
+      "Returns action=stored with a holo- fact id and trustScore=0.8 in <AGH state dir>/holographic/store.json; remembering identical content again returns action=skipped."
+    ]
+  },
+  "agnes": {
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "plugins": [
+      {
+        "export": "holographicPlugin",
+        "apiRange": "^5.0.0",
+        "id": "ext:agh-mnemon-provider-holographic",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "capabilities": {},
+        "metadata": {
+          "displayName": "Holographic 事实记忆",
+          "summary": "本地 JSON 事实库：信任评分、实体解析、组合检索与硬删除。",
+          "description": "把 Holographic 记忆提供者的数据面搬到 AGH 工具面：holographic_status 报告事实库路径与统计，holographic_search 按归一化相关性召回事实，holographic_list 浏览最新事实，holographic_related 按共享实体与词项找关联事实，holographic_graph 投影节点与边，holographic_remember 写入结构化事实，holographic_forget 硬删除。全部离线本机完成。",
+          "locales": {
+            "zh-CN": {
+              "displayName": "Holographic 事实记忆",
+              "summary": "本地 JSON 事实库：信任评分、实体解析、组合检索与硬删除。",
+              "description": "把 Holographic 记忆提供者的数据面搬到 AGH 工具面：holographic_status 报告事实库路径与统计，holographic_search 按归一化相关性召回事实，holographic_list 浏览最新事实，holographic_related 按共享实体与词项找关联事实，holographic_graph 投影节点与边，holographic_remember 写入结构化事实，holographic_forget 硬删除。全部离线本机完成。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "Holographic 事实记忆",
+      "summary": "本地 JSON 事实库：信任评分、实体解析、组合检索与硬删除。",
+      "description": "把 Holographic 记忆提供者的数据面搬到 AGH 工具面：holographic_status 报告事实库路径与统计，holographic_search 按归一化相关性召回事实，holographic_list 浏览最新事实，holographic_related 按共享实体与词项找关联事实，holographic_graph 投影节点与边，holographic_remember 写入结构化事实，holographic_forget 硬删除。全部离线本机完成。",
+      "locales": {
+        "zh-CN": {
+          "displayName": "Holographic 事实记忆",
+          "summary": "本地 JSON 事实库：信任评分、实体解析、组合检索与硬删除。",
+          "description": "把 Holographic 记忆提供者的数据面搬到 AGH 工具面：holographic_status 报告事实库路径与统计，holographic_search 按归一化相关性召回事实，holographic_list 浏览最新事实，holographic_related 按共享实体与词项找关联事实，holographic_graph 投影节点与边，holographic_remember 写入结构化事实，holographic_forget 硬删除。全部离线本机完成。"
+        }
+      }
+    }
+  }
+}

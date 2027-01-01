@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "agh-mnemon-provider-holographic",
+  "version": "0.5.12",
+  "canonicalId": "npm:dsh-mnemon-provider-holographic@0.5.12",
+  "originRepo": "omdsh-dev/dsh-mnemon",
+  "sourceDigest": "sha256:fee805551142a1c52eee572c917d82595896c4cb9b48651e96916217ae893742",
+  "candidateDigest": "sha256:6b63e883a9ec51eb8466c14804845e3233483f4383134b9b7eb0112eb41d8051"
+}
