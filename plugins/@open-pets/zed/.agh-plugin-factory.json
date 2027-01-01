@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@open-pets/zed",
+  "version": "5.0.0",
+  "canonicalId": "npm:@open-pets/zed@5.0.0",
+  "originRepo": "OpenPetsHQ/openpets",
+  "sourceDigest": "sha256:739630012a375c0bec32436bf474e61907bfe36eb466e3ae2339c6760aca9e22",
+  "candidateDigest": "sha256:e1aca9b7c178cf593136c191ffff915949a189c29ecd4cf845979b8392dcb5ea"
+}

@@ -1,0 +1,93 @@
+{
+  "name": "@open-pets/zed",
+  "version": "5.0.0",
+  "description": "AGH plugin for the OpenPets MCP entry in Zed global settings.json: status, preview, install/replace and remove while preserving JSONC comments.",
+  "type": "module",
+  "exports": "./index.mjs",
+  "main": "index.mjs",
+  "license": "MIT",
+  "author": "OpenPets",
+  "homepage": "https://github.com/OpenPetsHQ/openpets",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenPetsHQ/openpets.git",
+    "directory": "packages/zed"
+  },
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agh-plugin",
+    "zed",
+    "mcp",
+    "openpets",
+    "settings"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "OpenPets for Zed",
+          "summary": "Manages the OpenPets MCP server entry in Zed's global settings.json.",
+          "description": "Reads, classifies and edits the context_servers.openpets entry in Zed's global settings.json. Status and preview are read-only; install, replace and remove write the file atomically after taking an exclusive hard-link backup, keeping JSONC comments, trailing commas and every unrelated setting. Published (npx @open-pets/mcp), local and bundled (node) entries are validated before they reach the file.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "OpenPets for Zed",
+              "summary": "管理 Zed 全局 settings.json 中的 OpenPets MCP 条目。",
+              "description": "读取、判定并编辑 Zed 全局 settings.json 的 context_servers.openpets 条目。status 与 preview 为只读；install、replace、remove 会在建立独占硬链接备份后原子写入，保留 JSONC 注释、尾随逗号及其他所有设置。published（npx @open-pets/mcp）、local 与 bundled（node）三种条目在写入前均经过校验。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "OpenPets for Zed",
+      "summary": "Manages the OpenPets MCP server entry in Zed's global settings.json.",
+      "description": "Four tools cover status, preview and safe writes of the OpenPets MCP entry in Zed settings, with a bundled setup skill.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "OpenPets for Zed",
+          "summary": "管理 Zed 全局 settings.json 中的 OpenPets MCP 条目。",
+          "description": "四个工具覆盖 OpenPets MCP 条目在 Zed 设置中的状态查询、预览与安全写入，并内置安装技能。"
+        }
+      }
+    }
+  },
+  "aghMarketExample": {
+    "icon": "sparkles",
+    "zh": [
+      "看看 OpenPets 是否已经装进 Zed 的 settings.json",
+      "zed_mcp_status，settingsPath 指向 ~/.config/zed/settings.json",
+      "返回 status=installed 或 missing、可执行的操作以及当前条目的命令行",
+      "把 OpenPets MCP 以 npx 方式安装进 Zed 设置",
+      "zed_mcp_install，mcpVersion=5.0.0，petId=buddy",
+      "context_servers.openpets 写入 npx -y @open-pets/mcp@5.0.0 --pet buddy，其他设置与注释保持不变"
+    ],
+    "en": [
+      "Check whether OpenPets is already configured in Zed settings.json",
+      "zed_mcp_status with settingsPath ~/.config/zed/settings.json",
+      "Returns status installed or missing, the allowed operations and the current command line",
+      "Install the OpenPets MCP server into Zed settings through npx",
+      "zed_mcp_install with mcpVersion=5.0.0 and petId=buddy",
+      "context_servers.openpets becomes npx -y @open-pets/mcp@5.0.0 --pet buddy while other settings and comments stay intact"
+    ]
+  }
+}
