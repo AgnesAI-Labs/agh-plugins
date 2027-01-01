@@ -1,0 +1,88 @@
+{
+  "name": "@open-pets/pi",
+  "version": "5.0.0",
+  "description": "OpenPets desktop pet integration for Agnes Harness: local socket status, reactions and speech driven by session activity.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./index.mjs",
+  "keywords": [
+    "openpets",
+    "desktop-pet",
+    "agent-events",
+    "ipc"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenPetsHQ/openpets.git",
+    "directory": "packages/pi"
+  },
+  "files": [
+    "index.mjs",
+    "src",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24",
+    "agh": ">=0.1.0 <0.2.0"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "id": "ext:@open-pets/pi/main",
+        "export": "openPetsPi",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "hooks",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "OpenPets companion",
+          "summary": "Mirrors session activity to an OpenPets desktop pet and exposes status, reaction and speech tools.",
+          "description": "Connects to the OpenPets desktop app over its local discovery file and socket, so the pet reacts to tool activity and can speak short, redaction-checked lines. Nothing from prompts, replies, command output or file paths is forwarded.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "OpenPets 桌宠",
+              "summary": "把会话活动同步给 OpenPets 桌面宠物，并提供状态、表情与说话工具。",
+              "description": "通过本地发现文件与套接字连接 OpenPets 桌面应用，让桌宠对工具活动做出反应，并可说出经过隐私检查的短句。不会上传提示词、回复、命令输出或文件路径。"
+            }
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "OpenPets companion",
+      "summary": "Mirrors session activity to an OpenPets desktop pet and exposes status, reaction and speech tools.",
+      "description": "Connects to the OpenPets desktop app over its local discovery file and socket, so the pet reacts to tool activity and can speak short, redaction-checked lines. Nothing from prompts, replies, command output or file paths is forwarded.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "OpenPets 桌宠",
+          "summary": "把会话活动同步给 OpenPets 桌面宠物，并提供状态、表情与说话工具。",
+          "description": "通过本地发现文件与套接字连接 OpenPets 桌面应用，让桌宠对工具活动做出反应，并可说出经过隐私检查的短句。不会上传提示词、回复、命令输出或文件路径。"
+        }
+      }
+    },
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "sparkles",
+    "zh": [
+      "让桌宠知道我正在跑测试：调用 openpets_react，reaction 设为 testing。",
+      "openpets_react {\"reaction\": \"testing\"}",
+      "OpenPets 桌宠切换到“测试中”动作；若桌面应用未运行，工具会说明连接不可用，而不会中断会话。"
+    ],
+    "en": [
+      "Tell the pet I am running tests: call openpets_react with reaction testing.",
+      "openpets_react {\"reaction\": \"testing\"}",
+      "The OpenPets pet switches to its testing animation; if the desktop app is not running the tool reports the connection is unavailable instead of failing the session."
+    ]
+  }
+}
