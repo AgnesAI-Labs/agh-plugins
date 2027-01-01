@@ -1,0 +1,87 @@
+{
+  "name": "@open-pets/plugin-sdk",
+  "version": "5.0.0",
+  "type": "module",
+  "exports": "./index.mjs",
+  "description": "SDK4 reference and static plugin checker for OpenPets desktop pet plugins: look up the injected context contract, permissions and manifest field shapes, and check a plugin's manifest against the ctx calls in its source.",
+  "license": "MIT",
+  "keywords": [
+    "agnes-plugin",
+    "openpets",
+    "plugin-sdk",
+    "desktop-pet",
+    "permissions",
+    "static-analysis"
+  ],
+  "files": [
+    "index.mjs",
+    "lib",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=18"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "OpenPets Plugin SDK",
+          "summary": "SDK4 contract lookup and manifest/permission checker for OpenPets pet plugins.",
+          "description": "Brings the OpenPets plugin contract into the harness: two read-only tools answer SDK4 questions (permissions, context namespaces, bubble/command/schedule shapes) and cross-check a plugin manifest against the ctx.* calls found in its source, plus a skill that states how to write and test a plugin.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "OpenPets 插件 SDK",
+              "summary": "OpenPets 桌宠插件的 SDK4 契约查询与清单/权限检查工具。",
+              "description": "把 OpenPets 插件契约搬进工作区：两个只读工具分别查询 SDK4 的权限、ctx 命名空间、气泡/命令/定时规格，并对照源码里的 ctx.* 调用检查清单声明；另附一份说明如何编写与测试插件的技能。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "OpenPets Plugin SDK",
+      "summary": "SDK4 contract lookup and manifest/permission checker for OpenPets pet plugins.",
+      "description": "Brings the OpenPets plugin contract into the harness: two read-only tools answer SDK4 questions and cross-check a plugin manifest against the ctx.* calls found in its source, plus a skill that states how to write and test a plugin.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "OpenPets 插件 SDK",
+          "summary": "OpenPets 桌宠插件的 SDK4 契约查询与清单/权限检查工具。",
+          "description": "把 OpenPets 插件契约搬进工作区：两个只读工具分别查询 SDK4 的权限、ctx 命名空间、气泡/命令/定时规格，并对照源码里的 ctx.* 调用检查清单声明；另附一份说明如何编写与测试插件的技能。"
+        }
+      }
+    }
+  },
+  "aghMarketExample": {
+    "icon": "code",
+    "zh": [
+      "帮我检查这个 OpenPets 插件的清单是否对得上源码里的 ctx 调用",
+      "示例输入：清单里只声明了 pet:speak，源码里却调用了 ctx.schedule.daily",
+      "预期结果：给出 Markdown 检查表，指出 schedule 权限缺失，并列出 ctx.schedule.daily 需要的权限"
+    ],
+    "en": [
+      "Check whether this OpenPets plugin manifest matches the ctx calls in its source",
+      "Sample input: a manifest that only declares pet:speak while the source calls ctx.schedule.daily",
+      "Expected: a Markdown findings table that flags the missing schedule permission and shows which permission ctx.schedule.daily needs"
+    ],
+    "tool": {
+      "name": "openpets_plugin_doctor",
+      "input": {
+        "manifest": "{\"name\":\"stretch-reminder\",\"version\":\"0.1.0\",\"permissions\":[\"pet:speak\"],\"configSchema\":{\"interval\":{\"type\":\"select\",\"options\":[\"low\",\"high\"]}}}",
+        "source": "export function register(OpenPetsPlugin) {\n  OpenPetsPlugin.register({\n    async start(ctx) {\n      ctx.schedule.daily('remind', '09:30', async () => {\n        await ctx.pet.speak(ctx.t('reminder.fire', { message: 'Stretch' }))\n      })\n    },\n  })\n}\n"
+      }
+    }
+  }
+}
