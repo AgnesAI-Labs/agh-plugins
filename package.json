@@ -1,0 +1,74 @@
+{
+  "name": "@open-pets/agh",
+  "version": "5.0.0",
+  "description": "OpenPets companion reactions for AGH: turns agent lifecycle, approval, error and tool activity into sanitized speech bubbles and companion reactions, with throttling and fail-safe delivery.",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./index.mjs",
+  "main": "index.mjs",
+  "files": [
+    "index.mjs",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agh-plugin",
+    "openpets",
+    "companion",
+    "reactions",
+    "hooks",
+    "speech"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "openPetsCompanion",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "hooks",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "OpenPets Companion",
+          "summary": "Mirror AGH agent activity to the OpenPets desktop companion as short, sanitized speech bubbles and reactions.",
+          "description": "Ports the OpenPets reaction plugin to AGH native surfaces. Hooks observe step start, turn end, request errors, approval requests and tool results, classify each into one of seven companion reactions, sanitize the speech text (URLs, secrets, absolute paths and markup are removed) and throttle it before delivery. Focused tools let an agent or a person inspect the runtime, list the curated speech pools and send an explicit reaction. Delivery prefers the OpenPets client package when it is installed, falls back to a configurable local endpoint, and never blocks or fails the agent loop.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "OpenPets 桌面伴侣",
+              "summary": "把 AGH 的步骤、回合结束、错误、审批请求与工具活动同步为桌面伴侣的短语音气泡与表情。",
+              "description": "把 OpenPets 反应插件移植到 AGH 原生接口：hooks 观察步骤开始、回合结束、请求错误、审批请求与工具结果，归类为七种伴侣反应，先对文本做净化（去 URL、密钥、绝对路径与标记）再按最小间隔节流投递。工具可查看运行态、列出内置语料并手动发送一次反应。投递优先使用已安装的 OpenPets 客户端包，其次走可配置的本地端点，任何失败都不会阻塞或中断代理循环。"
+            },
+            "en": {
+              "displayName": "OpenPets Companion",
+              "summary": "Mirror AGH agent activity to the OpenPets desktop companion as short, sanitized speech bubbles and reactions.",
+              "description": "Ports the OpenPets reaction plugin to AGH native surfaces. Hooks observe step start, turn end, request errors, approval requests and tool results, classify each into one of seven companion reactions, sanitize the speech text and throttle it before delivery. Tools expose the runtime, the curated speech pools and an explicit reaction. Delivery prefers the installed OpenPets client package, then a configurable local endpoint, and never blocks the agent loop."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "message-square",
+    "zh": [
+      "看看伴侣反应插件的运行状态和最近的投递记录",
+      "openpets_status，参数留空",
+      "返回启用状态、投递通道、各反应计数，以及最近几次投递的反应、文本与时间"
+    ],
+    "en": [
+      "Check the companion plugin runtime and its latest deliveries",
+      "openpets_status with no arguments",
+      "Returns the enabled flag, delivery channel, per-reaction counters and the most recent deliveries with reaction, text and time"
+    ]
+  }
+}
