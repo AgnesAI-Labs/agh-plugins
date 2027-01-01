@@ -1,0 +1,67 @@
+{
+  "name": "@open-pets/client",
+  "version": "5.0.0",
+  "description": "OpenPets desktop companion client: check status, list and install pets, hold leases, react and make your desktop pet speak.",
+  "keywords": [
+    "agnes-plugin",
+    "openpets",
+    "desktop-pet",
+    "companion",
+    "ipc"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "OpenPets 桌面伙伴",
+          "summary": "通过本地 IPC 连接 OpenPets 桌面端：查看状态、列出与安装宠物、租约、表情反应和气泡说话。",
+          "description": "把上游 @open-pets/client 客户端库转换为 AGH 原生工具：读取 OpenPets 桌面端写出的 discovery 文件（或使用显式远端端点），校验端点与令牌后通过换行分隔的 JSON 请求与桌面端通讯，提供状态、宠物列表与目录搜索、伙伴列表、应用指南与诊断、插件列表与日志，以及安装/卸载宠物、租约、表情反应、气泡说话和媒体展示等操作。桌面端未运行、discovery 文件缺失或端点不可达时，工具返回可读的修复步骤而不是抛错。",
+          "locales": {
+            "en": {
+              "displayName": "OpenPets companions",
+              "summary": "Connect to the OpenPets desktop app over local IPC: status, pets, leases, reactions and speech bubbles.",
+              "description": "Converts the upstream @open-pets/client library into native AGH tools: reads the discovery file written by the OpenPets desktop app (or an explicit remote endpoint), validates endpoint and token, then speaks the newline-delimited JSON protocol to list and install pets, browse the catalog, inspect companions, plugins and diagnostics, hold leases, send reactions, make the pet speak and show media. When the desktop app is not running or the discovery file is missing, tools return readable repair steps instead of throwing."
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "tool",
+      "skills"
+    ]
+  },
+  "aghMarketExample": {
+    "icon": "message-square",
+    "zh": [
+      "让我桌面上的 OpenPets 宠物说一句“构建已通过”，并切换成成功表情",
+      "say 消息=构建已通过，reaction=success",
+      "宠物弹出气泡显示该消息并播放成功表情，返回桌面端确认结果"
+    ],
+    "en": [
+      "Make my OpenPets desktop pet say \"build passed\" and switch to the success reaction",
+      "say message=build passed, reaction=success",
+      "The pet shows the message in a bubble with the success reaction and the app confirms the call"
+    ]
+  }
+}
