@@ -1,0 +1,9 @@
+{
+  "managedBy": "agh-plugin-factory",
+  "packageName": "@open-pets/mcp",
+  "version": "5.0.0",
+  "canonicalId": "npm:@open-pets/mcp@5.0.0",
+  "originRepo": "OpenPetsHQ/openpets",
+  "sourceDigest": "sha256:479ecd78df5cc6652623570b86cc5dc8cfb4092d62a57365732fb71194e3be54",
+  "candidateDigest": "sha256:3a1dd7395d8a11bce489aa2adb49d0946018a43e9cce0ae21762ad3180fe64a7"
+}
